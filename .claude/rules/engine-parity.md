@@ -12,9 +12,9 @@ paths:
 # Engine parity targets & sample portfolio
 
 Loaded automatically when Claude works on `src/engine/**`, `src/data/seed.ts` or
-`src/data/__tests__/e2e.test.ts`. These are the targets the engine
-must reproduce for the fictional sample portfolio below. Treat any mismatch as a bug in the
-engine, not in the target. The money targets are engine values since the scaled seed
+`src/data/__tests__/e2e.test.ts`. These are the targets the engine must reproduce for the
+fictional sample portfolio below. Treat any mismatch as a bug in the engine, not in the
+target. The money targets are engine values since the scaled seed
 (ADR 0081); ratio, rate and year targets did not move. The parity tests read these numbers
 from `src/engine/__tests__/support/seed.ts`; keep the two in step.
 

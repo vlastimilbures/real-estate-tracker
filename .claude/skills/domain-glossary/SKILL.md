@@ -13,10 +13,11 @@ The user-facing wording of the metrics lives in `src/i18n/en.ts` (`guide.snapsho
 
 - **NOI** = effective rent − holding costs.
 - **DSCR** = NOI ÷ debt service (>1 = rent covers the mortgage).
-- **LTV** = debt ÷ value.
+- **LTV** = committed debt ÷ value (committed debt = drawn balance + development tranches
+  not drawn yet, ADR 0166; `src/engine/figures.ts`).
 - **Cap rate / net yield** = NOI ÷ value.
 - **Gross yield** = gross rent ÷ value.
-- **Equity** = value − debt.
+- **Equity** = value − committed debt (ADR 0166).
 - **Nominal** = future CZK; **Real** = today's purchasing power (deflated by CPI).
 - **Real terms**: `real_t = nominal_t / CPI_t`, where `CPI_t` is the cumulative per-year
   index from the projection start (honours an inflation shock). Ratios (LTV, DSCR) are the
@@ -32,36 +33,43 @@ The user-facing wording of the metrics lives in `src/i18n/en.ts` (`guide.snapsho
   ADR 0182.
 - **CAGR** = smoothed annual growth.
 - **IRR** = the single annual return that balances the cash-flow vector.
-- **Levered IRR basis**: the vector starts with `−equity₀`, the equity at the projection
-  start (value − debt at baseDate), not the price paid at purchase; it ends with the horizon
-  equity less selling costs. `PortfolioKPIs.leveredIrrNominal` / `leveredIrrReal`
-  (`src/engine/kpis.ts`), SPEC §4.6.
-- **Cash to owner** = net cash flow minus the cash outside it (acquisition outflows,
-  refinance cash, prepayments with their fees, debt service before a future purchase).
-  `ProjectionYear.cashToOwner`; its Σ over years 1..N is the cumulative cash KPI.
-  SPEC §4.6, ADR 0161.
+- **Levered IRR basis**: the IRR of
+  `[−equity₀, cashToOwner₁, …, cashToOwner_N + equity_N − value_N · sellingCostPct]`, where
+  equity₀ = year-0 equity (value − committed debt at baseDate), not the purchase price. Real
+  IRR deflates each entry by `CPI_t`. `PortfolioKPIs.leveredIrrNominal` / `leveredIrrReal`,
+  computed in `src/engine/kpis.ts` (`leveredCashFlows`); SPEC §4.6, ADR 0183.
+- **Cash to owner** = net cash flow − acquisition outflows (down payment, less a later first
+  loan's principal) + net refinance cash − prepayments and their fees − debt service paid
+  before a future purchase (`cashOutsideNetCf` in `src/engine/ownerCash.ts`).
+  `ProjectionYear.cashToOwner`; its Σ over years 1..N is
+  `PortfolioKPIs.cumulativeNetCashFlow`. SPEC §4.6, ADR 0161.
 
 ## Dates and lenses
 
 - **Projection start = `Assumptions.baseDate`**: the owner-set date the projection runs
   from (year 0). The engine never reads the clock; baseDate is always passed in. SPEC §4.1,
   ADR 0019.
-- **As-of lens**: the date the Dashboard and Property detail show. Less than six months
-  after baseDate it shows the effective-dated snapshot at that date; later, the nearest
-  whole projection year, so tiles agree with the charts. `resolveAsOf` (ADR 0150),
-  `asOfView` in `src/ui/model/dashboard.ts`, SPEC §4.3.
+- **As-of lens**: the date the figures are read at, shown on Dashboard, Property detail and,
+  at Today, Properties. Less than six months after baseDate it shows the effective-dated
+  snapshot at that date; later, the nearest whole projection year, so tiles agree with the
+  charts. `resolveAsOf` (`src/ui/model/asOf.ts`, ADR 0150) clamps the date; `asOfView` in
+  `src/ui/model/dashboard.ts` picks the basis. SPEC §4.3.
 
 ## Loans
 
 - **Loan block** (`MortgageBlock`): one mortgage contract of a property. A property can
   have several; the active one is the block with the latest `startDate` on or before the
-  date. SPEC §4.1, §4.2, ADR 0027.
+  date; with none in force, the earliest upcoming block (a future loan). `selectBlock` /
+  `blockChain` in `src/engine/loan/blockChain.ts`. SPEC §4.1, §4.2, ADR 0027.
 - **Successor block / refinance handover**: a later block replaces its predecessor from its
-  start date (a refinance). Its principal pays off the old balance in the handover row
-  (row column `refinanced`); the difference is refinance cash. SPEC §4.4.
-- **Development loan / tranche**: a block with `draws` (`MortgageDraw`, the tranches drawn
-  over time) or a `completionDate` (interest-only until then). It needs `loanTermYears`.
-  SPEC §4.1, §4.4.
+  start date (a refinance). Its principal pays off the old balance; the handover row's
+  `refinanced` holds the difference (successor principal − balance paid off, ADR 0130).
+  That difference is net refinance cash, which counts in cash to owner and the IRR.
+  SPEC §4.2, §4.4, ADR 0027.
+- **Development loan / tranche**: a block with non-empty `draws` (`MortgageDraw`, the
+  tranches drawn over time) or a `completionDate` (interest-only until then); `isDevLoan` in
+  `src/engine/loanBlock.ts`. It needs `loanTermYears`; its instalment is derived from that
+  term (the entered one is not used, ADR 0031). SPEC §4.1, §4.4.
 - **Prepayment vs maturity change (recast)**: a prepayment (`MortgagePrepayment`) repays
   extra principal, with effect `lowerInstalment` or `shortenTerm` and an optional fee. A
   recast (`LoanRecast`) changes the loan's maturity or its instalment, without paying
@@ -69,10 +77,11 @@ The user-facing wording of the metrics lives in `src/i18n/en.ts` (`guide.snapsho
 
 ## Properties and checks
 
-- **Pending property**: one not yet purchased at the date shown; the UI gives it a
-  "Pending" badge and "—" figures. A future purchase (`purchaseDate > baseDate`,
-  `PropertySnapshot.owned = false`) turns on in its purchase year, pro-rated. SPEC §4.5,
-  ADR 0156.
+- **Pending property**: not yet purchased at the date shown (`PropertySnapshot.owned` is
+  false while `purchaseDate` is after the snapshot's `asOf`; in a projection year `ownedOn`
+  counts it as owned once the purchase falls by that year's end). The UI shows a "Pending"
+  badge and "—" figures. In the projection, a property bought after baseDate turns on in
+  its purchase year, pro-rated (`activeMonthsInYear`). SPEC §4.3, §4.5, ADR 0156.
 - **Inactive property**: `Property.active = false`; excluded from totals, projections and
   KPIs, shown with an "Inactive" badge. SPEC §4.1, ADR 0155.
 - **Data check**: the list of inputs the engine falls back on or stored values the forms

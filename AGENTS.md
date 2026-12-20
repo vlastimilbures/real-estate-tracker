@@ -12,9 +12,11 @@ agent and every human contributor (see [CONTRIBUTING.md](CONTRIBUTING.md)).
    the sample portfolio).
 3. [.claude/skills/domain-glossary/SKILL.md](.claude/skills/domain-glossary/SKILL.md): the
    finance and domain terms, each with its engine name and SPEC section.
-4. [CONTRIBUTING.md#checks](CONTRIBUTING.md#checks): the gates; `pnpm check` runs them.
-5. `docs/architecture.md`, once it exists.
-6. [docs/adr/README.md](docs/adr/README.md): the index of decisions.
+4. [SPEC.md](SPEC.md): the functional and engine spec; read the § a glossary entry cites
+   before changing behaviour.
+5. [CONTRIBUTING.md#checks](CONTRIBUTING.md#checks): the gates; `pnpm check` runs them.
+6. `docs/architecture.md`, once it exists.
+7. [docs/adr/README.md](docs/adr/README.md): the index of decisions.
 
 ## Not auto-loaded outside Claude Code
 
