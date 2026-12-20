@@ -64,7 +64,11 @@ existing action; the action itself is unchanged.
    In the confirm only the file, its counts and its out-of-range table scroll: the
    overwrite warning sits outside the scrolling body, directly above Cancel and Restore
    now, so it is always in view with them (in Settings too, where nothing scrolls). The
-   scrolling body keeps 4 px inside its edge so a focus ring is not clipped. On the screen
+   scrolling body keeps 4 px inside its edge so a focus ring is not clipped. In the startup
+   card the confirm's body is a region keyboard users can Tab to and scroll, as a table's
+   scrolling wrapper is: `role="region"`, `tabIndex=0`, and named by its own first line
+   (`backup.restoreFrom`, "Restore from {file}?") through `aria-labelledby`, so no new copy.
+   In Settings nothing scrolls, so the body there is neither a region nor a tab stop. On the screen
    after a restore, the screen-reader `h1` is the main landmark's first child, outside the
    alert.
 4. **The same card serves every startup screen**: a database from a newer app (`00c`), a

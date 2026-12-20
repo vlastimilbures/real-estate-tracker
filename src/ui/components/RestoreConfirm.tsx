@@ -96,14 +96,19 @@ export function RestoreConfirm({
   restoring,
   onCancel,
   onConfirm,
+  scrolls = false,
 }: {
   pending: PickedBackup;
   restoring: boolean;
   onCancel: () => void;
   onConfirm: () => void;
+  /** The body scrolls (the startup card, ADR 0283 item 3): it is then a region named by
+   *  its first line that keyboard users can Tab to and scroll, as `TableWrap` is. */
+  scrolls?: boolean;
 }) {
   const t = useT();
   const cancelId = useId();
+  const fromId = useId();
   // A failed restore puts focus on Cancel (ADR 0248 §1); a successful one closes the
   // confirm and the caller places focus.
   const remember = useFocusAfterBusy(restoring, () =>
@@ -111,8 +116,17 @@ export function RestoreConfirm({
   );
   return (
     <div className="restore-confirm">
-      <div className="restore-confirm-body">
-        <p className="restore-gap">{t.backup.restoreFrom(pending.file)}</p>
+      <div
+        className="restore-confirm-body"
+        {...(scrolls && {
+          role: "region",
+          "aria-labelledby": fromId,
+          tabIndex: 0,
+        })}
+      >
+        <p id={fromId} className="restore-gap">
+          {t.backup.restoreFrom(pending.file)}
+        </p>
         <Summary summary={pending.summary} />
         {pending.warnings.length > 0 && (
           <div className="mb-s4">

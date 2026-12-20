@@ -122,6 +122,19 @@ describe("the confirm step in the card (ADR 0283 items 2, 3)", () => {
     ]);
   });
 
+  it("its scrolling body is a named region keyboard users can Tab to", async () => {
+    render(<BootFailure />);
+    await userEvent.click(button(en.boot.restoreBackup));
+    const body = part(".restore-confirm-body");
+    expect(body.getAttribute("role")).toBe("region");
+    expect(body.tabIndex).toBe(0);
+    expect(
+      screen.getByRole("region", {
+        name: en.backup.restoreFrom("portfolio-backup.json"),
+      }),
+    ).toBe(body);
+  });
+
   it("keeps the overwrite warning in the footer, right above the buttons", async () => {
     render(<BootFailure />);
     await userEvent.click(button(en.boot.restoreBackup));

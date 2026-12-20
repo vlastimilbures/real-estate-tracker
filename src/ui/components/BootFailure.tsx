@@ -239,6 +239,7 @@ function StartupErrorScreen({
           restoring={restore.restoring}
           onCancel={restore.cancel}
           onConfirm={() => void restore.confirm()}
+          scrolls
         />
       </BootCard>
     );
