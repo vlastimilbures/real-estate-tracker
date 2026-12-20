@@ -5,6 +5,9 @@
 // only tests use is dead; a deliberate test seam carries an `@internal` JSDoc tag instead.
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
+  // `pnpm ux:readme` runs this spec through UX_SPEC; knip reads playwright.ux.config.ts's
+  // testMatch fallback (capture.spec.ts) only.
+  "entry": ["ux-capture/readme.spec.ts"],
   // Helpers exported for tests but also used inside their own module are not dead.
   "ignoreExportsUsedInFile": true,
   // Loaded by CSS @import in src/ui/styles/global.css:2-3, which knip does not parse.
