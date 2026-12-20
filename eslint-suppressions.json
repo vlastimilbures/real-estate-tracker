@@ -1,15 +1,1 @@
-{
-  "src/ui/pages/Guide.tsx": {
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "src/ui/pages/ScenarioForm.tsx": {
-    "complexity": {
-      "count": 1
-    },
-    "max-lines-per-function": {
-      "count": 1
-    }
-  }
-}
+{}

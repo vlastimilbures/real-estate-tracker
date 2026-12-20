@@ -1,11 +1,17 @@
 // Pure draft-parsing for the scenario create/edit form. Kept out of ScenarioForm.tsx
 // so it's unit-testable without mounting the component (mirrors ./mortgageForm.ts).
-import { collectValues, formRules, type FieldSpec } from "./formParse";
+import {
+  collectValues,
+  formRules,
+  percentDraft,
+  type FieldSpec,
+} from "./formParse";
 import { CRASH_YEAR, SHOCK_YEARS } from "../../lib/rules";
 import { fieldsIn, formWriteErrors, type FormWriteError } from "./writeError";
 import type {
   EngineValidationError,
   Rate,
+  Scenario,
   ScenarioOverrides,
   ShockBand,
 } from "../../engine";
@@ -123,6 +129,30 @@ export interface ScenarioDraftResult {
   errors: Record<string, string>;
   name: string;
   overrides: ScenarioOverrides;
+}
+
+/** A count as draft text; blank when absent. */
+const countDraft = (n: number | undefined) =>
+  n === undefined ? "" : String(n);
+
+/** The form's starting draft: the scenario's name and overrides as text, every field
+ *  blank for a new scenario. */
+export function scenarioDraft(scenario: Scenario | null): ScenarioDraftFields {
+  const o = scenario?.overrides ?? {};
+  return {
+    name: scenario?.name ?? "",
+    appreciationPa: percentDraft(o.appreciationPa),
+    rentIndexationPa: percentDraft(o.rentIndexationPa),
+    vacancyAllowance: percentDraft(o.vacancyAllowance),
+    postFixationResetRatePa: percentDraft(o.postFixationResetRatePa),
+    inflationPa: percentDraft(o.inflationPa),
+    inflationShockDelta: percentDraft(o.inflationShock?.deltaPa),
+    inflationShockYears: countDraft(o.inflationShock?.durationYears),
+    rateShockDelta: percentDraft(o.rateShock?.deltaPa),
+    rateShockYears: countDraft(o.rateShock?.durationYears),
+    valueShockPct: percentDraft(o.valueShock?.pct),
+    valueShockYear: countDraft(o.valueShock?.atYear),
+  };
 }
 
 /** The draft's fields parsed and checked; a timed field's error is dropped while the
