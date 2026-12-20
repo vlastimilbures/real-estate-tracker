@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 //
-// #484 pins Property detail's outline in each state before its split: which sections show
-// and in what order, the subtitle, the top bar's actions and where an activation outcome
-// shows (ADR 0107, 0155, 0156, 0248, 0261). The split must leave every one unchanged.
+// Property detail's outline in each state: which sections show and in what order, the
+// subtitle, the top bar's actions and where an activation outcome shows (ADR 0107, 0155,
+// 0156, 0248, 0261).
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -77,7 +77,7 @@ beforeEach(() => {
   vi.stubGlobal("IntersectionObserver", NoopObserver);
 });
 
-describe("Property detail outline per state (#484)", () => {
+describe("Property detail outline per state", () => {
   it("an owned property with a loan shows every section", () => {
     show(portfolio, owner.id);
     expect(outline()).toEqual(ALL_SECTIONS);
@@ -145,7 +145,7 @@ describe("Property detail outline per state (#484)", () => {
   });
 });
 
-describe("where an activation outcome shows (#484, ADR 0261 §2)", () => {
+describe("where an activation outcome shows (ADR 0261 §2)", () => {
   it("a refused Activate shows its reason in the inactive banner", async () => {
     show(mixed, "inactive", () => Promise.resolve(failure));
     await userEvent.click(
