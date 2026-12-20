@@ -8,6 +8,7 @@ import {
   fmtCzk,
   roundCzk,
   fmtCzkM,
+  fmtM,
   fmtPct,
   fmtPp,
   fmtMultiple,
@@ -51,6 +52,14 @@ describe("fmtCzkM", () => {
   });
   it("negative millions use a minus", () => {
     expect(fmtCzkM(-127_030.8)).toBe("−0,1 M Kč");
+  });
+});
+
+// ADR 0282 §2: the first amount of a pair that prints its unit once, at the end.
+describe("fmtM", () => {
+  it("formats millions with one decimal and M, without Kč", () => {
+    expect(fmtM(29_012_345)).toBe("29,0 M");
+    expect(fmtM(-127_030.8)).toBe("−0,1 M");
   });
 });
 

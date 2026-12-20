@@ -13,7 +13,7 @@ import {
 import { assumptions, portfolio } from "../../../engine/__tests__/support/seed";
 import { mixed } from "../../../engine/__tests__/support/mixed";
 import { en } from "../../../i18n/en";
-import { fmtCzkM, noBreak } from "../../../lib/format";
+import { fmtCzkM, fmtM, noBreak } from "../../../lib/format";
 import { D } from "../../../lib/money";
 import { undrawnPart } from "../../model/debt";
 import { KpiStrip } from "../DashboardPanels";
@@ -74,7 +74,7 @@ describe("Dashboard hero foot", () => {
     // The undrawn note follows the debt it adds to.
     expect(foot).toContain(
       en.dashboard.stripAssetsDebt(
-        noBreak(fmtCzkM(D("7000000"))),
+        noBreak(fmtM(D("7000000"))),
         `${noBreak(fmtCzkM(D("2000000")))} (${NOTE})`,
       ),
     );

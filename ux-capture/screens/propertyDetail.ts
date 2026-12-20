@@ -11,7 +11,6 @@ import {
   expectDisclosures,
   expectInfoTip,
   expectInfoTipEscape,
-  expectNotClipped,
   expectPanelActionsRight,
   expectRowActions,
 } from "../layout/common";
@@ -20,8 +19,10 @@ import {
   expectKpiStrip,
 } from "../layout/dashboard";
 import {
+  expectAsOfRow,
   expectInvalidPropertyData,
   expectProjectionGrid,
+  expectPropertySectionNav,
   expectPropertyTopBar,
 } from "../layout/pages";
 import { defineScreen, type Screen } from "./define";
@@ -33,14 +34,9 @@ export const propertyDetailScreens: Screen[] = [
     async (ux) => {
       await boot(ux.page);
       await openFirstProperty(ux);
-      // Every section link is in view; the nav wraps rather than scrolls (ADR 0158).
-      await expectNotClipped(
-        ux.page
-          .getByRole("navigation", {
-            name: ux.t.propertyDetail.sectionNavLabel,
-          })
-          .getByRole("list"),
-      );
+      // Wide, every section link is in view; narrow, one row (ADR 0158, 0282 §5).
+      await expectPropertySectionNav(ux);
+      await expectAsOfRow(ux);
       await expectPanelActionsRight(ux.page);
       await expectBandTileLabelsOneLine(ux);
       await expectPropertyTopBar(ux);
@@ -114,6 +110,7 @@ export const propertyDetailScreens: Screen[] = [
       await boot(ux.page);
       await openFirstProperty(ux);
       await pickFiveYearsAndCheckHint(ux.page);
+      await expectAsOfRow(ux);
       await ux.capture({ fullPage: false });
     },
   ),
@@ -173,6 +170,8 @@ export const propertyDetailScreens: Screen[] = [
       const bar = await ux.page.locator(".topbar").boundingBox();
       const head = await heading.boundingBox();
       expect(head!.y).toBeGreaterThanOrEqual(bar!.y + bar!.height);
+      // Narrow, the current link stays in view in the one row (ADR 0282 §5).
+      await expectPropertySectionNav(ux);
       await ux.capture({ fullPage: false });
     },
   ),

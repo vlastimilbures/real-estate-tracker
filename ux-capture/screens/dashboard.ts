@@ -25,6 +25,7 @@ import {
   expectFinancingTimeline,
   expectKeyFigures,
   expectKpiStrip,
+  expectNetWorthFootOneRow,
 } from "../layout/dashboard";
 import { expectDataCheckLayout } from "../layout/pages";
 import { defineScreen, type Screen } from "./define";
@@ -46,6 +47,7 @@ export const dashboardScreens: Screen[] = [
       await ux.capture();
       // After the shot, so a failing layout still leaves its picture.
       await expectKpiStrip(ux);
+      await expectNetWorthFootOneRow(ux);
       await expectDashboardHierarchy(ux);
       await expectNavGroups(ux);
       await expectFinancingTimeline(ux, 3, 300);

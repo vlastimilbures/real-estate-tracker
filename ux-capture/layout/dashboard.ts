@@ -17,13 +17,11 @@ export async function expectBandTileLabelsOneLine(ux: Ux) {
   }
 }
 
-/** The KPI strip (ADR 0200 §4): six tiles, one row when the strip is at least 960 px
- *  wide (a 1200 × 800 window is three by two), nothing cut off, and at most
- *  `maxHeight` tall in one row: 96 px, more only where a foot carries a note. */
 /** The KPI band (ADR 0200, 0222): one surface of captioned groups — the Dashboard's
  *  4 + 2 cells side by side from 960 px of band width (stacked below, the four in one
  *  row from 640 px), Property detail's six in one row from 960 px (three by two below);
- *  every label on one line, no value cut off, a cell at most `maxHeight` tall. */
+ *  every label on one line, no value cut off, a cell at most `maxHeight` tall, and in
+ *  one row every foot on one line (ADR 0282 §1). */
 export async function expectKpiStrip(ux: Ux, maxHeight = 96) {
   const m = await ux.page.locator(".kpi-band").evaluate((band) => {
     const groups = Array.from(
@@ -32,6 +30,10 @@ export async function expectKpiStrip(ux: Ux, maxHeight = 96) {
     return {
       width: band.getBoundingClientRect().width,
       groupTops: groups.map((g) => Math.round(g.getBoundingClientRect().top)),
+      footTops: Array.from(
+        band.querySelectorAll<HTMLElement>(".tile > .foot"),
+        (f) => f.getBoundingClientRect().top,
+      ),
       groups: groups.map((g) => {
         const caption = g.querySelector(".kpi-band-caption")!;
         const tiles = Array.from(g.querySelectorAll<HTMLElement>(".tile"));
@@ -72,6 +74,12 @@ export async function expectKpiStrip(ux: Ux, maxHeight = 96) {
     expect(counts, "one group of six").toEqual([6]);
     expect(m.groups[0]!.rows, "rows").toBe(wide ? 1 : 2);
   }
+  // Every foot of a one-row band starts on one line (ADR 0282 §1).
+  if (wide && m.footTops.length > 0)
+    expect(
+      Math.max(...m.footTops) - Math.min(...m.footTops),
+      "feet on one line",
+    ).toBeLessThanOrEqual(1);
   for (const g of m.groups) {
     expect(g.named, `group "${g.caption}" named by its caption`).toBe(true);
     expect(g.caption.length, "caption text").toBeGreaterThan(0);
@@ -229,4 +237,19 @@ export async function expectFinancingTimeline(
     const h = await f.evaluate((el) => el.getBoundingClientRect().height);
     expect(h, "Financing & upcoming height").toBeLessThanOrEqual(maxHeight);
   }
+}
+
+/** The Dashboard band's Net worth foot, assets · debt, on one row (ADR 0282 §2). */
+export async function expectNetWorthFootOneRow(ux: Ux) {
+  const foot = ux.page
+    .getByTestId("kpi-networth")
+    .locator("xpath=..")
+    .locator(":scope > .foot");
+  const lines = await foot.evaluate((el) => {
+    const r = document.createRange();
+    r.selectNodeContents(el);
+    return new Set(Array.from(r.getClientRects(), (c) => Math.round(c.top)))
+      .size;
+  });
+  expect(lines, "net worth foot lines").toBe(1);
 }

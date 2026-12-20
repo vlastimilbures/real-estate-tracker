@@ -119,6 +119,12 @@ describe("Property detail section nav (ADR 0107)", () => {
     }
   });
 
+  it("takes one sideways-scrolling row in a narrow window, as the Guide (ADR 0282 §5)", () => {
+    render(<PropertyDetail />);
+    // The class turns the one row on below 1,100 px (shell.css); wider, the links wrap.
+    expect(nav().classList.contains("one-row")).toBe(true);
+  });
+
   it("moves focus to the section heading and marks the link current", async () => {
     render(<PropertyDetail />);
     expect(current()).toEqual([pd.sectionOverview]);

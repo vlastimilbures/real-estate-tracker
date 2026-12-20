@@ -144,8 +144,10 @@
   letter-spacing: 0;
   color: var(--ink-soft);
 }
-/* The foot may take two lines; the tile stays at most 96 px tall. */
+/* Label, figure, foot: three rows from the top, so every foot of a band starts on one
+   line, a two-line foot growing down (ADR 0282 §1). At most 96 px tall. */
 .tile.compact .foot {
+  margin-top: 0;
   font-size: var(--fs-11);
   line-height: 1.3;
 }

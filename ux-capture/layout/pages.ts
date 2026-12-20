@@ -89,6 +89,62 @@ export async function expectPropertyTopBar(ux: Ux) {
   }
 }
 
+/** Property detail's section nav: from 1,100 px every link in view, the links wrapping
+ *  (ADR 0158); narrower, one row that scrolls sideways with the current link clear of
+ *  the 32 px fade, as the Guide's (ADR 0282 §5). */
+export async function expectPropertySectionNav(ux: Ux) {
+  const nav = ux.page.getByRole("navigation", {
+    name: ux.t.propertyDetail.sectionNavLabel,
+  });
+  if ((ux.page.viewportSize()?.width ?? 1280) >= 1100) {
+    await expectNotClipped(nav.getByRole("list"));
+    return;
+  }
+  await expect(nav).toHaveClass(/\bone-row\b/);
+  const m = await nav.evaluate((n) => {
+    const list = n.querySelector("ul")!.getBoundingClientRect();
+    const a = n
+      .querySelector('a[aria-current="location"]')!
+      .getBoundingClientRect();
+    const el = n as HTMLElement;
+    const fadeStart = el.dataset.moreStart === "true" ? 32 : 0;
+    const fadeEnd = el.dataset.moreEnd === "true" ? 32 : 0;
+    return {
+      rows: new Set(
+        Array.from(n.querySelectorAll("a"), (l) =>
+          Math.round(l.getBoundingClientRect().top),
+        ),
+      ).size,
+      clear:
+        a.left >= list.left + fadeStart - 1 &&
+        a.right <= list.right - fadeEnd + 1,
+      pageScroll: document.documentElement.scrollWidth,
+      pageClient: document.documentElement.clientWidth,
+    };
+  });
+  expect(m.rows, "one row when narrow").toBe(1);
+  expect(m.clear, "current link clear of the fade").toBe(true);
+  expect(m.pageScroll, "page width").toBeLessThanOrEqual(m.pageClient);
+}
+
+/** Property detail's As-of row (ADR 0282 §4): 16 px under the top bar and 16 px above
+ *  the KPI band. */
+export async function expectAsOfRow(ux: Ux) {
+  const m = await ux.page.evaluate(() => {
+    const box = (sel: string) =>
+      document.querySelector(sel)!.getBoundingClientRect();
+    return {
+      bar: box("header.topbar").bottom,
+      row: box(".filter-bar.asof-row"),
+      band: box(".kpi-band").top,
+    };
+  });
+  expect(Math.round(m.row.top - m.bar), "space above the As-of row").toBe(16);
+  expect(Math.round(m.band - m.row.bottom), "space under the As-of row").toBe(
+    16,
+  );
+}
+
 /** The year-by-year grid (ADR 0211, 0288): no Period column, 31 rows in under 1,000 px,
  *  and at 1280 px wide every column up to and including DSCR fully in view. Russian's
  *  longer headers leave DSCR cut off (ADR 0288 Consequences), so there twelve figure

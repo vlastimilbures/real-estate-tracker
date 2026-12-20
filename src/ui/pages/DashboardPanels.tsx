@@ -8,7 +8,14 @@ import { Panel, StatList } from "../components/layout";
 import { IrrValue, Pct } from "../components/rates";
 import { ChartCard } from "../components/charts";
 import { DscrTile, LtvTile, NetCashFlowTile } from "../components/kpiTiles";
-import { fmtCzkM, fmtMultiple, fmtPct, noBreak, EMPTY } from "../../lib/format";
+import {
+  fmtCzkM,
+  fmtM,
+  fmtMultiple,
+  fmtPct,
+  noBreak,
+  EMPTY,
+} from "../../lib/format";
 import type { ReactNode } from "react";
 import {
   basisCaption,
@@ -45,9 +52,10 @@ export function KpiStrip({ view }: { view: KpiStripView }) {
           foot={
             <>
               {/* The undrawn note sits right after the debt it adds to (ADR 0169);
-                  amounts never break before their unit. */}
+                  amounts never break before their unit. "Kč" once, after the debt,
+                  so the foot keeps one row (ADR 0282 §2). */}
               {d.stripAssetsDebt(
-                noBreak(fmtCzkM(s.totalReportedValue)),
+                noBreak(fmtM(s.totalReportedValue)),
                 undrawn
                   ? `${noBreak(fmtCzkM(s.totalDebt))} (${t.common.undrawnDebt(noBreak(fmtCzkM(undrawn)))})`
                   : noBreak(fmtCzkM(s.totalDebt)),
