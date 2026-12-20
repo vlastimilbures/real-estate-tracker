@@ -7,6 +7,9 @@
   2026-11-15 run (comment on #392)
 - Amends: [0159](0159-excel-exports-carry-their-context.md) (the projection export's
   note line is the screen's context line without the years' span, §5)
+- Amended by: [0288](0288-projection-grid-shows-dscr.md) (every column up to and
+  including DSCR in view at 1280 px; Cash to owner only when it differs from Net CF; the
+  app opens at 1280 × 800)
 - Related: [0111](0111-table-context-line.md) (the context line above a table),
   [0205](0205-properties-list-fits.md) (the same compact rows on the Properties list)
 

@@ -236,7 +236,7 @@ jobs:
           UX_RUN_ID: ci-i18n
           UX_LANG: cs,ru
           UX_THEME: light
-          # 1200 × 800 is the app's default window (tauri.conf.json, ADR 0200 §4).
+          # 1200 × 800: a window narrower than the 1280 × 800 default (ADR 0200 §4, 0288).
           UX_VIEWPORT: 1280x800,1200x800,min
 
       - name: Fail on any axe violation in Czech and Russian

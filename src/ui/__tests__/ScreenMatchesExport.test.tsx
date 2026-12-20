@@ -95,6 +95,34 @@ function expectScreenMatchesExport<R>(
   });
 }
 
+/** The export's columns the grid shows. The export always keeps Cash to owner; the grid
+ *  leaves it out only when it prints the same as Net CF in every year (ADR 0288 §1). */
+function shownColumns<R>(
+  table: HTMLTableElement,
+  columns: XlsxColumn<R>[],
+  rows: R[],
+): XlsxColumn<R>[] {
+  const heads = [...table.tHead!.rows[0]!.cells].map((c) => c.textContent);
+  const col = (h: string) => columns.find((c) => c.header === h)!;
+  const [cash, net] = [col(en.projGrid.cashToOwner), col(en.projGrid.netCf)];
+  const written = (c: XlsxColumn<R>, r: R) =>
+    cellValue(cellKind(c, r), c.value(r));
+  if (heads.includes(en.projGrid.cashToOwner)) {
+    expect(
+      rows.some((r) => written(cash, r) !== written(net, r)),
+      "Cash to owner shown only where some year differs from Net CF",
+    ).toBe(true);
+    return columns;
+  }
+  rows.forEach((r, i) => {
+    expect(
+      written(cash, r),
+      `row ${i}: Cash to owner left out only where it repeats Net CF`,
+    ).toBe(written(net, r));
+  });
+  return columns.filter((c) => c !== cash);
+}
+
 const fixtures: [string, Portfolio][] = [
   ["the seed", portfolio],
   ["loan events and a development loan", withEvents(mixed)],
@@ -112,9 +140,14 @@ describe("the projection grid matches its export", () => {
         const { container } = render(
           <ProjectionGrid rows={rows} baseDate={assumptions.baseDate} />,
         );
+        const table = container.querySelector("table")!;
         expectScreenMatchesExport(
-          container.querySelector("table")!,
-          projectionColumns(en, assumptions.baseDate, rows),
+          table,
+          shownColumns(
+            table,
+            projectionColumns(en, assumptions.baseDate, rows),
+            rows,
+          ),
           rows,
           // The seed's projection years run July to June.
           en.projGrid.period,
@@ -131,8 +164,13 @@ describe("the projection grid matches its export", () => {
     );
     const columns = projectionColumns(en, assumptions.baseDate, rows);
     const j = columns.findIndex((c) => c.kind === "multiple");
-    // The export's Period column is the Year cell's tooltip on screen (ADR 0211 §1).
-    const cell = container.querySelector("tbody tr")!.children[j - 1]!;
+    const heads = [...container.querySelectorAll("thead th")].map(
+      (h) => h.textContent,
+    );
+    const cell =
+      container.querySelector("tbody tr")!.children[
+        heads.indexOf(en.projGrid.dscr)
+      ]!;
     expect(cell.textContent).toBe(fmtDscr(D(150)));
     expect(cell.textContent).toMatch(/^>/);
     expect(cellValue("multiple", columns[j]!.value(rows[0]!))).toBe(150);

@@ -18,7 +18,7 @@ export async function expectBandTileLabelsOneLine(ux: Ux) {
 }
 
 /** The KPI strip (ADR 0200 §4): six tiles, one row when the strip is at least 960 px
- *  wide (the 1200 × 800 default window is three by two), nothing cut off, and at most
+ *  wide (a 1200 × 800 window is three by two), nothing cut off, and at most
  *  `maxHeight` tall in one row: 96 px, more only where a foot carries a note. */
 /** The KPI band (ADR 0200, 0222): one surface of captioned groups — the Dashboard's
  *  4 + 2 cells side by side from 960 px of band width (stacked below, the four in one

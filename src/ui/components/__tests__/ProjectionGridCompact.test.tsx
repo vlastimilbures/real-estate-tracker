@@ -6,6 +6,8 @@ import { describe, it, expect } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { isoDate, portfolioProjection } from "../../../engine";
 import { assumptions, portfolio } from "../../../engine/__tests__/support/seed";
+import { mixed } from "../../../engine/__tests__/support/mixed";
+import { withEvents } from "../../../engine/__tests__/support/events";
 import { en } from "../../../i18n/en";
 import { ProjectionGrid } from "../ProjectionGrid";
 
@@ -74,5 +76,21 @@ describe("ProjectionGrid (ADR 0211)", () => {
       [en.projGrid.noi, g.noi.def],
       [en.projGrid.dscr, g.dscr.def],
     ]);
+  });
+
+  it("leaves out Cash to owner where it repeats Net CF (ADR 0288 §1)", () => {
+    render(<ProjectionGrid rows={rows} baseDate={assumptions.baseDate} />);
+    const heads = screen.getAllByRole("columnheader").map((h) => h.textContent);
+    expect(heads).not.toContain(en.projGrid.cashToOwner);
+    expect(heads[heads.indexOf(en.projGrid.netCf) + 1]).toBe(en.projGrid.dscr);
+  });
+
+  it("shows Cash to owner after Net CF where it differs (ADR 0288 §1)", () => {
+    const events = portfolioProjection(withEvents(mixed), assumptions);
+    render(<ProjectionGrid rows={events} baseDate={assumptions.baseDate} />);
+    const heads = screen.getAllByRole("columnheader").map((h) => h.textContent);
+    expect(heads[heads.indexOf(en.projGrid.netCf) + 1]).toBe(
+      en.projGrid.cashToOwner,
+    );
   });
 });
