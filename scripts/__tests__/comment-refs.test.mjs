@@ -12,6 +12,7 @@ import {
   commentsOf,
   inScope,
   problemsIn,
+  supersededAdrs,
 } from "../check-comment-refs.mjs";
 
 const ADRS = new Set(["0017", "0049", "0226"]);
@@ -186,6 +187,75 @@ describe("comment references in the living docs", () => {
   });
 });
 
+describe("superseded ADRs in the living docs", () => {
+  const SUPERSEDED = new Map([["0049", "0226"]]);
+  const cites = (text, path = "SPEC.md") =>
+    problemsIn(text, path, ADRS, OPEN, SUPERSEDED).map((p) => [
+      p.line,
+      p.message,
+    ]);
+
+  it("refuses a cite of a superseded ADR and names its successor", () => {
+    expect(cites("# Spec\n\nThe rule (ADR 0049) applies.")).toEqual([
+      [3, "ADR 0049 is superseded by ADR 0226: cite the current record"],
+    ]);
+  });
+
+  it("catches a cite split across a line break, on the line it starts", () => {
+    expect(cites("The panel (ADR\n0049): a summary row.")).toEqual([
+      [1, "ADR 0049 is superseded by ADR 0226: cite the current record"],
+    ]);
+  });
+
+  it("allows a current ADR and one superseded only in part", () => {
+    // 0017 has no full "Superseded by" status, whatever amends it in part.
+    expect(cites("See ADR 0017 and ADR 0226.")).toEqual([]);
+  });
+
+  it.each([
+    "docs/adr/0226-refuse-late-tranche-quick-refinance.md",
+    "docs/decisions/wording.md",
+    "docs/reviews/2026-10-claude-code-review.md",
+    "CHANGELOG.md",
+  ])("leaves the history in %s alone", (path) => {
+    expect(inScope(path)).toBe(false);
+  });
+
+  it("leaves code comments alone", () => {
+    expect(cites("// the old rule (ADR 0049)", "src/x.ts")).toEqual([]);
+  });
+
+  it("reads the agent docs and the security policy", () => {
+    for (const path of [
+      "SECURITY.md",
+      "AGENTS.md",
+      ".claude/rules/engine-parity.md",
+      ".claude/skills/domain-glossary/SKILL.md",
+    ])
+      expect(inScope(path)).toBe(true);
+    expect(inScope(".claude/settings.json")).toBe(false);
+    expect(inScope(".claude/skills/domain-glossary/notes.md")).toBe(false);
+  });
+
+  it("reads a full Superseded status, not a partial one", () => {
+    const root = mkdtempSync(join(tmpdir(), "superseded-"));
+    try {
+      mkdirSync(join(root, "docs", "adr"), { recursive: true });
+      const adr = (f, status) =>
+        writeFileSync(join(root, "docs", "adr", f), `# x\n\n${status}\n`);
+      adr("0049-old.md", "- Status: Superseded by 0226");
+      adr(
+        "0116-part.md",
+        "- Status: Accepted\n- Superseded in part by: [0273](x.md)",
+      );
+      adr("0226-new.md", "- Status: Accepted");
+      expect([...supersededAdrs(root)]).toEqual([["0049", "0226"]]);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+});
+
 describe("the files the check reads", () => {
   it.each([
     "src-tauri/src/db.rs",
@@ -214,7 +284,6 @@ describe("the files the check reads", () => {
     ["a capture test", "ux-capture/__tests__/png.test.ts"],
     ["a reference test", "src/engine/__tests__/reference/edgeCases.test.ts"],
     ["test support", "src/engine/__tests__/support/seed.ts"],
-    ["the Claude rules", ".claude/rules/engine-parity.md"],
   ])("leaves out %s", (_, path) => {
     expect(inScope(path)).toBe(false);
   });

@@ -6,12 +6,14 @@
 // CITED_OPEN_ISSUES: a closed issue's number tells the reader nothing the sentence does
 // not. In code only comments are read: the TypeScript scanner finds them in .ts/.tsx
 // (strings, templates and JSX text are not comments), a small lexer in .rs, and
-// `/* … */` in .css. The living docs (SPEC, README, CONTRIBUTING, docs/ and the capture
-// README) are read whole; the append-only history (ADRs, the wording log, review records,
-// the changelog) is not. Tests are out of scope: their comments name cases, not
+// `/* … */` in .css. The living docs (SPEC, README, CONTRIBUTING, SECURITY, AGENTS, docs/,
+// the capture README, the Claude rules and skills) are read whole; the append-only history
+// (ADRs, the wording log, review records, the changelog) is not. A living doc must also not
+// cite an ADR whose status is "Superseded by NNNN": it cites the record that states the
+// rule now (a cite split across a line break counts). Code comments may (owner decision). Tests are out of scope: their comments name cases, not
 // decisions. The reference models and the capture harness are read for ids and ADRs.
 import { spawnSync } from "node:child_process";
-import { readdirSync, readFileSync, realpathSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, realpathSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import ts from "typescript";
@@ -21,6 +23,10 @@ const ROOT = fileURLToPath(new URL("..", import.meta.url));
 /** The retired id families, each as a whole word. */
 const ARCHIVE_ID = /\b(?:(?:DR|UX|J|Q|D|C|F|H)-\d+[a-z]?|P\d+[a-z]?)\b/g;
 const ADR_CITE = /\bADR (\d{4})\b/g;
+/** An ADR cite in a doc, the number possibly on the next line. */
+const ADR_CITE_WRAPPED = /\bADR\s+(\d{4})\b/g;
+/** An ADR's full supersession, as its header states it (not "Superseded in part by"). */
+const SUPERSEDED_STATUS = /^- Status: Superseded by (\d{4})\b/m;
 /** `#nnn`, not an HTML entity (`&#123;`) or a digit-only hex colour (`#202427`). */
 const ISSUE_REF = /(?<![\w&#])#(\d{2,4})\b/g;
 /** A backtick code span: it quotes a value (a colour such as `#666`), not an issue. */
@@ -35,13 +41,24 @@ const CODE_SPAN = /`[^`\n]*`/g;
 export const CITED_OPEN_ISSUES = new Set([]);
 
 /** The folders the check walks, and the files it reads at the top level. */
-const WALKED = ["src", "src-tauri/src", "docs", "ux-capture"];
+const WALKED = [
+  "src",
+  "src-tauri/src",
+  "docs",
+  "ux-capture",
+  ".claude/rules",
+  ".claude/skills",
+];
 const TOP_FILES = [
   "README.md",
   "CONTRIBUTING.md",
   "SPEC.md",
+  "SECURITY.md",
+  "AGENTS.md",
   "src-tauri/build.rs",
 ];
+/** The Claude Code rules and skills: living docs for agents. */
+const AGENT_DOC = /^\.claude\/(?:rules\/[^/]+\.md|skills\/.+\/SKILL\.md)$/;
 const IS_TEST = /\.test\.tsx?$/;
 /** The append-only history under docs: kept as written. */
 const DOC_HISTORY = /^docs\/(?:adr\/|reviews\/|decisions\/wording\.md$)/;
@@ -63,7 +80,7 @@ function isAppSource(path) {
  *  and the capture harness. */
 function isIdsOnly(path) {
   if (TOP_FILES.includes(path) && path.endsWith(".md")) return true;
-  if (path === "ux-capture/README.md") return true;
+  if (path === "ux-capture/README.md" || AGENT_DOC.test(path)) return true;
   if (path.startsWith("docs/"))
     return path.endsWith(".md") && !DOC_HISTORY.test(path);
   if (IS_TEST.test(path) || !path.endsWith(".ts")) return false;
@@ -163,10 +180,33 @@ export function commentsOf(text, path) {
   return path.endsWith(".css") ? cssComments(text) : codeComments(text, path);
 }
 
+/** Cites of a superseded ADR in a living doc, each on the line its `ADR` starts. */
+function supersededCites(text, path, superseded) {
+  if (!path.endsWith(".md") || !isIdsOnly(path)) return [];
+  return [...text.matchAll(ADR_CITE_WRAPPED)].flatMap((m) => {
+    const by = superseded.get(m[1]);
+    if (!by) return [];
+    return [
+      {
+        path,
+        line: lineAt(text, m.index),
+        message: `ADR ${m[1]} is superseded by ADR ${by}: cite the current record`,
+      },
+    ];
+  });
+}
+
 /** The refused references in one file's comments. `adrs`: the numbers with a file;
- *  `open`: the issues a comment may cite (app source only). */
-export function problemsIn(text, path, adrs, open = CITED_OPEN_ISSUES) {
-  const out = [];
+ *  `open`: the issues a comment may cite (app source only); `superseded`: each fully
+ *  superseded ADR with the one that replaced it (living docs only). */
+export function problemsIn(
+  text,
+  path,
+  adrs,
+  open = CITED_OPEN_ISSUES,
+  superseded = new Map(),
+) {
+  const out = supersededCites(text, path, superseded);
   const issues = !isIdsOnly(path);
   for (const { line, body } of commentsOf(text, path)) {
     body.split("\n").forEach((l, i) => {
@@ -232,20 +272,42 @@ export function adrNumbers(root = ROOT) {
   );
 }
 
+/** Each ADR whose status is "Superseded by NNNN", with NNNN. */
+export function supersededAdrs(root = ROOT) {
+  const dir = join(root, "docs", "adr");
+  return new Map(
+    readdirSync(dir).flatMap((f) => {
+      const n = /^(\d{4})-.*\.md$/.exec(f)?.[1];
+      const by =
+        n && SUPERSEDED_STATUS.exec(readFileSync(join(dir, f), "utf8"));
+      return by ? [[n, by[1]]] : [];
+    }),
+  );
+}
+
 /** Every in-scope file of the repository (`paths`) and its refused references. */
 export function check(root = ROOT) {
   const adrs = adrNumbers(root);
+  const superseded = supersededAdrs(root);
   const paths = notIgnored(
     root,
     [
-      ...WALKED.flatMap((d) => walk(join(root, d))),
-      ...TOP_FILES.map((f) => join(root, f)),
+      ...WALKED.filter((d) => existsSync(join(root, d))).flatMap((d) =>
+        walk(join(root, d)),
+      ),
+      ...TOP_FILES.map((f) => join(root, f)).filter((f) => existsSync(f)),
     ]
       .map((p) => relative(root, p).split(sep).join("/"))
       .filter(inScope),
   );
   const problems = paths.flatMap((f) =>
-    problemsIn(readFileSync(join(root, f), "utf8"), f, adrs),
+    problemsIn(
+      readFileSync(join(root, f), "utf8"),
+      f,
+      adrs,
+      undefined,
+      superseded,
+    ),
   );
   return { files: paths.length, paths, problems };
 }
