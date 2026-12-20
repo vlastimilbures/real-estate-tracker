@@ -33,6 +33,12 @@ engine without the form, and remove it when the last part lands.
   red in parentheses when negative; a negative Refinanced (a refinance that pays debt
   down) is now also in parentheses. The Excel export keeps every column. A new install
   **opens at 1280 × 800**; an existing one keeps its saved window size (ADR 0288, #770).
+- The **startup error screens** are one card, centred and left-aligned, with the actions
+  at its foot; picking a backup swaps the card's text for the confirm in the same place,
+  and **Restore now** is a filled red button, also in Settings ▸ Backup & Restore. The
+  empty Dashboard's Getting started steps read as links, and the empty Dashboard and
+  Properties pages offer **Load sample portfolio** beside Add property and Import CSV
+  (ADR 0283, #776). No figure changes.
 
 ### Fixed
 

@@ -330,3 +330,12 @@ Cite dictionary keys, never the translated strings; the dictionaries hold the cu
   and like the form drafts beside it (ADR 0287).
 - Rejected: changing the CSV import messages too, because a CSV file uses a decimal point.
 - Approved by: owner-delegated, night run 2026-12-20 (owner review pending)
+
+### 2026-12-21 · #776
+
+- Keys: `backup.restoreWarning` (en, cs, ru)
+- Change: the leading "⚠ " is removed; the restore confirm shows a warning icon before the
+  text instead (ADR 0283 item 2). The text sits inside the startup screen's alert, so the
+  announced text changes too, and ADR 0283 records it.
+- Rejected: keeping the character beside the icon, which shows the warning twice.
+- Approved by: owner-delegated, night run 2026-12-20 (owner review pending)

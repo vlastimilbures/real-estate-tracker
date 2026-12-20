@@ -120,3 +120,31 @@ describe("focus after a failed restore", () => {
     expect(document.activeElement).toBe(elsewhere);
   });
 });
+
+// ADR 0283 item 3: only the startup card scrolls the confirm's body, so only there is it a
+// tab stop; in Settings nothing scrolls and the body is a plain block.
+describe("the confirm body in Settings", () => {
+  it("is no region and no tab stop", () => {
+    const pending: PickedBackup = {
+      file: "portfolio-backup.json",
+      backup: {} as PickedBackup["backup"],
+      summary: {
+        schemaVersion: SCHEMA_HEAD,
+        exportedAt: "2026-10-01T10:00:00.000Z",
+        counts: { properties: 3 },
+      } as PickedBackup["summary"],
+      warnings: [],
+    };
+    const { container } = render(
+      <RestoreConfirm
+        pending={pending}
+        restoring={false}
+        onCancel={() => {}}
+        onConfirm={() => {}}
+      />,
+    );
+    const body = container.querySelector(".restore-confirm-body")!;
+    expect(body.hasAttribute("role")).toBe(false);
+    expect(body.hasAttribute("tabindex")).toBe(false);
+  });
+});

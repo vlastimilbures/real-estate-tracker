@@ -1188,7 +1188,7 @@ export const en = {
     chooseFile: "Choose backup file…",
     restoreFrom: (file: string) => `Restore from ${file}?`,
     restoreWarning:
-      "⚠ This will overwrite all current data (properties, mortgages, valuations, leases, assumptions, and scenarios). A safety backup will be saved first.",
+      "This will overwrite all current data (properties, mortgages, valuations, leases, assumptions, and scenarios). A safety backup will be saved first.",
     restoreNow: "Restore now",
     // ADR 0148: values the forms refuse (outside a whole-number range) ask instead of
     // refusing.

@@ -14,6 +14,7 @@ import { backupRecency, type BackupAgo } from "../model/backupRecency";
 import { RestoreConfirm } from "../components/RestoreConfirm";
 import { logBackupFailure } from "../components/restoreFailure";
 import { useRestoreFlow, useRevealDataFolder } from "../hooks/useRestoreFlow";
+import { useLoadSample } from "../hooks/useLoadSample";
 import {
   KEEP,
   pressed,
@@ -70,11 +71,10 @@ export function BackupRestorePanel() {
   const exportBackup = usePortfolioStore((s) => s.exportBackup);
   const restoreBackup = usePortfolioStore((s) => s.restoreBackup);
   const sampleActive = usePortfolioStore((s) => s.sample.active);
-  const loadSample = usePortfolioStore((s) => s.loadSample);
   const empty = usePortfolioStore((s) => s.portfolio?.properties.length === 0);
 
   const [exporting, setExporting] = useBusyFocus(pressed);
-  const [loadingSample, setLoadingSample] = useBusyFocus(afterLoadSample);
+  const sample = useLoadSample(afterLoadSample);
   const restoreBusy = useBusyFocus(afterRestore);
   const { showToast } = useToast();
   const folderHintId = useId();
@@ -112,7 +112,7 @@ export function BackupRestorePanel() {
   // Whole-database work in progress, also one started before this page last opened:
   // the other actions wait for it (ADR 0154).
   const queued = usePortfolioStore((s) => s.replacing > 0);
-  const replacing = restore.restoring || loadingSample || queued;
+  const replacing = restore.restoring || sample.loading || queued;
 
   async function handleExport() {
     setExporting(true);
@@ -127,20 +127,6 @@ export function BackupRestorePanel() {
       else if (outcome?.kind === "downloaded") showToast(t.backup.downloaded);
     } finally {
       setExporting(false);
-    }
-  }
-
-  /** Load the sample into the empty portfolio (ADR 0112). */
-  async function handleLoadSample() {
-    setLoadingSample(true);
-    dismissFailure();
-    try {
-      const loaded = await loadSample();
-      if (loaded.ok) {
-        showToast(t.sample.loaded);
-      } else setFailure("loadSample", loaded.error);
-    } finally {
-      setLoadingSample(false);
     }
   }
 
@@ -201,8 +187,8 @@ export function BackupRestorePanel() {
       {empty && !sampleActive && (
         <Panel title={t.sample.panelTitle} hint={t.sample.loadHint}>
           <p className="muted-note">{t.sample.loadBody}</p>
-          <Button onClick={handleLoadSample} disabled={replacing}>
-            {loadingSample ? t.sample.loading : t.sample.loadAction}
+          <Button onClick={() => void sample.load()} disabled={replacing}>
+            {sample.loading ? t.sample.loading : t.sample.loadAction}
           </Button>
         </Panel>
       )}

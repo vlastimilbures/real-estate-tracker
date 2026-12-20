@@ -5,13 +5,14 @@ import { Button } from "../components/Button";
 import { Panel, EmptyState } from "../components/layout";
 import { PropertyFormModal } from "../components/PropertyFormModal";
 import { SampleBanner } from "../components/SampleBanner";
+import { LoadSampleButton } from "../components/LoadSampleButton";
 import { ConfirmRow } from "../components/ConfirmRow";
 import { usePropertiesTable } from "../hooks/usePropertiesTable";
 import { usePropertyDialogs } from "../hooks/usePropertyDialogs";
 import { useT } from "../hooks/useT";
 import { BandLegend, PropertiesTable } from "./PropertiesTable";
 
-/** No property yet: add one or import a CSV. */
+/** No property yet: add one, import a CSV, or load the sample (ADR 0283 item 6). */
 function PropertiesEmpty({ onAdd }: { onAdd: () => void }) {
   const t = useT();
   const navigate = useUiStore((s) => s.navigate);
@@ -27,6 +28,7 @@ function PropertiesEmpty({ onAdd }: { onAdd: () => void }) {
           <Button icon={Upload} onClick={() => navigate("import")}>
             {t.common.importCsv}
           </Button>
+          <LoadSampleButton />
         </div>
       }
     >
