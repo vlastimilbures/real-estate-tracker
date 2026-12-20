@@ -225,3 +225,42 @@ describe("EntityPanel: a late write closes only its own row", () => {
     ).toBeNull();
   });
 });
+
+// ADR 0281 item 5: the row being edited is marked (a washed row with an accent edge,
+// aria-current); while adding, no row is marked and a small heading names the form.
+describe("EntityPanel: the edited row is marked", () => {
+  const rowOf = (el: HTMLElement) => el.closest("tr")!;
+
+  it("marks only the edited row, with aria-current and the editing class", async () => {
+    const user = userEvent.setup();
+    renderPanel();
+    await user.click(editButtons()[1]);
+    const [a, b] = editButtons().map(rowOf);
+    expect(b!.getAttribute("aria-current")).toBe("true");
+    expect(b!.classList.contains("is-editing")).toBe(true);
+    expect(a!.hasAttribute("aria-current")).toBe(false);
+    expect(a!.classList.contains("is-editing")).toBe(false);
+    // No heading while editing: the marked row says which record is open.
+    expect(screen.queryByRole("heading", { name: "Add row" })).toBeNull();
+  });
+
+  it("marks no row while adding, and heads the form with the Add text", async () => {
+    const user = userEvent.setup();
+    renderPanel();
+    await user.click(screen.getByRole("button", { name: "Add row" }));
+    for (const r of editButtons().map(rowOf)) {
+      expect(r.hasAttribute("aria-current")).toBe(false);
+      expect(r.classList.contains("is-editing")).toBe(false);
+    }
+    const heading = screen.getByRole("heading", { name: "Add row", level: 3 });
+    expect(heading.closest(".entity-form")).not.toBeNull();
+  });
+
+  it("drops the mark once the form closes", async () => {
+    const user = userEvent.setup();
+    renderPanel();
+    await user.click(editButtons()[0]);
+    await user.click(screen.getByRole("button", { name: en.common.cancel }));
+    expect(document.querySelector("tr[aria-current]")).toBeNull();
+  });
+});

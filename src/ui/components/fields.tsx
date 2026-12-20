@@ -12,6 +12,7 @@ export function Field({
   required = false,
   invalid = false,
   width,
+  className,
   children,
 }: {
   /** The control's id, when something else must focus it (an error summary link). */
@@ -25,6 +26,7 @@ export function Field({
   invalid?: boolean | undefined;
   /** Caps a numeric control's width by its field's kind (ADR 0281 §4, fieldWidth). */
   width?: FieldWidth | undefined;
+  className?: string | undefined;
   children: ReactNode;
 }) {
   const autoId = useId();
@@ -33,7 +35,7 @@ export function Field({
   const note = error ?? help;
   return (
     <div
-      className={cx("field", (error || invalid) && "invalid")}
+      className={cx("field", (error || invalid) && "invalid", className)}
       data-width={width}
     >
       {/* The "*" is CSS generated content with empty alt text: seen, not read

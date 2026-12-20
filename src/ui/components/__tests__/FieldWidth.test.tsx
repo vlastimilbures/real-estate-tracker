@@ -8,6 +8,8 @@ import { render, screen } from "@testing-library/react";
 import { RecordForm } from "../forms";
 import { PropertyFormModal } from "../PropertyFormModal";
 import { ScenarioForm } from "../../pages/ScenarioForm";
+import { LoanEventRows } from "../../pages/mortgage/LoanEventRows";
+import { BLANK_ROW } from "../../model/loanEventRows";
 import { getDict } from "../../../i18n";
 import { assumptions } from "../../../engine/__tests__/support/seed";
 import type { FieldSpec } from "../../model/formParse";
@@ -71,5 +73,48 @@ describe("numeric fields carry their width cap (ADR 0281 item 4)", () => {
     expect(widthOf(s.fieldRateShock)).toBe("short");
     expect(widthOf(s.fieldValueCrash)).toBe("short");
     expect(widthOf(s.atYear)).toBe("short");
+  });
+});
+
+// ADR 0281 item 7: a loan event row's choice (the recast's Change, the prepayment's
+// Effect) is as wide as its longest option, so "New maturity date" is never cut at the
+// minimum window; its number and date cells share the rest.
+describe("a loan event row's select fits its longest option (ADR 0281 item 7)", () => {
+  const selectWidth = (name: string) =>
+    screen
+      .getByRole("combobox", { name })
+      .closest(".field")
+      ?.getAttribute("data-width") ?? null;
+
+  it("in a recast row: the Change select fits, the date and value do not", () => {
+    render(
+      <LoanEventRows
+        kind="recasts"
+        name="recasts"
+        label="Recasts"
+        rows={[BLANK_ROW.recasts]}
+        errors={{}}
+        onChange={() => undefined}
+      />,
+    );
+    const d = en.propertyDetail;
+    expect(selectWidth(d.eventMode)).toBe("fit");
+    expect(widthOf(d.eventDate)).toBeNull();
+  });
+
+  it("in a prepayment row: the Effect select fits", () => {
+    render(
+      <LoanEventRows
+        kind="prepayments"
+        name="prepayments"
+        label="Prepayments"
+        rows={[BLANK_ROW.prepayments]}
+        errors={{}}
+        onChange={() => undefined}
+      />,
+    );
+    const d = en.propertyDetail;
+    expect(selectWidth(d.eventEffect)).toBe("fit");
+    expect(widthOf(d.eventAmount)).toBeNull();
   });
 });

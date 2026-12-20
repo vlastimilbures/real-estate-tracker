@@ -15,5 +15,6 @@ export const LAYOUT_SCREENS: readonly string[] = [
   "20b-property-detail-asof-5y",
   "20f-property-detail-real-asof-5y",
   "27-property-section-nav-focus",
+  "28-property-mortgage-events",
   "42-scenarios-compare",
 ];

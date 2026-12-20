@@ -441,3 +441,72 @@ export async function expectInvalidPropertyData(ux: Ux, name: string) {
     d.sectionHolding,
   ]);
 }
+
+/** The loan's event rows in an open mortgage form (ADR 0281 items 5–7): the edited
+ *  mortgage row is marked; every select sized to fit (the Change and Effect columns)
+ *  shows its longest option whole; every control is named by a label; and in a list
+ *  wide enough for one line a row, only the first row's labels show and the follow
+ *  rows' controls line up under them. */
+export async function expectLoanEventRows(form: Locator) {
+  await expect(form.locator("tr[aria-current=true].is-editing")).toHaveCount(1);
+  const m = await form.locator(".event-rows-wrap").evaluateAll((wraps) => {
+    const ctx = document.createElement("canvas").getContext("2d")!;
+    return wraps.map((wrap) => {
+      const selects = Array.from(
+        wrap.querySelectorAll<HTMLSelectElement>(
+          '.field[data-width="fit"] select',
+        ),
+      ).map((s) => {
+        const cs = getComputedStyle(s);
+        ctx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+        const widths = Array.from(s.options, (o) => ({
+          label: o.text,
+          width: ctx.measureText(o.text).width,
+        }));
+        const widest = widths.reduce((a, b) => (b.width > a.width ? b : a));
+        const room =
+          s.clientWidth -
+          parseFloat(cs.paddingLeft) -
+          parseFloat(cs.paddingRight);
+        return { text: widest.width, room, longest: widest.label };
+      });
+      const unnamed = Array.from(
+        wrap.querySelectorAll<HTMLInputElement | HTMLSelectElement>(
+          ".event-row input, .event-row select",
+        ),
+      ).filter((c) => (c.labels?.length ?? 0) === 0).length;
+      const rows = Array.from(wrap.querySelectorAll(".event-row[data-row]"));
+      const lefts = (r: Element) =>
+        Array.from(r.querySelectorAll(":scope > .field")).map((f) =>
+          Math.round(f.getBoundingClientRect().left),
+        );
+      const shownFollowLabels = rows
+        .filter((r) => r.classList.contains("follow"))
+        .flatMap((r) =>
+          Array.from(
+            r.querySelectorAll(":scope > .field:not(.own-label) > label"),
+          ),
+        )
+        .filter((l) => l.getBoundingClientRect().width > 1).length;
+      return {
+        wide: wrap.getBoundingClientRect().width >= 640,
+        selects,
+        unnamed,
+        shownFollowLabels,
+        aligned: rows.every((r) => lefts(r).join() === lefts(rows[0]!).join()),
+      };
+    });
+  });
+  for (const list of m) {
+    for (const s of list.selects)
+      expect(
+        s.text,
+        `"${s.longest}" select: longest option fits`,
+      ).toBeLessThanOrEqual(s.room + 1);
+    expect(list.unnamed, "event-row controls without a label").toBe(0);
+    if (list.wide) {
+      expect(list.shownFollowLabels, "follow-row labels in view").toBe(0);
+      expect(list.aligned, "follow rows line up under the first").toBe(true);
+    }
+  }
+}

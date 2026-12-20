@@ -642,7 +642,6 @@ export const ru: Dictionary = {
     fieldOther: "Прочее /год",
     fieldMgmtPct: "Управление (% от собранной аренды)",
     fieldMaintPct: "Обслуживание (% от договорной аренды)",
-    saveHoldingCosts: "Сохранить расходы на содержание",
     holdingCostsSaved: "Расходы на содержание сохранены",
     // ADR 0207: the read view marks a blank field's portfolio default.
     holdingDefault: "(по умолчанию)",

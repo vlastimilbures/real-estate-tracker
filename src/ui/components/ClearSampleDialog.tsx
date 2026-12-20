@@ -75,15 +75,18 @@ function ClearSampleDialog({ onClose }: { onClose: () => void }) {
 /** The "Clear sample and start my own" button with its confirmation dialog. */
 export function ClearSampleButton({
   disabled = false,
+  size,
 }: {
   /** Another whole-database action is running (ADR 0154). */
   disabled?: boolean | undefined;
+  /** "sm" in the sample banner; a panel body's buttons are normal (ADR 0281 item 11). */
+  size?: "sm" | undefined;
 }) {
   const t = useT();
   const [open, setOpen] = useState(false);
   return (
     <>
-      <Button size="sm" onClick={() => setOpen(true)} disabled={disabled}>
+      <Button size={size} onClick={() => setOpen(true)} disabled={disabled}>
         {t.sample.clearAction}
       </Button>
       {open && <ClearSampleDialog onClose={() => setOpen(false)} />}

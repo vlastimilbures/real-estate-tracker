@@ -247,6 +247,25 @@ describe("AssumptionsSaveRow", () => {
       expect(document.activeElement).toBe(input(en.assumptions.other));
     });
 
+    // ADR 0281 item 10: the summary leads the form, above the first panel, so it is in
+    // view under the top bar's Save; focus still moves to it.
+    it("renders above the first panel and still takes focus", async () => {
+      renderWithPortfolio(<SettingsPage />, { route: "settings" });
+      await setField(en.assumptions.inflation, "");
+      await userEvent.click(saveButton());
+      const summary = screen.getByRole("group", {
+        name: en.common.fieldsNeedAttention(1),
+      });
+      expect(document.activeElement).toBe(summary);
+      const firstPanel = screen.getByRole("heading", {
+        name: en.assumptions.driversTitle,
+      });
+      expect(
+        summary.compareDocumentPosition(firstPanel) &
+          Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
+    });
+
     it("goes away once the fields are fixed and saved", async () => {
       renderWithPortfolio(<SettingsPage />, { route: "settings" });
       await setField(en.assumptions.inflation, "");

@@ -1,5 +1,6 @@
 // ADR 0260 (#495): one visually-hidden block. `.sr-only` is the rule; the narrow top-bar
-// label copies it inside its media query, and the row-action tooltip's reveal undoes it.
+// label copies it inside its media query, a loan event follow-row label inside its
+// container query (ADR 0281 item 6), and the row-action tooltip's reveal undoes it.
 import { readdirSync, readFileSync } from "node:fs";
 import { basename, join } from "node:path";
 import { describe, it, expect } from "vitest";
@@ -60,11 +61,19 @@ function only(file: string, selector: string): Rule {
 }
 
 describe("one visually-hidden block (ADR 0260)", () => {
-  it("has the hidden shape only in .sr-only and the narrow top-bar label", () => {
+  it("has the hidden shape only in .sr-only, the narrow top-bar label and the loan event follow-row label", () => {
     expect(hidden.map((r) => `${r.file}: ${r.selector}`).sort()).toEqual([
+      "forms.css: .event-row.follow > .field:not(.own-label) > label",
       "layout.css: .sr-only",
       "shell.css: .topbar .narrow-hide",
     ]);
+  });
+
+  it("gives a loan event follow-row label the same block as .sr-only (ADR 0281 item 6)", () => {
+    expect(
+      only("forms.css", ".event-row.follow > .field:not(.own-label) > label")
+        .decls,
+    ).toEqual(only("layout.css", ".sr-only").decls);
   });
 
   it("keeps .sr-only's nine declarations", () => {

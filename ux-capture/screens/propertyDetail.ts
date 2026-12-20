@@ -22,6 +22,7 @@ import {
   expectAsOfRow,
   expectInvalidPropertyData,
   expectProjectionGrid,
+  expectLoanEventRows,
   expectPropertySectionNav,
   expectPropertyTopBar,
 } from "../layout/pages";
@@ -67,7 +68,7 @@ export const propertyDetailScreens: Screen[] = [
         holding.getByLabel(d.fieldPropertyTax, { exact: false }),
       ).toBeFocused();
       await expect(
-        holding.getByRole("button", { name: d.saveHoldingCosts }),
+        holding.getByRole("button", { name: ux.t.common.saveChanges }),
       ).toBeVisible();
       await holding.scrollIntoViewIfNeeded();
       await ux.capture({ fullPage: false });
@@ -83,7 +84,9 @@ export const propertyDetailScreens: Screen[] = [
       // six fields, so this is the only marked one.
       await pencil.click();
       await holding.getByLabel(d.fieldSvjMo, { exact: false }).fill("");
-      await holding.getByRole("button", { name: d.saveHoldingCosts }).click();
+      await holding
+        .getByRole("button", { name: ux.t.common.saveChanges })
+        .click();
       await expect(ux.page.getByText(d.holdingCostsSaved)).toBeVisible();
       await expect(pencil).toBeFocused();
       await expect(holding.getByText(d.holdingDefault)).toHaveCount(1);
@@ -194,12 +197,14 @@ export const propertyDetailScreens: Screen[] = [
   ),
   defineScreen(
     "28-property-mortgage-events",
-    "Mortgage form with prepayment and maturity-change rows (ADR 0116)",
+    "Mortgage form with prepayment and maturity-change rows (ADR 0116, ADR 0281)",
     async (ux) => {
       const p = await enterLoanEvents(ux);
       await p
         .getByRole("group", { name: ux.t.propertyDetail.fieldPrepayments })
         .scrollIntoViewIfNeeded();
+      // The edited row, one label row, the Change select whole (ADR 0281 items 5–7).
+      await expectLoanEventRows(p);
       await ux.capture();
     },
   ),

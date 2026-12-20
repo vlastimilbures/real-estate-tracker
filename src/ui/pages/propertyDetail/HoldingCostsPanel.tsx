@@ -104,7 +104,7 @@ export function HoldingCostsPanel({
           <RecordForm
             specs={holdingCostSpecs(t)}
             initial={holdingCostDraft(holding)}
-            submitLabel={d.saveHoldingCosts}
+            submitLabel={t.common.saveChanges}
             onSubmit={async (v) => {
               const res = await onSave(
                 holdingCostFromForm(v, propertyId, holding, newId),

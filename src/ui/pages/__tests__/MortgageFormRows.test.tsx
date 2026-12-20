@@ -649,6 +649,49 @@ describe("MortgageEventRows", () => {
       ).not.toContain(en.inputRules.INVALID_RECAST_MATURITY("50", 50));
     });
 
+    // ADR 0281 item 6: one label row per list. Rows after the first are `follow` rows,
+    // whose labels the wide list hides visually (forms.css); every control keeps its
+    // label for assistive technology.
+    it("labels only the first row visibly; every control keeps its label", async () => {
+      await openEdit(seed);
+      const add = screen.getByRole("button", { name: d.eventAddPrepayment });
+      await userEvent.click(add);
+      await userEvent.click(add);
+      // The list is a form group: the scenario form's hairline heading.
+      expect(prepayments().classList.contains("form-group")).toBe(true);
+      expect(row(1).classList.contains("follow")).toBe(false);
+      expect(row(2).classList.contains("follow")).toBe(true);
+      for (const n of [1, 2])
+        for (const label of [
+          d.eventDate,
+          d.eventAmount,
+          d.eventEffect,
+          d.eventFee,
+        ])
+          expect(within(row(n)).getByLabelText(label)).toBeTruthy();
+      // The follow row's labels are still <label for> its controls, not removed.
+      expect(row(2).querySelectorAll(".field > label")).toHaveLength(4);
+    });
+
+    it("keeps a recast row's own value label when its change differs from the first row's", async () => {
+      await openEdit({
+        ...seed,
+        recasts: [
+          { date: isoDate("2032-01-17"), instalment: money(9000) },
+          { date: isoDate("2033-01-17"), instalment: money(8000) },
+          { date: isoDate("2034-01-17"), maturity: isoDate("2045-01-17") },
+        ],
+      });
+      const recast = (n: number) =>
+        screen.getByRole("group", { name: d.eventRecastRow(n) });
+      const own = (n: number) =>
+        recast(n).querySelectorAll(".field.own-label").length;
+      expect(recast(2).classList.contains("follow")).toBe(true);
+      expect(own(2)).toBe(0);
+      expect(own(3)).toBe(1);
+      expect(within(recast(3)).getByLabelText(d.eventMaturity)).toBeTruthy();
+    });
+
     it("switching the loan type keeps the events", async () => {
       await openEdit({
         ...seed,

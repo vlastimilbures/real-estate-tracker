@@ -231,20 +231,30 @@
   border-top: 1px solid var(--hairline);
   padding-top: var(--s3);
 }
+/* A fieldset headed by a hairline, its legend on the line: the scenario form's groups
+   (levels, shocks, crash; ADR 0102) and the loan event lists (ADR 0281 item 6). */
+.form-group {
+  min-width: 0;
+  margin: 0;
+  padding: var(--s3) 0 0;
+  border: 0;
+  border-top: 1px solid var(--hairline);
+}
+.form-group > legend {
+  padding: 0 var(--s2) 0 0;
+  font-size: var(--fs-13);
+  font-weight: 600;
+  color: var(--ink);
+}
+/* A loan event list (ADR 0281 item 6): a .form-group whose rows stack; the wrapper is
+   its width container. */
+.event-rows-wrap {
+  container: event-rows / inline-size;
+}
 .event-rows {
   display: flex;
   flex-direction: column;
   gap: var(--s2);
-  margin: 0;
-  padding: var(--s3);
-  border: 1px solid var(--hairline);
-  border-radius: var(--r-sm);
-}
-.event-rows > legend {
-  padding: 0 var(--s1);
-  font-size: var(--fs-12);
-  font-weight: 600;
-  color: var(--ink-soft);
 }
 .event-rows > .help {
   margin: 0;
@@ -267,6 +277,48 @@
 }
 .event-row > .err {
   flex-basis: 100%;
+}
+/* A loan event row's select is as wide as its longest option (ADR 0281 item 7). */
+.field[data-width="fit"] select {
+  min-width: max-content;
+}
+/* A recast row fits one line at the minimum window in every language: the Change column
+   takes its longest option, the date and value share the rest (ADR 0281 item 7). */
+.event-rows.recasts .event-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto;
+  align-items: end;
+}
+.event-rows.recasts .event-row > .err,
+.event-rows.recasts .event-row > .note {
+  grid-column: 1 / -1;
+}
+/* A list wide enough for one line a row (ADR 0281 item 6): prepayments line up in
+   columns, and a follow row's labels are hidden (the same block as .sr-only, ADR 0260),
+   still naming their controls. Narrower, rows wrap and keep their labels. */
+@container event-rows (min-width: 640px) {
+  .event-rows.prepayments .event-row {
+    display: grid;
+    grid-template-columns:
+      minmax(0, 1fr) minmax(0, 1fr) auto minmax(0, 1fr)
+      auto;
+    align-items: end;
+  }
+  .event-rows.prepayments .event-row > .err,
+  .event-rows.prepayments .event-row > .note {
+    grid-column: 1 / -1;
+  }
+  .event-row.follow > .field:not(.own-label) > label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
 }
 .event-rows > button {
   align-self: flex-start;
@@ -345,8 +397,10 @@
   white-space: nowrap;
 }
 
+/* Leads the Assumptions form, above its first panel (ADR 0281 item 10); focused on a
+   failed save, it stays clear of the sticky top bar. */
 .error-summary {
-  margin-top: var(--s4);
+  scroll-margin-top: calc(var(--topbar-h, 0px) + var(--s3));
   padding: var(--s3) var(--s4);
   border: 1px solid var(--negative);
   border-radius: var(--r-sm);
