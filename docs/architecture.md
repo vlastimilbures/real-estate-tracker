@@ -130,7 +130,7 @@ form / page ──store action──▶ write queue ──▶ op(sql) ──▶ 
 
 **Import** (`importCsv` in `wholeDb.ts` → `src/import/csvImport.ts`): the stored rows are
 read once, each CSV row is matched to a property by name (ADR 0049) and classed as add,
-update or unchanged (ADR 0096), the merged result is checked against the engine rules, and
+update or unchanged (ADR 0290), the merged result is checked against the engine rules, and
 the plan built at the click is written in one transaction, or nothing is written
 (ADR 0229).
 
