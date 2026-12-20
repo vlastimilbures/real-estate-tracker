@@ -105,7 +105,8 @@ work still to do is in the [roadmap](roadmap.md).
   today's balance is an approximation; enter each past rate period as its own block for the
   exact history. There is no "fixation ended" warning for such a loan (ADR 0162).
 - **One development loan per property.** You can enter more than one, but one development
-  loan per property, optionally refinanced into a plain loan, is the supported case.
+  loan per property, optionally refinanced into a plain loan, is the supported case
+  (ADR 0098).
 - **Value during construction.** While a development loan draws, the value shown is the
   completed value less the tranches not drawn yet, not the price paid so far. Own funds
   have no payment dates, so the developer's margin is counted from the start, not at
