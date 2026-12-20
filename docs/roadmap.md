@@ -80,7 +80,7 @@ product's positioning changes.
   the plugin's `select`; that is accepted because no remote content runs in it (ADR 0064). A
   deny, together with moving the remaining reads off the plugin, is deferred until a sqlx
   upgrade is forced; ADR 0175 left it out of scope
-  ([security posture](release.md#security-posture)).
+  ([security model](../SECURITY.md#security-model)).
 
 ## Code health
 

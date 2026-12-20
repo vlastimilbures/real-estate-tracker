@@ -209,7 +209,7 @@ real** terms. Everything runs and stays on your Mac.
 - **Least privilege** — the webview can open the database and read it through the SQL
   plugin, listen for menu events and call the app's own commands, nothing else. Every write
   runs in the app's own Rust commands. The plugin's read is not a read-only guarantee (see
-  [Security posture](docs/release.md#security-posture)). File dialogs open in Rust, so the
+  [Security model](SECURITY.md#security-model)). File dialogs open in Rust, so the
   webview never passes a file path.
 - **Your data stays on your Mac**, in `~/Library/Application Support/com.bures.realestate-tracker/`
   (the log in `~/Library/Logs/`), readable only by your user and not encrypted beyond

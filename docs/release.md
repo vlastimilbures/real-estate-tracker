@@ -101,37 +101,8 @@ GitHub release. The step list is `src/data/migrations/`: the version 8 baseline
 
 ## Security posture
 
-- The webview gets only the permissions in `src-tauri/capabilities/default.json`: listening
-  for native-menu events, the SQL plugin's load and select, and the app's own commands.
-  There is no fs, dialog, shell, http, opener or updater permission; file dialogs and file
-  writes happen in Rust (`src-tauri/src/fs_atomic.rs` and `src-tauri/src/commands/`).
-- A strict CSP (`tauri.conf.json` → `app.security.csp`) allows only the app's own scripts and
-  styles and IPC; there are no remote origins. A navigation guard (`src-tauri/src/nav.rs`)
-  refuses any navigation away from the app.
-- Devtools are not compiled into release builds (no `devtools` cargo feature).
-- The webview keeps `sql:allow-load` and `sql:allow-select` (ADR 0064). Every write goes
-  through the app's own commands (`db_execute`, `db_transaction`), so the plugin's
-  `execute` is not granted (ADR 0270). The webview can still run any SQL, including
-  `ATTACH DATABASE` to any path the user can write, through those commands and the
-  plugin's `select`. That is accepted because no remote content can run in it. The app's
-  `execute` wrapper refuses transaction control, a tripwire against mistakes, not a
-  security guard (ADR 0175 §7). An `ATTACH` deny, with the remaining reads moved off the
-  plugin, is deferred until a sqlx upgrade is forced (ADR 0175 left it out of scope); the
-  [roadmap](roadmap.md#security-and-platform) tracks it.
-
-### Manual check: an outside request is blocked
-
-In a dev build (`pnpm tauri dev`, devtools available via right-click → Inspect), run in the
-console:
-
-```js
-fetch("https://example.com").then(
-  () => console.log("NOT BLOCKED"),
-  (e) => console.log("blocked:", e.message),
-);
-```
-
-Expected: `blocked: …` and a CSP `connect-src` violation in the console.
+Moved to [SECURITY.md → Security model](../SECURITY.md#security-model), with the manual
+check that an outside request is blocked.
 
 ## Optional: Developer ID signing and notarisation
 

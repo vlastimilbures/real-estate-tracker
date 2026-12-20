@@ -862,8 +862,9 @@ price crash**, each with a legend and one line of help (ADR 0102).
   run in Rust; the webview never passes a file path (ADR 0064). Of the SQL plugin, the
   webview is granted `load` and `select` only, not `execute` (ADR 0270). That is not a
   read-only guarantee: `select` and the app's database commands run any SQL the webview
-  sends, an accepted risk because no remote content can run in it (ADR 0064). Data, backup and log
-  locations are listed in `docs/data-safety.md`.
+  sends, an accepted risk because no remote content can run in it (ADR 0064). The security
+  model is in [`SECURITY.md`](SECURITY.md#security-model); data, backup and log locations
+  are in [`docs/data-safety.md`](docs/data-safety.md#where-your-data-lives).
 - **Platform:** Apple Silicon, macOS 13 or later; ad-hoc signed with the hardened runtime, no
   App Sandbox (ADR 0009, ADR 0063).
 - **Internationalization:** UI strings in three languages — English (default), Czech, Russian
