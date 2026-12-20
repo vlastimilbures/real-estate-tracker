@@ -38,15 +38,16 @@ changes of the same round add items.
    - **Percent axes** still start at 0 (ADR 0133) and step by 5, 10, 20 or 25 points
      (50 and more only above 150 %).
    - **X:** each year divisible by the step, then the last year. A round year closer than
-     0,6 × step to the last is dropped; the first year leads only when it is at least
+     0,7 × step to the last is dropped; the first year leads only when it is at least
      0,6 × step before the first round year. The step is 5, and 10 on Scenario compare's
      three narrow cards. For 2026–2056: `2026 · 2030 · 2035 · 2040 · 2045 · 2050 · 2056`,
-     and by 10 `2030 · 2040 · 2050 · 2056`. Recharts keeps the first and last year,
+     and by 10 `2030 · 2040 · 2056`. The issue proposed 0,6 × step at both ends, which
+     keeps 2050 beside 2056 by 10; on the narrow cards those two labels then touch, and
+     at some widths Recharts dropped 2050 on some cards and not on others. Recharts keeps the first and last year,
      moved inside the plot when a label would overhang its edge (a line chart's first
      point sits on the edge, so Recharts would otherwise drop it). `minTickGap` stays as a
      guard, lowered from 28 to 2 px: it drops a year between them only on a very narrow
-     card, where two labels would touch (at 1280 px Scenario compare's narrow cards keep
-     `2050 · 2056`).
+     card, where two labels would touch.
 2. **The CZK unit and decimals follow the ticks.** The unit (M Kč, thousands, Kč) is
    picked from the top tick, so `1 000 k` reads `1,0 M`, and the card's unit subtitle
    follows. The decimals come from the step, so every label is exact: a step of 0,5 M
@@ -58,9 +59,11 @@ Tooltips, the Table view and every figure are unchanged. No dictionary text chan
 
 ## Consequences
 
-- The sample portfolio's nominal Rent axis reads `0 · 0,5 M · 1,0 M · 1,5 M · 2,0 M ·
-2,5 M` and its LTV axis `0 · 10 % · 20 % · 30 % · 40 %`; the six Dashboard charts show
-  the same round years and last year at any width. The equity-change chart starts a year
+- The sample portfolio's nominal Rent axis reads
+  `0 · 0,5 M · 1,0 M · 1,5 M · 2,0 M · 2,5 M` and its LTV axis
+  `0 · 10 % · 20 % · 30 % · 40 %`. At the Dashboard's and Scenario compare's widths from
+  1200 px up, charts side by side show the same round years and last year; on a much
+  narrower card `minTickGap` may still drop a year. The equity-change chart starts a year
   later (its first bar is year 1), so it leads with that year.
 - A chart's top gridline can sit above its largest value by up to one step.
 - Tests: `src/ui/model/__tests__/chartTicks.test.ts` (the pinned axes, a signed and a

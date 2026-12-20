@@ -111,7 +111,7 @@ describe("ChartCard axes", () => {
         />,
         "x",
       ),
-    ).toEqual(["2030", "2040", "2050", "2056"]);
+    ).toEqual(["2030", "2040", "2056"]);
   });
 
   it("a Dashboard card at 1280 px keeps the first year", () => {

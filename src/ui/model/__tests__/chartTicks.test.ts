@@ -185,11 +185,11 @@ describe("yearTicks", () => {
     ]);
   });
 
-  it("2026–2056 by 10: no first year (too close to 2030)", () => {
-    expect(yearTicks(horizon, 10)).toEqual([2030, 2040, 2050, 2056]);
+  it("2026–2056 by 10: no first year (too close to 2030), no 2050 (too close to 2056)", () => {
+    expect(yearTicks(horizon, 10)).toEqual([2030, 2040, 2056]);
   });
 
-  it("a round year closer than 0,6 × step to the last is dropped", () => {
+  it("a round year closer than 0,7 × step to the last is dropped", () => {
     expect(yearTicks([2052, 2053, 2054, 2055, 2056, 2057], 5)).toEqual([
       2052, 2057,
     ]);

@@ -97,14 +97,14 @@ function czkUnit(y: YTicks, thousands: string): CzkAxisUnit {
 }
 
 /** Year ticks: each year divisible by `step`, then the last year. A round year closer
- *  than 0,6 × step to the last is dropped; the first year leads only when it is at least
+ *  than 0,7 × step to the last is dropped (2050 beside 2056 crowds a narrow card); the first year leads only when it is at least
  *  0,6 × step before the first round year (or the last, with none between). */
 export function yearTicks(years: readonly number[], step: number): number[] {
   const first = years[0];
   const last = years.at(-1);
   if (first === undefined || last === undefined) return [];
   const near = 0.6 * step;
-  const round = years.filter((y) => y % step === 0 && last - y >= near);
+  const round = years.filter((y) => y % step === 0 && last - y >= 0.7 * step);
   const next = round[0] ?? last;
   return next - first >= near ? [first, ...round, last] : [...round, last];
 }

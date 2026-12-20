@@ -229,7 +229,7 @@ describe("fmtCzkAxisTick", () => {
     expect(fmtCzkAxisTick(1_200_000_000, millions)).toBe("1\u00A0200\u00A0M");
   });
 
-  // ADR 0280 §2: zero is the same on every axis, in every language.
+  // ADR 0280 §3: zero is the same on every axis, in every language.
   it("zero reads 0, with no decimals and no unit", () => {
     expect(fmtCzkAxisTick(0, pickCzkAxisUnit([1_500_000]))).toBe("0");
     expect(fmtCzkAxisTick(0, pickCzkAxisUnit([850_000], "тыс."))).toBe("0");

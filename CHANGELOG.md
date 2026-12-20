@@ -25,7 +25,8 @@ engine without the form, and remove it when the last part lands.
   in steps of 1, 2, 2,5 or 5 × 10ⁿ (percent axes by 5, 10, 20 or 25 points), the unit
   follows the top tick (`1,0 M`, not `1 000 k`) and zero reads `0`. Every chart of a
   horizon shows the **same years** (the first, each fifth and the last; each tenth on
-  Scenario compare), whatever the window width (ADR 0280, #768). No figure changes.
+  Scenario compare), not a set that changes with the window width (ADR 0280, #768). No
+  figure changes.
 
 ### Fixed
 
