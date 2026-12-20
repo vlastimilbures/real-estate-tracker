@@ -1,5 +1,5 @@
 // Local error log. Appends one structured line per failure to the app's
-// rotating log file via the `log_error` command (src-tauri/src/db.rs →
+// rotating log file via the `log_error` command (src-tauri/src/error_log.rs →
 // tauri-plugin-log; macOS: ~/Library/Logs/com.bures.realestate-tracker/app.log).
 // Offline only: nothing leaves the machine.
 //
