@@ -92,16 +92,7 @@ export function AssumptionsPanel({
         if (form.unsaved && !form.saving) form.save();
       }}
     >
-      <p className="hint">{t.assumptions.scenariosHint}</p>
-      <Panel title={t.assumptions.driversTitle}>
-        <div className="form-grid">{form.drivers.map(renderField)}</div>
-      </Panel>
-      <Panel
-        title={t.assumptions.defaultsTitle}
-        info={t.assumptions.defaultsHint}
-      >
-        <div className="form-grid">{form.defaults.map(renderField)}</div>
-      </Panel>
+      {/* Above the first panel, in view under the top bar's Save (ADR 0281 item 10). */}
       {(invalid.length > 0 || formError) && (
         <div
           className="error-summary"
@@ -137,6 +128,16 @@ export function AssumptionsPanel({
           )}
         </div>
       )}
+      <p className="hint">{t.assumptions.scenariosHint}</p>
+      <Panel title={t.assumptions.driversTitle}>
+        <div className="form-grid">{form.drivers.map(renderField)}</div>
+      </Panel>
+      <Panel
+        title={t.assumptions.defaultsTitle}
+        info={t.assumptions.defaultsHint}
+      >
+        <div className="form-grid">{form.defaults.map(renderField)}</div>
+      </Panel>
     </form>
   );
 }

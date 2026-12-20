@@ -655,14 +655,14 @@ export const en = {
     tranches: (n: number) => `${n} ${enPlural(n, ["tranche", "tranches"])}`,
     totalLoan: (total: string) => `Total loan ${total}`,
     ioUntil: (d: string) => `IO→${d}`,
-    // Mortgage form hints and the instalment "Calc" button
+    // Mortgage form hints and the instalment "Calculate" button
     instalmentHint: (years: string, amount: string) =>
       `Amortizing instalment over ${years} ≈ ${amount}`,
     instalmentHintDev: (base: string) =>
       `${base} — for the amount drawn at start; re-amortizes at each draw and at completion. Loan term is required.`,
     devTermNeeded:
       "Development loan — set an explicit loan term (years); it is required for draws / interest-only.",
-    calc: "Calc",
+    calc: "Calculate",
     calcTitle: (years: string) => `Calculate instalment over ${years}`,
     calcDisabled: "Enter principal and interest rate first",
     // Field labels (entity forms)
@@ -713,7 +713,6 @@ export const en = {
     fieldOther: "Other /yr",
     fieldMgmtPct: "Management (% of collected rent)",
     fieldMaintPct: "Maintenance (% of contracted rent)",
-    saveHoldingCosts: "Save holding costs",
     holdingCostsSaved: "Holding costs saved",
     // ADR 0207: the read view marks a blank field's portfolio default.
     holdingDefault: "(default)",

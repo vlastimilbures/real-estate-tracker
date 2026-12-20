@@ -158,7 +158,7 @@ export function suggestedInstalmentHint(
 }
 
 /**
- * Inline "Calc" action on the instalment field: fills it from the other params.
+ * Inline "Calculate" action on the instalment field: fills it from the other params.
  * Always rendered (for discoverability on a fresh form); disabled — `patch` omitted
  * — until principal + interest rate are valid. For a development loan it fills the
  * instalment that amortizes the *initial* principal over the term (a sensible seed;

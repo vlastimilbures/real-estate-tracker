@@ -39,6 +39,8 @@ type Labels = Dictionary["propertyDetail"];
 /** The cells of one row after its date, and how they edit it. */
 interface CellsProps<R> {
   row: R;
+  /** The list's first row, whose labels head the columns; null on the first row. */
+  head: R | null;
   set: (patch: Partial<R>) => void;
   invalid: boolean;
   /** A cell's message, shown once a save has failed on the list and the cell is bad. */
@@ -90,7 +92,7 @@ function PrepaymentCells({
       >
         <MoneyInput value={row.amount} onChange={(v) => set({ amount: v })} />
       </Field>
-      <Field invalid={invalid} label={d.eventEffect}>
+      <Field invalid={invalid} label={d.eventEffect} width="fit">
         <SelectInput
           value={row.effect}
           onChange={(v) => set({ effect: v as PrepaymentRow["effect"] })}
@@ -111,12 +113,14 @@ function PrepaymentCells({
   );
 }
 
-function RecastCells({ row, set, invalid, err }: CellsProps<RecastRow>) {
+function RecastCells({ row, head, set, invalid, err }: CellsProps<RecastRow>) {
   const t = useT();
   const d = t.propertyDetail;
+  // A value cell under the other kind's column label keeps its own label in view.
+  const ownLabel = head && head.mode !== row.mode ? "own-label" : undefined;
   return (
     <>
-      <Field invalid={invalid} label={d.eventMode}>
+      <Field invalid={invalid} label={d.eventMode} width="fit">
         <SelectInput
           value={row.mode}
           onChange={(v) => set({ mode: v as RecastRow["mode"], value: "" })}
@@ -129,6 +133,7 @@ function RecastCells({ row, set, invalid, err }: CellsProps<RecastRow>) {
       {row.mode === "maturity" ? (
         <Field
           invalid={invalid}
+          className={ownLabel}
           label={d.eventMaturity}
           error={err("value", t.forms.invalidHint.date)}
         >
@@ -137,6 +142,7 @@ function RecastCells({ row, set, invalid, err }: CellsProps<RecastRow>) {
       ) : (
         <Field
           invalid={invalid}
+          className={ownLabel}
           label={d.eventInstalment}
           error={err("value", t.forms.positiveAmount)}
         >
@@ -174,7 +180,7 @@ const KIND_VIEW: {
 
 /**
  * A loan's prepayment, recast or tranche rows (ADR 0116 §11, ADR 0167): a fieldset with
- * a group per row, a labelled control per cell, and add/remove buttons. After a failed
+ * a group per row (labels visible on the first only, in a wide list: ADR 0281 item 6), a labelled control per cell, and add/remove buttons. After a failed
  * save, `errors` holds the list's parse message under `name` (its bad cells are then
  * marked) and an engine message per row under `name.row`. Add focuses the new row;
  * Remove focuses the next row, or Add when none follows. Rows are keyed by position.
@@ -219,66 +225,70 @@ export function LoanEventRows<K extends EventListKind>({
     target?.focus();
   });
   return (
-    <fieldset
-      ref={box}
-      className={`event-rows ${kind}`}
-      aria-describedby={
-        [listError && `${helpId}-err`, help && helpId]
-          .filter(Boolean)
-          .join(" ") || undefined
-      }
-    >
-      <legend>{label}</legend>
-      {help && (
-        <p className="help" id={helpId}>
-          {help}
-        </p>
-      )}
-      {listError && (
-        <p className="err" id={`${helpId}-err`}>
-          {listError}
-        </p>
-      )}
-      {lead && <LeadRowView lead={lead} />}
-      {rows.map((row, i) => (
-        <EventRowGroup
-          // Keyed by position: stable row ids would be a change that needs an ADR.
-          key={i}
-          kind={kind}
-          row={row}
-          index={i}
-          idBase={helpId}
-          rowError={errors[`${name}.${i}`]}
-          rowNotes={notes?.rows[i] ?? []}
-          listFailed={Boolean(listError)}
-          set={(patch) =>
-            onChange(rows.map((r, j) => (j === i ? { ...r, ...patch } : r)))
-          }
-          onRemove={() => {
-            focusTo.current = i < rows.length - 1 ? i : "add";
-            onChange(rows.filter((_, j) => j !== i));
-          }}
-        />
-      ))}
-      <Button
-        data-add
-        type="button"
-        size="sm"
-        icon={Plus}
-        onClick={() => {
-          focusTo.current = rows.length;
-          onChange([...rows, BLANK_ROW[kind]]);
-        }}
+    // The wrapper is the list's width container (ADR 0281 item 6).
+    <div className="event-rows-wrap">
+      <fieldset
+        ref={box}
+        className={`event-rows ${kind}`}
+        aria-describedby={
+          [listError && `${helpId}-err`, help && helpId]
+            .filter(Boolean)
+            .join(" ") || undefined
+        }
       >
-        {KIND_VIEW[kind].addLabel(t.propertyDetail)}
-      </Button>
-      {notes && (
-        // Mounted while the list shows, so a screen reader hears the total change.
-        <p className="total" aria-live="polite" aria-atomic="true">
-          {notes.footer}
-        </p>
-      )}
-    </fieldset>
+        <legend>{label}</legend>
+        {help && (
+          <p className="help" id={helpId}>
+            {help}
+          </p>
+        )}
+        {listError && (
+          <p className="err" id={`${helpId}-err`}>
+            {listError}
+          </p>
+        )}
+        {lead && <LeadRowView lead={lead} />}
+        {rows.map((row, i) => (
+          <EventRowGroup
+            // Keyed by position: stable row ids would be a change that needs an ADR.
+            key={i}
+            kind={kind}
+            row={row}
+            head={i > 0 ? (rows[0] ?? null) : null}
+            index={i}
+            idBase={helpId}
+            rowError={errors[`${name}.${i}`]}
+            rowNotes={notes?.rows[i] ?? []}
+            listFailed={Boolean(listError)}
+            set={(patch) =>
+              onChange(rows.map((r, j) => (j === i ? { ...r, ...patch } : r)))
+            }
+            onRemove={() => {
+              focusTo.current = i < rows.length - 1 ? i : "add";
+              onChange(rows.filter((_, j) => j !== i));
+            }}
+          />
+        ))}
+        <Button
+          data-add
+          type="button"
+          size="sm"
+          icon={Plus}
+          onClick={() => {
+            focusTo.current = rows.length;
+            onChange([...rows, BLANK_ROW[kind]]);
+          }}
+        >
+          {KIND_VIEW[kind].addLabel(t.propertyDetail)}
+        </Button>
+        {notes && (
+          // Mounted while the list shows, so a screen reader hears the total change.
+          <p className="total" aria-live="polite" aria-atomic="true">
+            {notes.footer}
+          </p>
+        )}
+      </fieldset>
+    </div>
   );
 }
 
@@ -305,6 +315,7 @@ function LeadRowView({ lead }: { lead: LeadBinding }) {
 function EventRowGroup<K extends EventListKind>({
   kind,
   row,
+  head,
   index: i,
   idBase,
   rowError,
@@ -315,6 +326,7 @@ function EventRowGroup<K extends EventListKind>({
 }: {
   kind: K;
   row: RowOf[K];
+  head: RowOf[K] | null;
   index: number;
   idBase: string;
   rowError: string | undefined;
@@ -345,7 +357,9 @@ function EventRowGroup<K extends EventListKind>({
           .filter(Boolean)
           .join(" ") || undefined
       }
-      className={cx("event-row", rowError && "invalid")}
+      // A follow row's labels are hidden in a wide list: the first row's head the columns
+      // (ADR 0281 item 6).
+      className={cx("event-row", head && "follow", rowError && "invalid")}
     >
       <Field
         invalid={invalid}
@@ -357,7 +371,7 @@ function EventRowGroup<K extends EventListKind>({
           onChange={(v) => set({ date: v } as Partial<RowOf[K]>)}
         />
       </Field>
-      <Cells row={row} set={set} invalid={invalid} err={err} />
+      <Cells row={row} head={head} set={set} invalid={invalid} err={err} />
       <RowActions>
         <RowAction
           icon={Trash2}

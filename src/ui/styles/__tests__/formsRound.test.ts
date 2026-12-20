@@ -98,3 +98,49 @@ describe("forms style round (ADR 0281)", () => {
     expect(value(cap("date")!, "max-width")).toBe("180px");
   });
 });
+
+describe("record editors and loan event lists (ADR 0281 items 5–7)", () => {
+  const css = (file: string) => sheets.find((s) => s.file === file)!.css;
+
+  it("washes the edited row and gives it a 2 px accent edge (item 5)", () => {
+    expect(
+      value(
+        only("table.css", "table.data tbody tr.is-editing td"),
+        "background",
+      ),
+    ).toBe("var(--accent-wash)");
+    expect(
+      value(
+        only("table.css", "table.data tbody tr.is-editing td:first-child"),
+        "box-shadow",
+      ),
+    ).toBe("inset 2px 0 0 var(--accent)");
+  });
+
+  it("heads a loan event list with a hairline, not a border box (item 6)", () => {
+    const list = only("forms.css", ".event-rows");
+    expect(value(list, "border")).toBe("0");
+    expect(value(list, "border-top")).toBe("1px solid var(--hairline)");
+  });
+
+  it("hides the follow rows' labels only in a list wide enough for one line a row (item 6)", () => {
+    expect(value(only("forms.css", ".event-rows-wrap"), "container")).toBe(
+      "event-rows / inline-size",
+    );
+    expect(css("forms.css")).toMatch(
+      /@container event-rows \(min-width:\s*640px\)\s*\{[^@]*\.event-row\.follow > \.field:not\(\.own-label\) > label\s*\{/,
+    );
+  });
+
+  it("sizes the Change column to its longest option (item 7)", () => {
+    expect(
+      value(
+        only("forms.css", ".event-rows.recasts .event-row"),
+        "grid-template-columns",
+      ),
+    ).toBe("minmax(0, 1fr) auto minmax(0, 1fr) auto");
+    expect(
+      value(only("forms.css", '.field[data-width="fit"] select'), "min-width"),
+    ).toBe("max-content");
+  });
+});

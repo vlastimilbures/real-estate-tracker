@@ -51,7 +51,7 @@ describe("Holding costs read view (ADR 0207 §1)", () => {
     renderPanel();
     expect(screen.queryByRole("textbox")).toBeNull();
     expect(
-      screen.queryByRole("button", { name: p.saveHoldingCosts }),
+      screen.queryByRole("button", { name: en.common.saveChanges }),
     ).toBeNull();
     expect(value(p.fieldPropertyTax)).toBe(fmtCzk(money("2550")));
     expect(value(p.fieldSvjMo)).toBe(fmtCzk(money("850")));
@@ -102,7 +102,7 @@ describe("Holding costs Edit (ADR 0207 §2, §3)", () => {
       screen.queryByRole("button", { name: p.editHoldingCosts }),
     ).toBeNull();
     expect(
-      screen.getByRole("button", { name: p.saveHoldingCosts }).className,
+      screen.getByRole("button", { name: en.common.saveChanges }).className,
     ).toContain("primary");
     await userEvent.click(
       screen.getByRole("button", { name: en.common.cancel }),
@@ -117,7 +117,7 @@ describe("Holding costs Edit (ADR 0207 §2, §3)", () => {
     const other = screen.getByLabelText(p.fieldOther, { exact: false });
     await userEvent.type(other, "1200");
     await userEvent.click(
-      screen.getByRole("button", { name: p.saveHoldingCosts }),
+      screen.getByRole("button", { name: en.common.saveChanges }),
     );
     expect(save).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -140,7 +140,7 @@ describe("Holding costs Edit (ADR 0207 §2, §3)", () => {
       error: { kind: "other", message: "Disk full" },
     }));
     await userEvent.click(edit());
-    const save = screen.getByRole("button", { name: p.saveHoldingCosts });
+    const save = screen.getByRole("button", { name: en.common.saveChanges });
     await userEvent.click(save);
     expect(screen.getByText(/Disk full/)).toBeTruthy();
     expect(onSaved).not.toHaveBeenCalled();
@@ -157,7 +157,7 @@ describe("Holding costs Edit (ADR 0207 §2, §3)", () => {
     const other = screen.getByLabelText(p.fieldOther, { exact: false });
     await userEvent.type(other, "abc");
     await userEvent.click(
-      screen.getByRole("button", { name: p.saveHoldingCosts }),
+      screen.getByRole("button", { name: en.common.saveChanges }),
     );
     expect(save).not.toHaveBeenCalled();
     expect(other.getAttribute("aria-invalid")).toBe("true");
@@ -198,7 +198,7 @@ describe("Holding costs Edit (ADR 0207 §2, §3)", () => {
     );
     await userEvent.click(edit());
     await userEvent.click(
-      screen.getByRole("button", { name: p.saveHoldingCosts }),
+      screen.getByRole("button", { name: en.common.saveChanges }),
     );
     rerender(
       <HoldingCostsPanel
@@ -231,7 +231,7 @@ describe("Holding costs Edit (ADR 0207 §2, §3)", () => {
     );
     await userEvent.click(edit());
     await userEvent.click(
-      screen.getByRole("button", { name: p.saveHoldingCosts }),
+      screen.getByRole("button", { name: en.common.saveChanges }),
     );
     const other = screen.getByRole("button", { name: "Elsewhere" });
     act(() => other.focus());
@@ -258,6 +258,19 @@ describe("Holding costs Edit (ADR 0207 §2, §3)", () => {
 });
 
 // The rates on the form read as percentages and parse back to the stored shares.
+// ADR 0281 item 9: the holding-costs form saves with the label every record editor uses.
+describe("Holding costs save label", () => {
+  it("names its submit by the common Save changes", async () => {
+    renderPanel();
+    await userEvent.click(edit());
+    const save = screen.getByRole("button", { name: en.common.saveChanges });
+    expect(save.getAttribute("type")).toBe("submit");
+    expect("saveHoldingCosts" in en.propertyDetail).toBe(false);
+    expect("saveHoldingCosts" in cs.propertyDetail).toBe(false);
+    expect("saveHoldingCosts" in ru.propertyDetail).toBe(false);
+  });
+});
+
 describe("Holding costs form values", () => {
   it("opens with the stored values as drafts", async () => {
     render(

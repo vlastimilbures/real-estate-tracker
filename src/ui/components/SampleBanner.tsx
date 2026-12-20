@@ -16,7 +16,7 @@ export function SampleBanner() {
     <div className="banner info" role="note">
       <span>{t.sample.banner}</span>
       <div className="row row-s2">
-        <ClearSampleButton />
+        <ClearSampleButton size="sm" />
         <Button
           size="sm"
           variant="ghost"

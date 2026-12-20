@@ -14,7 +14,7 @@ import { getDict } from "../../../i18n";
 
 const en = getDict("en");
 
-// The live instalment hint and the inline "Calc" fill. English wording is unchanged by
+// The live instalment hint and the inline "Calculate" fill. English wording is unchanged by
 // the DR-059 translation; Czech and Russian now get their own.
 describe("suggestedInstalmentHint / instalmentFill", () => {
   const plain = { initialPrincipal: "3 000 000", interestRatePa: "4,5" };
@@ -24,7 +24,8 @@ describe("suggestedInstalmentHint / instalmentFill", () => {
       "Amortizing instalment over 30 yrs ≈ 15 201 Kč",
     );
     expect(instalmentFill(en, plain)).toEqual({
-      label: "Calc",
+      // ADR 0281 item 8: the full word, as cs and ru already say.
+      label: "Calculate",
       title: "Calculate instalment over 30 yrs",
       patch: { monthlyInstalment: "15 201" },
     });

@@ -111,6 +111,7 @@ export function EntityPanel<
         rows={rows}
         columns={table.columns}
         onDelete={onDelete}
+        editingId={mode.t === "edit" ? mode.id : null}
         onEdit={(id) => {
           // The row already open stays as it is: nothing to switch, nothing to drop.
           if (mode.t === "edit" && mode.id === id) return;
@@ -144,6 +145,8 @@ export function EntityPanel<
 
       {(mode.t === "add" || mode.t === "edit") && (
         <div className="entity-form">
+          {/* Adding marks no row, so the form says what it adds (ADR 0281 item 5). */}
+          {mode.t === "add" && <h3 className="panel-subhead">{addLabel}</h3>}
           <EntityForm
             // Remount the form when the edit target changes so its draft re-seeds
             // from the new row; otherwise React keeps the previous row's `useState`

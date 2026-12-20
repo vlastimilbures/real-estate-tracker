@@ -12,6 +12,7 @@ import { PropertyDetail } from "../../pages/PropertyDetail";
 import { Scenarios } from "../../pages/Scenarios";
 import { LoanEventRows } from "../../pages/mortgage/LoanEventRows";
 import { SampleBanner } from "../SampleBanner";
+import { BackupRestorePanel } from "../../pages/BackupRestore";
 import { usePortfolioStore } from "../../../state/portfolioStore";
 import { useUiStore } from "../../../state/uiStore";
 import { getDict } from "../../../i18n";
@@ -184,5 +185,39 @@ describe("one primary per screen region (ADR 0201 §6)", () => {
     render(<SampleBanner />);
     const clear = screen.getByRole("button", { name: en.sample.clearAction });
     expect(variant(clear)).toBe("default");
+  });
+});
+
+// ADR 0281 item 11 (ADR 0201): one button size per slot. A panel body's buttons are the
+// normal size; `sm` is for panel heads and row lists. The sample banner keeps its own.
+describe("one button size per slot (ADR 0281 item 11)", () => {
+  it("Backup & Restore: every panel-body button is normal size, Clear sample too", () => {
+    act(() =>
+      usePortfolioStore.setState({
+        sample: { active: true, dismissed: false },
+      }),
+    );
+    render(<BackupRestorePanel />);
+    const names = [
+      en.backup.exportButton,
+      en.boot.showDataFolder,
+      en.backup.chooseFile,
+      en.sample.clearAction,
+    ];
+    for (const name of names) {
+      const b = screen.getByRole("button", { name });
+      expect(b.classList.contains("sm"), name).toBe(false);
+    }
+  });
+
+  it("the sample banner's Clear sample stays small", () => {
+    act(() =>
+      usePortfolioStore.setState({
+        sample: { active: true, dismissed: false },
+      }),
+    );
+    render(<SampleBanner />);
+    const clear = screen.getByRole("button", { name: en.sample.clearAction });
+    expect(clear.classList.contains("sm")).toBe(true);
   });
 });

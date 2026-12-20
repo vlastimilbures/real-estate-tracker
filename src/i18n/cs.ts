@@ -634,7 +634,6 @@ export const cs: Dictionary = {
     fieldOther: "Ostatní /rok",
     fieldMgmtPct: "Správa (% z vybraného nájmu)",
     fieldMaintPct: "Údržba (% ze sjednaného nájmu)",
-    saveHoldingCosts: "Uložit náklady na držbu",
     holdingCostsSaved: "Náklady na držbu uloženy",
     // ADR 0207: the read view marks a blank field's portfolio default.
     holdingDefault: "(výchozí)",

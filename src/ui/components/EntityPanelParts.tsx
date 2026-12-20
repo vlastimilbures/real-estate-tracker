@@ -11,6 +11,7 @@ export function EntityTable<T extends { id: string }>({
   rows,
   columns,
   onDelete,
+  editingId,
   onEdit,
   onConfirmDelete,
 }: {
@@ -19,6 +20,8 @@ export function EntityTable<T extends { id: string }>({
   rows: T[];
   columns: { head: string; cell: (r: T) => ReactNode; left?: boolean }[];
   onDelete?: ((id: string) => Promise<unknown>) | undefined;
+  /** The row whose edit form is open: washed, with an accent edge (ADR 0281 item 5). */
+  editingId: string | null;
   onEdit: (id: string) => void;
   onConfirmDelete: (id: string) => void;
 }) {
@@ -47,7 +50,11 @@ export function EntityTable<T extends { id: string }>({
             </tr>
           )}
           {rows.map((r) => (
-            <tr key={r.id}>
+            <tr
+              key={r.id}
+              className={r.id === editingId ? "is-editing" : undefined}
+              aria-current={r.id === editingId ? "true" : undefined}
+            >
               {columns.map((c) => (
                 <td key={c.head} className={c.left ? "left" : ""}>
                   {c.cell(r)}

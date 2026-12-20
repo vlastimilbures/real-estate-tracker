@@ -16,6 +16,7 @@
      max 899px   charts.css:49         .chart-grid-wrap      .chart-grid.trio: 2 + 1 across
      max 639px   charts.css:57         .chart-grid-wrap      .chart-grid.trio: one column
      max 479px   forms.css:10          .form-grid (itself)   its fields span the row: one column
+     min 640px   forms.css:295         .event-rows-wrap      loan events: one line a row, one label row
      max 959px   panel.css:96          .kpi-strip-wrap       groups stack; six cells 3 × 2
      max 639px   panel.css:115         .kpi-strip-wrap       four cells 2 × 2
      min 688px   panel.css:238         .kpi-box              key figures in two columns
