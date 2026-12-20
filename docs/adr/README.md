@@ -40,7 +40,8 @@ new ADR" section, which is edited by hand.
    ADR's header); `pnpm adr:check` (in CI) fails on a
    stale index or a one-sided link. Never edit the index table by hand.
 5. From ADR 0272 on, every record has `Trigger` and `Likelihood` lines (ADR 0272); a
-   `Topic` line is optional and fills the index's Topic column.
+   `Topic: Area: subject` line is optional and places the record under its area in the
+   index; a record without one lands under Other.
    Trigger says what the user must do to reach the case; Likelihood is **routine**,
    **plausible**, **rare** or **practically never**. A practically-never case gets a refusal
    with a message, or nothing, never a model of the case. A record that adds no handling

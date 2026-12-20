@@ -529,6 +529,24 @@ describe("renderLegacyIds", () => {
     ]);
   });
 
+  it("lists every ADR that answers the same id in one row", () => {
+    const twice = renderLegacyIds([
+      parse("0001", "one", "One", [
+        "- Status: Accepted",
+        "- Date: 2026-09-30",
+        "- Source IDs: J-01",
+      ]),
+      parse("0002", "two", "Two", [
+        "- Status: Accepted",
+        "- Date: 2026-09-30",
+        "- Source IDs: J-01",
+      ]),
+    ]);
+    expect(twice.split("\n").filter((l) => l.startsWith("| J-"))).toEqual([
+      "| J-01 | [0001](0001-one.md), [0002](0002-two.md) |",
+    ]);
+  });
+
   it("lists the source ids of each ADR that has any", () => {
     const rows = text.split("\n").filter((l) => /^\| \[\d{4}\]/.test(l));
     expect(rows).toEqual([
@@ -667,6 +685,18 @@ describe("run", () => {
     expect(messages).toEqual([
       "docs/adr/legacy-ids.md is out of date: run pnpm adr:index",
     ]);
+  });
+
+  it("fails with a clear message, not a stack trace, on a missing README", async () => {
+    const dir = adrDir(OLD_README);
+    rmSync(`${dir}README.md`);
+    for (const check of [true, false])
+      expect(await run(dir, check)).toEqual({
+        code: 1,
+        messages: [
+          'docs/adr/README.md is missing: restore it from git; its "## Writing a new ADR" section is written by hand',
+        ],
+      });
   });
 
   it("fails --check on a missing legacy-ids.md", async () => {

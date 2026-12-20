@@ -219,6 +219,10 @@ const link = (a) => `[${a.number}](${a.file})`;
 const OTHER = "Other";
 const SUPERSEDED = "Superseded records";
 const GENERATED = ["README.md", "legacy-ids.md"];
+/** A problem in the docs/adr files that `run` reports as a message, not a stack trace. */
+class UsageError extends Error {}
+const MISSING_README =
+  'docs/adr/README.md is missing: restore it from git; its "## Writing a new ADR" section is written by hand';
 
 /** The area of a Topic line: the text before its first colon. */
 const topicArea = (topic) => topic.split(":")[0].trim();
@@ -346,7 +350,9 @@ export function writingSection(readme) {
   const start = readme.indexOf(`${WRITING}\n`);
   const end = readme.indexOf(INDEX, start);
   if (start < 0 || end < 0)
-    throw new Error(`README needs a "${WRITING}" section before "## Index"`);
+    throw new UsageError(
+      `docs/adr/README.md needs a "${WRITING}" section before "## Index"`,
+    );
   return readme.slice(start, end).trimEnd();
 }
 
@@ -412,13 +418,13 @@ function answeredBy(adrs) {
   const answers = new Map();
   for (const a of [...adrs].sort(byNum))
     for (const id of a.ids.filter((i) => JQ.test(i)))
-      answers.set(id, [...(answers.get(id) ?? []), link(a)].join(", "));
+      answers.set(id, [...(answers.get(id) ?? []), link(a)]);
   for (const [id, { note, adr }] of Object.entries(ANSWERED_IN_PROSE))
     if (!answers.has(id) && byNumber.has(adr))
-      answers.set(id, `${note}; ${link(byNumber.get(adr))}`);
+      answers.set(id, [`${note}; ${link(byNumber.get(adr))}`]);
   return [...answers.keys()]
     .sort(jqOrder)
-    .map((id) => `| ${id} | ${answers.get(id)} |`);
+    .map((id) => `| ${id} | ${answers.get(id).join(", ")} |`);
 }
 
 /** docs/adr/legacy-ids.md (unformatted Markdown). */
@@ -460,7 +466,8 @@ export async function generateDocs(dir = DIR) {
     .map((f) => parseAdr(f, readFileSync(`${dir}${f}`, "utf8")));
   const readme = `${dir}README.md`;
   const legacy = `${dir}legacy-ids.md`;
-  const readmeNow = readFileSync(readme, "utf8");
+  const readmeNow = readIfAny(readme);
+  if (!readmeNow) throw new UsageError(MISSING_README);
   const files = [
     { path: readme, current: readmeNow, raw: renderReadme(readmeNow, adrs) },
     { path: legacy, current: readIfAny(legacy), raw: renderLegacyIds(adrs) },
@@ -471,7 +478,15 @@ export async function generateDocs(dir = DIR) {
 /** `pnpm adr:index` (writes) or `pnpm adr:check` (`check`: compares); the exit code and
  *  the messages to print. */
 export async function run(dir, check) {
-  const { errors, files } = await generateDocs(dir);
+  let generated;
+  try {
+    generated = await generateDocs(dir);
+  } catch (error) {
+    if (error instanceof UsageError)
+      return { code: 1, messages: [error.message] };
+    throw error;
+  }
+  const { errors, files } = generated;
   const stale = files.filter((f) => f.current !== f.expected);
   const name = (f) => `docs/adr/${f.path.slice(f.path.lastIndexOf("/") + 1)}`;
   if (check) {
