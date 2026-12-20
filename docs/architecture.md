@@ -1,0 +1,186 @@
+# Architecture
+
+How the app works end to end: where data comes from, how it starts, how an edit reaches the
+disk, and what happens when something fails. It names files and symbols so you can jump to
+the code; the code and the ADRs it cites are the authority. For the rules themselves see
+[CLAUDE.md](../CLAUDE.md) §4–§5; for the product see [SPEC.md](../SPEC.md).
+
+## 1. Layers and data flow
+
+The layer diagram is in [README.md#architecture](../README.md#architecture). Data flows one
+way: **SQLite → data (mappers) → state → engine → state → ui/model → ui**, and edits flow
+back as store actions. `.dependency-cruiser.cjs` enforces the layer map (ADR 0072, amended by
+ADR 0171 and ADR 0244; `pnpm depcruise`); the rule names below are its own.
+
+- **`src/engine/`**: pure finance. Typed, branded inputs (`Portfolio`, `Assumptions`,
+  `Scenario` in `src/engine/types.ts`) in, outputs out; no IO, no clock. It imports only
+  `src/lib/money.ts` and `src/lib/rules.ts` (`engine-pure-layers`, `engine-pure-packages`,
+  `engine-no-platform`, `lib-rules-pure`).
+- **`src/data/`**: SQLite access behind one interface, `Sql` (`src/data/sql.ts`):
+  repositories, migrations, seed, backup, the load (`loadState.ts`) and the mappers
+  (`mappers.ts`, with shape guards in `guards.ts`) that turn rows into engine inputs. It
+  never imports state or ui (`data-no-upper-layers`, `data-no-ui-lib`); old migration steps
+  are frozen (`migrations-frozen`).
+- **`src/import/`**: CSV parse (`csv.ts`) and the pure import plan (`plan.ts`) on top of
+  data; `csvImport.ts` reads and writes (`import-layer`).
+- **`src/platform/`**: the only place that calls Tauri (`tauri-api-in-platform`): the typed
+  command map (`commands.ts`), the DB commands (`dbCommands.ts`), `CommandError`
+  (`commandError.ts`), file save, menu events, the log line. The SQL plugin's `load` and
+  `select` stay in the data adapter `src/data/tauriSql.ts`.
+- **`src/state/`**: the Zustand stores and the facades the UI uses
+  (`portfolioStore.ts`, `backup.ts`, `csv.ts`, `platform.ts`, `diagnostics.ts`), plus the
+  memoised engine (`useEngine.ts`, `engineModel.ts`). It never imports ui (`state-no-ui`).
+- **`src/ui/model/`**: pure shaping of engine output for charts, tables and texts
+  (`ui-model-pure`). **`src/ui/`** renders; it reaches data, import and platform only
+  through `src/state` (`ui-no-data`). State and UI may import _types_ from any layer.
+
+The Rust shell (`src-tauri/src/`) owns every write, every file dialog and every file the app
+writes; its commands are listed once in `command_list.rs` and typed for the webview in
+`src/platform/commands.ts`.
+
+## 2. Startup
+
+1. **Mount.** `App` (`src/ui/App.tsx`) calls the portfolio store's `init` in an effect and
+   shows the loading screen while `status` is `idle` or `loading`.
+2. **Open.** `init` (`lifecycleActions` in `src/state/portfolio/store.ts`) calls the
+   injected opener, `defaultOpen` (`src/data/open.ts`): `openTauriSql()` loads
+   `sqlite:portfolio.db` through the SQL plugin. (A dev build with `VITE_E2E=1` outside
+   Tauri opens an in-memory sql.js database instead, for Playwright and `ux:capture`; it is
+   dead code in the shipped bundle.)
+3. **Migrate.** `migrate` (`src/data/migrations/index.ts`):
+   - `checkIntegrity` runs `PRAGMA integrity_check`; anything but `ok` is `DB_INTEGRITY`.
+   - `refuseUnsupported` refuses, before writing, a database newer than `SCHEMA_HEAD`
+     (`DB_NEWER`) or older than the version 8 baseline (`DB_TOO_OLD`, ADR 0230).
+   - A new database gets the frozen version 8 schema in one step (`BASELINE`,
+     `migrations/baseline.ts`), then steps 9 onwards (`migrations/steps.ts`).
+   - An existing database with pending steps first gets a verified copy,
+     `pre-migration-v<from>-to-v<to>-<stamp>.sqlite` (`safetyCopy` → `db_backup`,
+     `src-tauri/src/db.rs`); without it nothing is migrated (`MIGRATION_BACKUP_FAILED`).
+   - Each step commits in one transaction with its `schema_migrations` row. A failed step
+     throws `MIGRATION_FAILED` with `upgrade: { from, reached, stoppedAt, backupPath }`, so
+     the screen can say how far it got (ADR 0153).
+4. **Seed.** `seedIfEmpty` (`src/data/seed.ts`) writes the sample portfolio on the first run
+   only, in one transaction with the `sample_seeded` and `sample_active` flags (ADR 0016).
+   Once the flag is set, an empty portfolio stays empty; a lost assumptions row is not
+   re-created (ADR 0252).
+5. **Load and map.** `refresh` → `loadState` (`src/data/loadState.ts`) reads every table in
+   one point-in-time snapshot (`selectSnapshot` → `db_select_snapshot`) and maps each row
+   with `rowTo*` (`src/data/mappers.ts`). The guards (`src/data/guards.ts`, ADR 0048) check
+   shape only (a finite decimal text, a real date, a number) and throw `ROW_INVALID` naming
+   table, id and column; value rules stay with the engine. An unreadable scenario is
+   `SCENARIO_INVALID` (ADR 0231).
+6. **Ready.** `status` becomes `ready`; `App` renders the page inside `PageBoundary` and
+   `ErrorBoundary` (ADR 0146).
+7. **Compute.** Pages call `useEngine`, `useProjections`, `usePropertyEngineResult` and
+   `useScenarioComparison` (`src/state/useEngine.ts`). `getEngineModel`
+   (`src/state/engineModel.ts`) keeps one model per loaded `portfolio` and `assumptions`
+   object and builds each view on first read, so the engine reruns only after a reload
+   replaced them. The as-of date is the picked date or today, never before `baseDate`
+   (`engineAsOf`, ADR 0019).
+
+Any throw in steps 2–5 sets `status: startupFailed` with `toWriteError(e)` and
+`toStartupError(e)` (`src/state/portfolio/startupError.ts`), logs it under `STARTUP`, and
+`App` shows `BootFailure` (section 4).
+
+## 3. The write path
+
+```text
+form / page ──store action──▶ write queue ──▶ op(sql) ──▶ tauriSql ──▶ db_execute / db_transaction (Rust)
+                                                 │
+                                                 └─▶ markChanged ─▶ reloadAfter ─▶ refresh ─▶ new portfolio ─▶ engine recompute
+```
+
+- **Actions.** Every edit is a portfolio store action (`propertyActions.ts`,
+  `entityActions.ts`, `scenarioActions.ts`, `wholeDb.ts` in `src/state/portfolio/`). Input
+  rules run first, inside the queued op, against the loaded data with the edit in place
+  (`src/state/portfolio/rules.ts`); a broken rule throws `EngineInputError` before anything
+  is written.
+- **One queue.** `createWriteRunner` (`src/state/portfolio/writeRunner.ts`) wraps one
+  `createWriteQueue` (`writeQueue.ts`): each job starts after the previous one settled, so
+  writes land in call order and a reload never interleaves with a write. `writesRunning`
+  counts queued and running writes; row actions are disabled meanwhile (ADR 0253). The CSV
+  preview and Try again wait in the same queue.
+- **Three runners.** `mutate` (forms and row actions) never throws and returns a
+  `MutationResult`; `exclusive` rethrows for callers with their own typed errors; and
+  `replaceData` is `exclusive` for whole-database replacements (restore, load or clear
+  sample).
+- **Into SQLite.** `tauriSql` sends a single statement to `db_execute` (ADR 0270) and a
+  multi-statement write to `db_transaction` (ADR 0014). Both run in Rust on the SQL plugin's
+  own pool (`src-tauri/src/db.rs`, `execute_one`, `run_atomic`): all statements commit or
+  none does. The plugin itself is granted only load and select. `execute` refuses
+  `BEGIN`/`COMMIT` text, because each plugin call may use another pooled connection.
+- **After the write.** `markChanged` sets the "changed since backup" flag (best effort,
+  ADR 0110), then `reloadAfter` re-runs `refresh`. A new `portfolio` object means a new
+  engine model, so every screen recomputes. A failed write still reloads, so memory matches
+  the disk.
+- **Saved but not read back (ADR 0228).** If the reload after a committed write fails,
+  status becomes `readBackFailed` and `App` stops on the error screen, which says the
+  change was saved. Writes queued behind it are refused (`writesRefused`,
+  `src/state/portfolio/status.ts`) and named on the screen (ADR 0255). Try again only
+  re-reads; it does not migrate or seed.
+
+**Import** (`importCsv` in `wholeDb.ts` → `src/import/csvImport.ts`): the stored rows are
+read once, each CSV row is matched to a property by name (ADR 0049) and classed as add,
+update or unchanged (ADR 0096), the merged result is checked against the engine rules, and
+the plan built at the click is written in one transaction, or nothing is written
+(ADR 0229).
+
+**Backup and restore** (`src/data/backup/backupFiles.ts`): `exportBackup` writes the whole
+database as JSON through the save dialog. `chooseRestoreFile` has Rust open the file and
+refuse an oversized one, then parses and checks it completely before the confirm step.
+`confirmRestore` writes a verified safety copy first (`writeSafetyBackup` →
+`write_app_backup`; temp file, read back, rename: ADR 0052, ADR 0064, ADR 0175), then
+replaces everything in one transaction. From the startup screen, restore is allowed only
+after a read failure (`restoreAtStartupAction` in `wholeDb.ts`, ADR 0153, ADR 0231). Where
+the files live: [docs/release.md#where-the-app-keeps-data](release.md#where-the-app-keeps-data).
+
+## 4. Errors and logging
+
+| Error                                                     | Raised by                                               | Carries                                                                                                                                                                                                                                      |
+| --------------------------------------------------------- | ------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `AppError` → `{ code, detail }`                           | every Rust command (`src-tauri/src/error.rs`)           | a stable code; a constraint failure also sends `constraint` (table and columns, never values). ADR 0270                                                                                                                                      |
+| `CommandError`                                            | `call` in `src/platform/commands.ts` (`toCommandError`) | `code` from `COMMAND_ERROR_CODES` (`src/platform/commandError.ts`, tested against `error.rs`), `detail`, `constraint`                                                                                                                        |
+| `DataError`                                               | data layer (`src/data/errors.ts`)                       | `DataErrorCode`: `DB_INTEGRITY`, `DB_NEWER`, `DB_TOO_OLD`, `MIGRATION_BACKUP_FAILED`, `MIGRATION_FAILED`, `ROW_INVALID`, `ROW_MISSING`, `SCENARIO_INVALID`; `details` name tables, ids and columns; `upgrade` and `failedCommand` (ADR 0271) |
+| `EngineInputError`, `RangeRuleError`, `ScenarioRuleError` | engine rules and pre-write checks                       | the broken rules, for the form's fields (ADR 0141)                                                                                                                                                                                           |
+
+- **To the UI.** `toWriteError` (`src/state/writeError.ts`) folds any of these into a
+  `WriteError`: `input`, `constraint`, `data` or `other`. The UI translates it with
+  `describeWriteError` (`src/ui/model/writeError.ts`); raw SQLite text is never the
+  message. Store actions never reject: they resolve with a `Result`.
+- **Startup screen.** `BootFailure` (`src/ui/components/BootFailure.tsx`) shows a
+  `startupFailed` or `readBackFailed` status. `bootView` (`src/ui/model/bootFailure.ts`)
+  decides what it offers: Try again only where a retry can succeed, Restore only for a read
+  failure (`READ_FAILURES`: `ROW_INVALID`, `SCENARIO_INVALID`), and always Show data
+  folder (ADR 0153).
+- **Log.** `logFailure` (`src/data/errorLog.ts`) writes one line per failure through the
+  `log_error` command to `app.log` (ADR 0147). The code is the `DataErrorCode` or
+  `<SITE>_FAILED`; the context starts with the Rust code when there is one. Numbers in free
+  text are masked by `maskNumbers`, except OS and SQLite error codes (ADR 0175, ADR 0277).
+  Nothing leaves the machine.
+
+## 5. UI conventions
+
+How a component reads the dictionary, the lens and the stores, and where each outcome is
+shown, are in CONTRIBUTING.md:
+[What a component reads](../CONTRIBUTING.md#what-a-component-reads) and
+[Where a result is shown](../CONTRIBUTING.md#where-a-result-is-shown) (ADR 0154, ADR 0261).
+
+## 6. Current rule per area
+
+Where an area's rule is restated as one current record, read that record first; the
+records it replaces are history.
+
+| Area                           | Current rule                                                                                             |
+| ------------------------------ | -------------------------------------------------------------------------------------------------------- |
+| Prepayments and recasts        | [ADR 0273](adr/0273-prepayments-and-recasts-current-rule.md)                                             |
+| Sections (page layout)         | [ADR 0274](adr/0274-sections-current-rule.md)                                                            |
+| Data check                     | [ADR 0275](adr/0275-data-check-current-rule.md)                                                          |
+| App commands and error codes   | [ADR 0270](adr/0270-error-codes-from-rust.md)                                                            |
+| Layer map                      | [ADR 0072](adr/0072-layer-map-platform-and-type-edges.md), amended by 0171 and 0244                      |
+| Atomic writes                  | [ADR 0014](adr/0014-rust-transaction-command.md)                                                         |
+| Read-back failure              | [ADR 0228](adr/0228-read-back-failure-stops.md)                                                          |
+| Startup failures               | [ADR 0153](adr/0153-honest-startup-failures.md)                                                          |
+| Schema baseline                | [ADR 0230](adr/0230-schema-starts-at-version-8.md)                                                       |
+| Decision gate and record rules | [ADR 0001](adr/0001-behaviour-change-gate.md), [ADR 0272](adr/0272-current-rule-likelihood-ui-rounds.md) |
+
+Every other decision: [docs/adr/README.md](adr/README.md).
