@@ -460,8 +460,10 @@ function tipFor(
 }
 
 /** The chart inside a card: one grid and axis frame for every shape, on the card's ticks
- *  (ADR 0280; `minTickGap` still thins the years on a very narrow card). A percent
- *  chart's axis starts at 0 and its tooltip keeps a null LTV, read as n/a (ADR 0133). */
+ *  (ADR 0280). The first and last years stay, moved inside the plot when they would
+ *  overhang it; `minTickGap` drops a year between them only on a very narrow card. A
+ *  percent chart's axis starts at 0 and its tooltip keeps a null LTV, read as n/a
+ *  (ADR 0133). */
 function ChartBody({
   kind,
   shape,
@@ -494,7 +496,8 @@ function ChartBody({
         dataKey="calendarYear"
         {...AXIS}
         ticks={axes.x}
-        minTickGap={28}
+        interval="preserveStartEnd"
+        minTickGap={2}
       />,
       <YAxis
         key="y"

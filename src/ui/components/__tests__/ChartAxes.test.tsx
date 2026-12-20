@@ -9,14 +9,16 @@ import { ChartCard } from "../charts";
 import { stubResizeObserver } from "../../../__tests__/support/dom";
 
 const realRect = HTMLElement.prototype.getBoundingClientRect;
+/** The card's width, in px. Every label measures 28 px, about a year's width in the app;
+ *  one width for all, as Recharts caches a label's size by its text. */
+let card = 600;
 const realMatchMedia = window.matchMedia;
 beforeAll(() => {
   // Recharts draws nothing without a measured box; jsdom has none.
   stubResizeObserver();
-  // Recharts measures each label in a span: a label 20 px wide, so no tick is dropped
-  // for want of room.
+  // Recharts measures each label in a span.
   HTMLElement.prototype.getBoundingClientRect = function (this: HTMLElement) {
-    const [width, height] = this.tagName === "SPAN" ? [20, 10] : [600, 196];
+    const [width, height] = this.tagName === "SPAN" ? [28, 10] : [card, 196];
     return {
       width,
       height,
@@ -110,5 +112,25 @@ describe("ChartCard axes", () => {
         "x",
       ),
     ).toEqual(["2030", "2040", "2050", "2056"]);
+  });
+
+  it("a Dashboard card at 1280 px keeps the first year", () => {
+    // About 13 px a year: 2026 and 2030 are 52 px apart, each label 28 px wide.
+    card = 440;
+    try {
+      expect(
+        ticks(
+          <ChartCard
+            title="Rent"
+            kind="czk"
+            rows={rows}
+            series={[{ key: "rent", name: "Rent", color: "red" }]}
+          />,
+          "x",
+        ),
+      ).toEqual(["2026", "2030", "2035", "2040", "2045", "2050", "2056"]);
+    } finally {
+      card = 600;
+    }
   });
 });

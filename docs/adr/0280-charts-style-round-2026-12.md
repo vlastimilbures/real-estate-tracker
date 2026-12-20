@@ -41,8 +41,12 @@ changes of the same round add items.
      0,6 × step to the last is dropped; the first year leads only when it is at least
      0,6 × step before the first round year. The step is 5, and 10 on Scenario compare's
      three narrow cards. For 2026–2056: `2026 · 2030 · 2035 · 2040 · 2045 · 2050 · 2056`,
-     and by 10 `2030 · 2040 · 2050 · 2056`. `minTickGap` stays, as a guard on a very
-     narrow card.
+     and by 10 `2030 · 2040 · 2050 · 2056`. Recharts keeps the first and last year,
+     moved inside the plot when a label would overhang its edge (a line chart's first
+     point sits on the edge, so Recharts would otherwise drop it). `minTickGap` stays as a
+     guard, lowered from 28 to 2 px: it drops a year between them only on a very narrow
+     card, where two labels would touch (at 1280 px Scenario compare's narrow cards keep
+     `2050 · 2056`).
 2. **The CZK unit and decimals follow the ticks.** The unit (M Kč, thousands, Kč) is
    picked from the top tick, so `1 000 k` reads `1,0 M`, and the card's unit subtitle
    follows. The decimals come from the step, so every label is exact: a step of 0,5 M
@@ -61,4 +65,5 @@ Tooltips, the Table view and every figure are unchanged. No dictionary text chan
 - A chart's top gridline can sit above its largest value by up to one step.
 - Tests: `src/ui/model/__tests__/chartTicks.test.ts` (the pinned axes, a signed and a
   stacked extent, an empty chart, the year rule), `src/ui/components/__tests__/ChartAxes.test.tsx`
-  (the card hands the ticks to both axes), `src/lib/__tests__/format.test.ts` (zero tick).
+  (the card hands the ticks to both axes; a Dashboard-width card keeps its first year),
+  `src/lib/__tests__/format.test.ts` (zero tick).
