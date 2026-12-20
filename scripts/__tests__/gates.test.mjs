@@ -92,12 +92,15 @@ function jobProblems(id, job, steps) {
 }
 
 /**
- * A job with a `matrix.shard` list must list shards 1..N for each `--shard …/N` it runs:
- * a dropped shard would quietly stop testing its screens.
+ * A job with a `matrix.shard` list must list shards 1..N for each `--shard …/N` it runs,
+ * with no `include` or `exclude`: a dropped shard would quietly stop testing its screens.
  */
 function shardProblems(id, job, steps) {
   const shards = job.strategy?.matrix?.shard;
   if (!shards) return [];
+  const { include, exclude } = job.strategy.matrix;
+  if (!Array.isArray(shards) || include || exclude)
+    return [`job ${id}: shard matrix must be a plain list`];
   const counts = steps
     .filter((s) => s.job === id)
     .flatMap((s) => s.lines)
@@ -386,6 +389,14 @@ describe("ci.yml runs every gate (read only; #459 owns the workflow)", () => {
     dropped.jobs["axe-shard"].strategy.matrix.shard = [1, 2];
     expect(ciProblems(dropped)).toEqual([
       "job axe-shard runs shards [1,2], not 1..6",
+    ]);
+  });
+
+  it("fails a shard matrix that is not a plain list", () => {
+    const excluded = structuredClone(ci);
+    excluded.jobs["axe-shard"].strategy.matrix.exclude = [{ shard: 3 }];
+    expect(ciProblems(excluded)).toEqual([
+      "job axe-shard: shard matrix must be a plain list",
     ]);
   });
 
