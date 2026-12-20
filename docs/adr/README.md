@@ -58,7 +58,7 @@ Other IDs seen in code comments:
 ```markdown
 # NNNN. Title
 
-- Status: Proposed | Accepted | Accepted (delegated, owner review pending) | Accepted (owner-delegated, night run YYYY-MM-DD; owner review pending) | Rejected | Superseded by NNNN
+- Status: Proposed | Accepted | Accepted (owner-delegated, night run YYYY-MM-DD; owner review pending) | Rejected | Superseded by NNNN
 - Date: YYYY-MM-DD
 - Source: (optional) issue numbers (#nn) and finding or debt IDs
 - Supersedes: (optional) [NNNN](NNNN-slug.md)
