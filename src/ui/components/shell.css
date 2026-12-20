@@ -268,8 +268,8 @@
   margin: 0;
   padding: 0 0 var(--s1);
 }
-/* The Guide's ten links in a narrow window: one row that scrolls sideways, a fade on the
-   side with more (ADR 0225 §2). Wider, they wrap like the others (ADR 0158). */
+/* The Guide's and Property detail's links in a narrow window: one row that scrolls
+   sideways, a fade on the side with more (ADR 0225 §2, 0282 §5). Wider, they wrap. */
 @media (max-width: 1099px) {
   .section-nav.one-row ul {
     position: relative;
@@ -358,6 +358,20 @@
   flex-direction: column;
   gap: var(--s6);
   scroll-margin-top: calc(var(--topbar-h, 0px) + var(--s3));
+}
+/* Property detail's As-of row (ADR 0282 §4): 16 px above and below it, the hint left of
+   the picker when both fit on one line, else under it (the hint comes first, and
+   wrap-reverse puts the first line last). */
+.filter-bar.asof-row {
+  flex-wrap: wrap-reverse;
+  justify-content: flex-end;
+  row-gap: var(--s1);
+  margin: calc(var(--s4) - var(--s6)) 0;
+}
+.filter-bar.asof-row > .asof-foot {
+  order: -1;
+  flex: 1 1 auto;
+  margin-top: 0;
 }
 /* A failure scrolled into view lands under the sticky topbar too (ADR 0189). */
 .outcome-failure {

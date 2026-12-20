@@ -39,6 +39,11 @@ engine without the form, and remove it when the last part lands.
   empty Dashboard's Getting started steps read as links, and the empty Dashboard and
   Properties pages offer **Load sample portfolio** beside Add property and Import CSV
   (ADR 0283, #776). No figure changes.
+- The KPI band reads label, figure and note from the top, so the notes of one band sit on
+  one line; the Dashboard's Net worth note prints "Kč" once ("Assets 29,0 M · debt
+  9,4 M Kč") and stays on one row. Property detail's Market value, Debt and Equity show
+  "Kč", its As-of row is slimmer, and below a 1,100 px window its section links take one
+  row that scrolls sideways, as the Guide's. No figure changes (ADR 0282, #772).
 
 ### Fixed
 

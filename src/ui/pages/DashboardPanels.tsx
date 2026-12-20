@@ -8,7 +8,14 @@ import { Panel, StatList } from "../components/layout";
 import { IrrValue, Pct } from "../components/rates";
 import { ChartCard } from "../components/charts";
 import { DscrTile, LtvTile, NetCashFlowTile } from "../components/kpiTiles";
-import { fmtCzkM, fmtMultiple, fmtPct, noBreak, EMPTY } from "../../lib/format";
+import {
+  fmtCzkM,
+  fmtM,
+  fmtMultiple,
+  fmtPct,
+  noBreak,
+  EMPTY,
+} from "../../lib/format";
 import type { ReactNode } from "react";
 import {
   basisCaption,
@@ -44,14 +51,17 @@ export function KpiStrip({ view }: { view: KpiStripView }) {
           value={<MoneyM value={s.totalEquity} />}
           foot={
             <>
-              {/* The undrawn note sits right after the debt it adds to (ADR 0169);
-                  amounts never break before their unit. */}
-              {d.stripAssetsDebt(
-                noBreak(fmtCzkM(s.totalReportedValue)),
-                undrawn
-                  ? `${noBreak(fmtCzkM(s.totalDebt))} (${t.common.undrawnDebt(noBreak(fmtCzkM(undrawn)))})`
-                  : noBreak(fmtCzkM(s.totalDebt)),
-              )}
+              {/* Assets · debt on one row, "Kč" once, after the debt (ADR 0282 §2).
+                  The undrawn note follows the debt it adds to (ADR 0169) and may
+                  wrap; amounts never break before their unit. */}
+              <span className="foot-row">
+                {d.stripAssetsDebt(
+                  noBreak(fmtM(s.totalReportedValue)),
+                  noBreak(fmtCzkM(s.totalDebt)),
+                )}
+              </span>
+              {undrawn &&
+                ` (${t.common.undrawnDebt(noBreak(fmtCzkM(undrawn)))})`}
               {mode === "real" && !isToday ? d.realTodayKc : ""}
             </>
           }

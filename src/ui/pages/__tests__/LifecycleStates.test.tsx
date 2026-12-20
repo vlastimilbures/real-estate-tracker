@@ -17,7 +17,14 @@ import type { Portfolio, Scenario } from "../../../engine";
 import { assumptions } from "../../../engine/__tests__/support/seed";
 import { mixed } from "../../../engine/__tests__/support/mixed";
 import { mixedCashOutside } from "../../../engine/__tests__/support/synthetic";
-import { fmtCzk, fmtCzkM, fmtDate, fmtPct, noBreak } from "../../../lib/format";
+import {
+  fmtCzk,
+  fmtCzkM,
+  fmtDate,
+  fmtM,
+  fmtPct,
+  noBreak,
+} from "../../../lib/format";
 import { D } from "../../../lib/money";
 import { isoDate } from "../../../engine";
 import { portfolioSnapshot } from "../../../engine/__tests__/support/seams";
@@ -486,7 +493,7 @@ describe("other lifecycle states keep their tiles (#276 item 1)", () => {
     );
     expect(hero.querySelector(".foot")!.textContent).toBe(
       en.dashboard.stripAssetsDebt(
-        noBreak(fmtCzkM(snap.totalReportedValue)),
+        noBreak(fmtM(snap.totalReportedValue)),
         noBreak(fmtCzkM(D(0))),
       ),
     );

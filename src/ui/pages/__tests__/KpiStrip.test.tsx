@@ -24,6 +24,7 @@ import {
 import {
   fmtCzk,
   fmtCzkM,
+  fmtM,
   fmtMultiple,
   fmtPct,
   noBreak,
@@ -137,10 +138,21 @@ describe("KPI band (ADR 0222 §1–§2)", () => {
     expect(num.classList.contains("tone-negative")).toBe(false);
     expect(part(tiles[0]!, "foot").textContent).toBe(
       d.stripAssetsDebt(
-        noBreak(fmtCzkM(s.totalReportedValue)),
+        noBreak(fmtM(s.totalReportedValue)),
         noBreak(fmtCzkM(s.totalDebt)),
       ),
     );
+  });
+
+  it("the Net worth foot prints Kč once, at the end (ADR 0282 §2)", () => {
+    const { tiles } = renderStrip(base, true);
+    const foot = part(tiles[0]!, "foot").textContent ?? "";
+    expect(foot.match(/Kč/g)).toHaveLength(1);
+    expect(foot.endsWith("Kč")).toBe(true);
+    // Kept on one row (panel.css): the whole pair is the one-row span.
+    expect(
+      part(tiles[0]!, "foot").querySelector(".foot-row")?.textContent,
+    ).toBe(foot);
   });
 
   it("a negative net worth is red (CLAUDE.md §5)", () => {

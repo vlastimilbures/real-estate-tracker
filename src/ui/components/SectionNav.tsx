@@ -44,7 +44,8 @@ function showCurrent(nav: HTMLElement | null, list: HTMLElement | null) {
  * the sticky topbar and moves focus to the section's heading; it never changes the
  * route, so the unsaved-changes guard is not involved. With `oneRow` the links take one
  * row that scrolls sideways in a narrow window (CSS), the current link kept in view and
- * a fade on the side with more (ADR 0225 §2); otherwise they wrap (ADR 0158).
+ * a fade on the side with more (ADR 0225 §2, ADR 0282 §5); otherwise they wrap
+ * (ADR 0158).
  */
 export function SectionNav({
   label,

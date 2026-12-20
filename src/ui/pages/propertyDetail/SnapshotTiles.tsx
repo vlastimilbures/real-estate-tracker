@@ -2,11 +2,23 @@ import { MetricLabel } from "../../components/MetricLabel";
 import { KpiBand, KpiBandGroup, KpiTile } from "../../components/Kpi";
 import { Money } from "../../components/figures";
 import { DscrTile, LtvTile, NetCashFlowTile } from "../../components/kpiTiles";
-import { fmtCzkM, noBreak } from "../../../lib/format";
+import { CZK, fmtCzkM, noBreak } from "../../../lib/format";
 import { undrawnPart } from "../../model/debt";
 import { basisCaption, type AsOfBasis } from "../../model/dashboard";
 import type { PropertySnapshot } from "../../../engine";
 import { useT } from "../../hooks/useT";
+import type { Decimal } from "../../../lib/money";
+
+/** A stock figure in full crowns, its "Kč" muted in the place and style of "/mo"
+ *  (ADR 0282 §3). */
+function Crowns({ value }: { value: Decimal }) {
+  return (
+    <>
+      <Money value={value} parens={false} suffix={false} />
+      <span className="unit"> {CZK.symbol}</span>
+    </>
+  );
+}
 
 /** The snapshot of an owned property: the Dashboard's KPI band, one group captioned with
  *  the basis (ADR 0215 §3, 0222 §4). */
@@ -28,23 +40,21 @@ export function SnapshotTiles({
           compact
           delay={0}
           label={pd.marketValue}
-          value={
-            <Money value={s.reportedValue} parens={false} suffix={false} />
-          }
+          value={<Crowns value={s.reportedValue} />}
           foot={undrawn && t.common.completedValue(fmtCzkM(s.value))}
         />
         <KpiTile
           compact
           delay={24}
           label={pd.debt}
-          value={<Money value={s.debt} parens={false} suffix={false} />}
+          value={<Crowns value={s.debt} />}
           foot={undrawn && t.common.undrawnDebt(noBreak(fmtCzkM(undrawn)))}
         />
         <KpiTile
           compact
           delay={48}
           label={pd.equity}
-          value={<Money value={s.equity} parens={false} suffix={false} />}
+          value={<Crowns value={s.equity} />}
         />
         <LtvTile
           ltv={s.ltv}

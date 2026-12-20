@@ -102,9 +102,15 @@ export function fmtNumber(value: Numeric): string {
 
 /** `M Kč` — millions with `dp` decimals, for hero tiles and chart axes. */
 export function fmtCzkM(value: Numeric, dp = 1): string {
+  return `${fmtM(value, dp)} ${CZK.symbol}`;
+}
+
+/** `M` — millions with `dp` decimals and no "Kč": the first amount of a pair that
+ *  prints its unit once, after the second (the KPI band's assets · debt, ADR 0282 §2). */
+export function fmtM(value: Numeric, dp = 1): string {
   const millions = D(value).div(1_000_000);
   const { neg, body } = fmtFixed(millions, dp);
-  return signed(neg, `${body} ${CZK.millionsLabel}`);
+  return signed(neg, `${body} M`);
 }
 
 /** A CZK axis-unit choice for a chart, driven by the max absolute value in its data. */

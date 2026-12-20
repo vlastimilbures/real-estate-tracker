@@ -182,11 +182,13 @@ export function PropertyDetail() {
         onSelect: () => ui.navigate("properties"),
       }}
       subnav={
+        // One sideways-scrolling row in a narrow window, as the Guide (ADR 0282 §5).
         <SectionNav
           label={t.propertyDetail.sectionNavLabel}
           sections={sectionLinks(t, sections)}
           current={currentSection}
           onSelect={setCurrentSection}
+          oneRow
         />
       }
       actions={

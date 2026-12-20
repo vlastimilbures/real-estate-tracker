@@ -27,8 +27,8 @@ export function PropertyOverview({
       <h2 className="sr-only" tabIndex={-1}>
         {t.propertyDetail.sectionOverview}
       </h2>
-      <div className="filter-bar">
-        <span />
+      {/* A slim row: the hint left of the picker when it fits (ADR 0282 §4). */}
+      <div className="filter-bar asof-row">
         <AsOfPicker
           value={asOf}
           onChange={onAsOf}
