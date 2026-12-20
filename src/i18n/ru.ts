@@ -249,7 +249,6 @@ export const ru: Dictionary = {
 
   calendar: {
     open: "Открыть календарь",
-    weekStartsOn: 1,
     weekdaysShort: ["вс", "пн", "вт", "ср", "чт", "пт", "сб"],
   },
 

@@ -120,8 +120,12 @@
   --rdp-accent-color: var(--accent);
   --rdp-accent-background-color: var(--accent-wash);
   --rdp-today-color: var(--accent);
+  /* 34 px cells, 32 px buttons: the library's own 42 px button kept the cells at 44 px
+     (ADR 0284). */
   --rdp-day-width: 34px;
   --rdp-day-height: 34px;
+  --rdp-day_button-width: 32px;
+  --rdp-day_button-height: 32px;
   margin: 0;
   font-size: var(--fs-13);
   color: var(--ink);
