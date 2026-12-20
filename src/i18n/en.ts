@@ -90,6 +90,8 @@ export const en = {
     importCsv: "Import CSV",
     nominal: "Nominal",
     real: "Real",
+    // After `real` on the selected lens segment: the year its prices are in (ADR 0285).
+    realPriceBase: (year: number) => `· ${year} prices`,
     // Lowercase lens words used mid-sentence (e.g. "5.0× today · nominal").
     nominalLower: "nominal",
     realLower: "real",

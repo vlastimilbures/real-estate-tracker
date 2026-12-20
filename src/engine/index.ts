@@ -60,6 +60,7 @@ export {
 export {
   cpiAt,
   portfolioSnapshotAtYear,
+  priceBaseYear,
   propertySnapshotAtYear,
   realPortfolioSnapshot,
   realProjection,

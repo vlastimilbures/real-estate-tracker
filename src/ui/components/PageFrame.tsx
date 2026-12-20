@@ -7,6 +7,7 @@ import { useEffect, useRef, type ReactNode } from "react";
 import { AlertTriangle } from "lucide-react";
 import { useUiStore } from "../../state/uiStore";
 import { usePortfolioStore } from "../../state/portfolioStore";
+import { usePriceBaseYear } from "../../state/priceBaseYear";
 import { SegmentedToggle } from "./Button";
 import { ErrorBanner } from "./layout";
 import { useFirstShow } from "../hooks/useFirstShow";
@@ -87,6 +88,7 @@ function PageHeader({
   const t = useT();
   const mode = useUiStore((s) => s.mode);
   const setMode = useUiStore((s) => s.setMode);
+  const baseYear = usePriceBaseYear();
   return (
     <>
       <div>
@@ -100,7 +102,16 @@ function PageHeader({
             ariaLabel={t.shell.nominalOrReal}
             options={[
               { value: "nominal", label: t.common.nominal },
-              { value: "real", label: t.common.real },
+              {
+                value: "real",
+                label: t.common.real,
+                // Selected, Real names the year its prices are in (ADR 0285).
+                suffix:
+                  mode === "real" && baseYear !== null
+                    ? t.common.realPriceBase(baseYear)
+                    : undefined,
+                onClass: "lens-real",
+              },
             ]}
             value={mode}
             onChange={setMode}

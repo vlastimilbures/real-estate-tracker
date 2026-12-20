@@ -189,6 +189,12 @@
   color: var(--accent);
   box-shadow: var(--shadow-tile);
 }
+/* The selected Real lens takes the brass wash, so every figure's real terms show at a
+   glance (ADR 0285); brass-text on chip-bg keeps AA (contrast.test.ts). */
+.segmented button.on.lens-real {
+  background: var(--chip-bg);
+  color: var(--brass-text);
+}
 /* PropertySelect single-mode uses .pill inside .segmented */
 .segmented .pill {
   border: none;

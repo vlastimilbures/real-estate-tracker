@@ -73,6 +73,7 @@ export const ru: Dictionary = {
     importCsv: "Импорт CSV",
     nominal: "Номинальные",
     real: "Реальные",
+    realPriceBase: (year: number) => `· цены ${year}`,
     nominalLower: "номинально",
     realLower: "реально",
   },

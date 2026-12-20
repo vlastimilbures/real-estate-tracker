@@ -139,7 +139,10 @@ describe("PropertyDetailInvalid", () => {
       });
       const group = lens();
       expect(group).not.toBeNull();
-      const real = within(group!).getByRole("button", { name: en.common.real });
+      // Selected, Real names the seed's price base year (ADR 0285).
+      const real = within(group!).getByRole("button", {
+        name: `${en.common.real} ${en.common.realPriceBase(2026)}`,
+      });
       expect(real.getAttribute("aria-pressed")).toBe("true");
       expect(useUiStore.getState().mode).toBe("real");
     });

@@ -18,6 +18,12 @@ import type {
 } from "./types";
 import { monthsToYears, yearsToMonths } from "./units";
 
+/** The calendar year whose prices real money is in: baseDate's, where the price index
+ *  `cpiAt` is 1 (ADR 0023). The Real lens names it (ADR 0285). */
+export function priceBaseYear(assumptions: Assumptions): number {
+  return assumptions.baseDate.getUTCFullYear();
+}
+
 /**
  * Price index at `asOf` (baseDate = 1): the yearly index of the last whole projection
  * year, compounded at the next year's rate for the remaining months (months/12), with
