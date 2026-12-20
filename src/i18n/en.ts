@@ -282,11 +282,10 @@ export const en = {
     "Dec",
   ],
 
-  // Calendar popover (DateInput). weekdaysShort indexed by JS getDay() (0 = Sunday).
-  // weekStartsOn: 0 = Sunday (EN), 1 = Monday (CS/RU).
+  // Calendar popover (DateInput). weekdaysShort indexed by JS getDay() (0 = Sunday);
+  // the week starts on Monday in every language (ADR 0284).
   calendar: {
     open: "Open calendar",
-    weekStartsOn: 0,
     weekdaysShort: ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"],
   },
 

@@ -39,7 +39,8 @@ export function DateCalendar({
         ...(last ? [{ after: last }] : []),
       ]}
       onSelect={onSelect}
-      weekStartsOn={t.calendar.weekStartsOn as 0 | 1}
+      // Monday in every language, like the Czech date format (ADR 0284).
+      weekStartsOn={1}
       formatters={{
         formatCaption: (month) =>
           `${t.monthsShort[month.getMonth()]} ${month.getFullYear()}`,

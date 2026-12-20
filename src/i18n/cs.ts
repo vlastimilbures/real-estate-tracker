@@ -244,7 +244,6 @@ export const cs: Dictionary = {
 
   calendar: {
     open: "Otevřít kalendář",
-    weekStartsOn: 1,
     weekdaysShort: ["ne", "po", "út", "st", "čt", "pá", "so"],
   },
 

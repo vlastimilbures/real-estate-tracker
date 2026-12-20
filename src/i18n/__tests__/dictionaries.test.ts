@@ -498,3 +498,10 @@ describe("commandErrors cover the codes they translate (ADR 0271)", () => {
     expect(Object.keys(DICTS[l].commandErrors).sort()).toEqual(covered);
   });
 });
+
+// ADR 0284 item 1: the week start is not a language setting; the calendar starts on Monday.
+describe("calendar week start", () => {
+  it.each(LANGS)("%s has no calendar.weekStartsOn key", (l) => {
+    expect(L[l].has("calendar.weekStartsOn")).toBe(false);
+  });
+});

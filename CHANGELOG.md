@@ -19,6 +19,8 @@ engine without the form, and remove it when the last part lands.
   (`3 034 500`, `21 576,4`, `4,49`), as everywhere else in the app. Every stored decimal is
   kept, so saving a form untouched writes the same amount or rate (ADR 0287, #769). The
   scenario shock help texts use a decimal comma in English too.
+- The **calendar** beside a date field starts the week on Monday in every language, English
+  included, and is smaller: about 260 px wide instead of 325 px (ADR 0284, #781).
 
 ### Fixed
 
