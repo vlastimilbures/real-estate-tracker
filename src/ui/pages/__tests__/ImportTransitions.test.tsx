@@ -166,8 +166,8 @@ describe("Import transitions (ADR 0096, ADR 0240)", () => {
       await screen.findByRole("button", { name: p.importScope(1, 0, 1) }),
     );
     expect(screen.getByText(p.confirmOverwriteMsg(1))).toBeTruthy();
-    // The confirm row disables Import while it is open.
-    expect(importButton().disabled).toBe(true);
+    // The confirm takes Import's place while it is open (ADR 0290 §3).
+    expect(importButton()).toBeNull();
     await userEvent.click(
       screen.getByRole("button", { name: en.common.cancel }),
     );
@@ -201,7 +201,7 @@ describe("Import transitions (ADR 0096, ADR 0240)", () => {
       await screen.findByRole("button", { name: p.importScope(1, 0, 1) }),
     );
     await userEvent.click(
-      screen.getByRole("button", { name: p.confirmOverwrite(1) }),
+      screen.getByRole("button", { name: p.confirmOverwrite(1, 1) }),
     );
     expect(importCsv).toHaveBeenCalledTimes(1);
     expect(importButton().disabled).toBe(true);

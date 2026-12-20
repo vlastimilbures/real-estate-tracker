@@ -1,6 +1,7 @@
 # 0229. A CSV import writes the plan built at the click
 
 - Status: Accepted
+- Superseded in part by: [0290](0290-csv-import-preview-current-rule.md) (decisions 1 and 2)
 - Date: 2026-11-17
 - Source: issue #447 (code review 2026-11, tracking #435); owner decision 2026-11-16
   (option A, drop the comparison); the plan posted on #447

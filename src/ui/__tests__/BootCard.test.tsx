@@ -119,6 +119,7 @@ describe("the confirm step in the card (ADR 0283 items 2, 3)", () => {
     expect([...button(en.backup.restoreNow).classList]).toEqual([
       "btn",
       "danger",
+      "filled",
     ]);
   });
 

@@ -160,19 +160,6 @@ describe.each([
   });
 });
 
-// ADR 0283 item 2: the restore confirm's filled danger button keeps its label at AA.
-describe.each([
-  ["light", light],
-  ["dark", dark],
-] as const)("filled danger button, %s (ADR 0283)", (_n, theme) => {
-  it("the label on the fill", () => {
-    const t = (name: string) => token(theme, name);
-    expect(
-      ratio(t(ruleColour(".restore-confirm .btn.danger")), t("--negative")),
-    ).toBeGreaterThanOrEqual(AA);
-  });
-});
-
 // ADR 0280 §4: the signed charts' bar fills (net cash flow) are chart-only tokens, a
 // graphic that carries meaning, so each keeps 3:1 (WCAG 1.4.11) on the surface. Text
 // keeps --positive and --negative.
@@ -189,4 +176,26 @@ describe.each([
     expect(theme.get(name)).toBe(value);
     expect(ratio(t(name), t("--surface"))).toBeGreaterThanOrEqual(GRAPHIC);
   });
+});
+
+// ADR 0290: the filled danger button (the import overwrite confirm, the restore confirm);
+// its text keeps AA on the fill and on the hover fill, a token each.
+describe.each([
+  ["light", light],
+  ["dark", dark],
+] as const)("filled danger button contrast, %s (ADR 0290)", (_n, theme) => {
+  const t = (name: string) => token(theme, name);
+  const fill = (selector: string) => {
+    const m = /background:\s*var\((--[\w-]+)\)/.exec(block(selector));
+    if (!m) throw new Error(`no fill for ${selector}`);
+    return t(m[1]!);
+  };
+
+  it.each([".btn.danger.filled", ".btn.danger.filled:not(:disabled):hover"])(
+    "%s",
+    (selector) => {
+      const text = t(ruleColour(".btn.danger.filled"));
+      expect(ratio(text, fill(selector))).toBeGreaterThanOrEqual(AA);
+    },
+  );
 });

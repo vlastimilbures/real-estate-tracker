@@ -1,6 +1,7 @@
 # 0160. CSV import explains how it meets stored loan events
 
 - Status: Accepted
+- Superseded in part by: [0290](0290-csv-import-preview-current-rule.md) (decision 3 whole, with the overwrite button's text; decisions 2 and 4 as they say what the preview and the report show)
 - Date: 2026-10-08
 - Source: issue #116 (2026-10 code review, findings G1-5-02, G1-5-01, G1-5-04, G1-5-12);
   owner decision D7 (2026-10-08: option A, all four items); Track 11 PR 11.11

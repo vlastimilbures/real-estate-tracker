@@ -1,6 +1,6 @@
 # 0096. CSV import preview: adds and updates before importing
 
-- Status: Accepted
+- Status: Superseded by 0290
 - Date: 2026-10-03
 - Source: issue #34 (pre-release review 2026-10, finding A10 and §6 "import dry run with
   separate additions and updates")

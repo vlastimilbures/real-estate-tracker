@@ -4,6 +4,8 @@
 - Date: 2026-12-21
 - Source: issue #776 (unit U13 of the 2026-12 design review, tracking #744; findings G25,
   G26). Decided by the orchestrator of the 2026-12-20 night run under the owner's delegation.
+- Amended by: [0290](0290-csv-import-preview-current-rule.md) (item 2: Restore now takes the
+  shared `.btn.danger.filled`, whose hover fill is the `--negative-strong` token)
 - Related: [0272](0272-current-rule-likelihood-ui-rounds.md) (a UI round shares one record
   with numbered items), [0153](0153-honest-startup-failures.md),
   [0231](0231-unreadable-scenario-invalid.md) and

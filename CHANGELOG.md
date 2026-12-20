@@ -55,6 +55,11 @@ engine without the form, and remove it when the last part lands.
   narrower than 480 px, so the Add property dialog keeps two columns at the minimum
   window; Property detail's two charts follow the Dashboard's chart rule; amounts, rates,
   years and dates no longer stretch across the column. No figure changes.
+- The **import preview** shows each updated record's changes as a Field / Current / New
+  table, the field named as its form names it with the CSV column after it. When existing
+  records change, the confirmation takes the Import button's place in one bar: Cancel and
+  one danger button that names both counts ("Overwrite 1 and import 2 records"); Escape
+  cancels it. What is imported and when it asks are unchanged (ADR 0290, #777).
 
 ### Fixed
 

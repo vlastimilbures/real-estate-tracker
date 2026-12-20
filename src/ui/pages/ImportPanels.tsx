@@ -1,6 +1,6 @@
 // Import page building blocks: the file types' panel, one row per type (choose / drop /
 // template, row errors, ADR 0212) and the tables for parse errors and refused rows.
-import { useState, useRef, useCallback } from "react";
+import { useState, useRef, useCallback, useEffect, useId } from "react";
 import { Button } from "../components/Button";
 import { Panel, TableWrap } from "../components/layout";
 import { Badge } from "../components/status";
@@ -16,7 +16,8 @@ import { RowAction, RowActions } from "../components/RowActions";
 import { FileDown } from "lucide-react";
 import type { CsvRowError, ImportItem } from "../../state/csv";
 import {
-  changeText,
+  changeValues,
+  fieldLabel,
   groupByFile,
   itemLabel,
   itemNotes,
@@ -25,6 +26,8 @@ import { csvErrorText, importProblemText } from "../model/importMessages";
 import type { FileState } from "../model/importSession";
 import "../styles/import.css";
 import { cx } from "../../lib/cx";
+import { isEscape } from "../hooks/useDismiss";
+import { anyOpen } from "../layers";
 import { EMPTY } from "../../lib/format";
 
 function saveCsv(filename: string, content: string) {
@@ -271,6 +274,98 @@ function ImportFileRow({ type }: { type: ImportFileType }) {
   );
 }
 
+type RecordName = (i: ImportItem) => React.ReactNode;
+
+/** A file's added records, each with its notes (ADR 0160). */
+function AddedRecords({
+  items,
+  name,
+}: {
+  items: readonly ImportItem[];
+  name: RecordName;
+}) {
+  const t = useT();
+  return (
+    // Explicit list roles: WebKit drops them from a list without bullets.
+    <ul className="import-records" role="list">
+      {items.map((i) => {
+        const notes = itemNotes(t, i);
+        return (
+          <li key={i.row}>
+            {name(i)}
+            {notes.length > 0 && (
+              <ul className="changes" role="list">
+                {notes.map((n, k) => (
+                  // Two events on one date give the same text.
+                  <li key={k}>{n}</li>
+                ))}
+              </ul>
+            )}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+/** One changed column: its form label, then the CSV key (ADR 0290 §1). */
+function FieldName({ field }: { field: string }) {
+  const t = useT();
+  const label = fieldLabel(t, field);
+  return label === field ? (
+    <code>{field}</code>
+  ) : (
+    <>
+      {label} <code className="import-key">{field}</code>
+    </>
+  );
+}
+
+/** A file's updated records, each as a Field / Current / New table named by the record
+ *  (ADR 0290 §1). */
+function UpdatedRecords({
+  items,
+  name,
+}: {
+  items: readonly ImportItem[];
+  name: RecordName;
+}) {
+  const t = useT();
+  const p = t.importPage;
+  return (
+    <div className="import-updates">
+      {items.map((i) => (
+        <table key={i.row} className="data import-changes">
+          <caption>{name(i)}</caption>
+          <thead>
+            <tr>
+              <th scope="col" className="left">
+                {p.colField}
+              </th>
+              <th scope="col">{p.colCurrent}</th>
+              <th scope="col">{p.colNew}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {i.changes.map((c) => {
+              const v = changeValues(t, c);
+              return (
+                <tr key={c.field}>
+                  <th scope="row" className="left">
+                    <FieldName field={c.field} />
+                  </th>
+                  <td>{v.before}</td>
+                  <td>{v.after}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      ))}
+    </div>
+  );
+}
+
 /** What an import will do (preview) or did (report), per file (ADR 0096). In the report
  *  each record's name opens its property. */
 export function ImportSummary({
@@ -322,24 +417,7 @@ export function ImportSummary({
               label={addLabel(g.added.length)}
               defaultOpen={addOpen(g)}
             >
-              <ul>
-                {g.added.map((i) => {
-                  const notes = itemNotes(t, i);
-                  return (
-                    <li key={i.row}>
-                      {name(i)}
-                      {notes.length > 0 && (
-                        <ul className="changes">
-                          {notes.map((n, k) => (
-                            // Two events on one date give the same text.
-                            <li key={k}>{n}</li>
-                          ))}
-                        </ul>
-                      )}
-                    </li>
-                  );
-                })}
-              </ul>
+              <AddedRecords items={g.added} name={name} />
             </Disclosure>
           )}
           {g.updated.length > 0 && (
@@ -347,20 +425,7 @@ export function ImportSummary({
               label={updateLabel(g.updated.length)}
               defaultOpen={mode === "preview"}
             >
-              <ul>
-                {g.updated.map((i) => (
-                  <li key={i.row}>
-                    {name(i)}
-                    <ul className="changes">
-                      {i.changes.map((c) => (
-                        <li key={c.field}>
-                          <code>{c.field}</code> {changeText(t, c)}
-                        </li>
-                      ))}
-                    </ul>
-                  </li>
-                ))}
-              </ul>
+              <UpdatedRecords items={g.updated} name={name} />
             </Disclosure>
           )}
         </div>
@@ -372,8 +437,9 @@ export function ImportSummary({
 /** The Import button's id: focus returns to it after an import (ADR 0248 §3). */
 export const IMPORT_BUTTON = "import-run";
 
-/** Import and its overwrite/replace confirm (ADR 0096, ADR 0160). `scope` is the number
- *  of records a valid plan writes, or null without one. */
+/** Import and its overwrite/replace confirm (ADR 0096, ADR 0160), one bar: while the
+ *  confirm is open it replaces Import (ADR 0290 §3). `scope` is the number of records a
+ *  valid plan writes, or null without one. */
 export function ImportActions({
   scope,
   counts,
@@ -393,51 +459,110 @@ export function ImportActions({
   onCancel: () => void;
 }) {
   const t = useT();
+  // Cancel puts focus back on Import, which is on the page again (ADR 0143 §3).
+  const cancelled = useRef(false);
+  useEffect(() => {
+    if (confirming || !cancelled.current) return;
+    cancelled.current = false;
+    document.getElementById(IMPORT_BUTTON)?.focus();
+  }, [confirming]);
+  if (confirming)
+    return (
+      <ImportConfirm
+        counts={counts}
+        importing={importing}
+        onConfirm={() => onRun(true)}
+        onCancel={() => {
+          cancelled.current = true;
+          onCancel();
+        }}
+      />
+    );
   return (
-    <>
-      <div className="row row-s3">
-        <Button
-          id={IMPORT_BUTTON}
-          variant="primary"
-          disabled={disabled}
-          onClick={() => onRun(false)}
-        >
-          {importing
-            ? t.importPage.importing
-            : scope !== null
-              ? t.importPage.importScope(scope, counts.added, counts.updated)
-              : t.importPage.importSelected}
-        </Button>
+    <div className="row row-s3">
+      <Button
+        id={IMPORT_BUTTON}
+        variant="primary"
+        disabled={disabled}
+        onClick={() => onRun(false)}
+      >
+        {importing
+          ? t.importPage.importing
+          : scope !== null
+            ? t.importPage.importScope(scope, counts.added, counts.updated)
+            : t.importPage.importSelected}
+      </Button>
+    </div>
+  );
+}
+
+/** The overwrite/replace confirm (ADR 0096, ADR 0160): its message, Cancel and one danger
+ *  button that names both counts (ADR 0290 §3). Focus starts on Cancel, the safe choice,
+ *  and the message describes both buttons (ADR 0143 §3). */
+function ImportConfirm({
+  counts,
+  importing,
+  onConfirm,
+  onCancel,
+}: {
+  counts: { added: number; updated: number; replacing: number };
+  importing: boolean;
+  onConfirm: () => void;
+  onCancel: () => void;
+}) {
+  const t = useT();
+  const p = t.importPage;
+  const id = useId();
+  const messages = [
+    counts.updated > 0 && p.confirmOverwriteMsg(counts.updated),
+    counts.replacing > 0 && p.confirmReplaceMsg(counts.replacing),
+  ].filter((m) => m !== false);
+  const describedBy = messages.map((_, k) => `${id}-${k}`).join(" ");
+  const rowRef = useRef<HTMLDivElement>(null);
+  // Cancel is the bar's first button.
+  useEffect(() => rowRef.current?.querySelector("button")?.focus(), []);
+  return (
+    // Escape takes the Cancel path; not while the import runs, nor while a dialog owns
+    // Escape (ADR 0173).
+    <div
+      className="confirm-row import-confirm"
+      ref={rowRef}
+      onKeyDown={(e) => {
+        if (isEscape(e) && !importing && !anyOpen()) onCancel();
+      }}
+    >
+      <div className="confirm-row-content">
+        {messages.map((m, k) => (
+          <span key={k} className="confirm-msg" id={`${id}-${k}`}>
+            {m}
+          </span>
+        ))}
+        {/* One group, so the two buttons wrap together. */}
+        <span className="import-confirm-buttons">
+          <Button
+            variant="ghost"
+            disabled={importing}
+            aria-describedby={describedBy}
+            onClick={onCancel}
+          >
+            {t.common.cancel}
+          </Button>
+          <Button
+            variant="danger"
+            className="filled"
+            disabled={importing}
+            aria-describedby={describedBy}
+            onClick={onConfirm}
+          >
+            {counts.updated > 0
+              ? p.confirmOverwrite(
+                  counts.updated,
+                  counts.added + counts.updated,
+                )
+              : p.confirmReplace}
+          </Button>
+        </span>
       </div>
-      {confirming && (
-        <div className="confirm-row">
-          <div className="confirm-row-content">
-            {counts.updated > 0 && (
-              <span className="confirm-msg">
-                {t.importPage.confirmOverwriteMsg(counts.updated)}
-              </span>
-            )}
-            {counts.replacing > 0 && (
-              <span className="confirm-msg">
-                {t.importPage.confirmReplaceMsg(counts.replacing)}
-              </span>
-            )}
-            <Button
-              size="sm"
-              variant="danger"
-              disabled={importing}
-              onClick={() => onRun(true)}
-            >
-              {counts.updated > 0
-                ? t.importPage.confirmOverwrite(counts.updated)
-                : t.importPage.confirmReplace}
-            </Button>
-            <Button size="sm" disabled={importing} onClick={onCancel}>
-              {t.common.cancel}
-            </Button>
-          </div>
-        </div>
-      )}
-    </>
+    </div>
   );
 }

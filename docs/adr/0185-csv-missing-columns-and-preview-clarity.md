@@ -1,6 +1,7 @@
 # 0185. CSV missing columns and preview clarity
 
 - Status: Accepted
+- Superseded in part by: [0290](0290-csv-import-preview-current-rule.md) (decisions 4 and 5)
 - Date: 2026-10-13
 - Source: issues #142 (2026-10 review R3-07, R3-08; owner chose option B on 2026-10-12:
   duplicate header is an error, a missing optional column keeps the stored value) and #143
