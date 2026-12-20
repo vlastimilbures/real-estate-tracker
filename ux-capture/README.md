@@ -135,17 +135,24 @@ pnpm ux:axe-check <run>        # lists every violation; exit 1 if any (what CI r
 
 ## Variables
 
-| Variable      | Values                                     | Default                |
-| ------------- | ------------------------------------------ | ---------------------- |
-| `UX_LANG`     | `en`, `cs`, `ru`, comma list, `all`        | `en`                   |
-| `UX_THEME`    | `light`, `dark`, `both`                    | `light`                |
-| `UX_VIEWPORT` | `1280x800`, `min`, any `WxH`, comma list   | `1280x800`             |
-| `UX_DATE`     | ISO timestamp for the frozen browser clock | `2026-10-01T10:00:00Z` |
-| `UX_RUN_ID`   | output folder name                         | `<date>-<sha>`         |
-| `UX_OUT`      | absolute output folder (wins over the id)  | `ux-screens/<run id>`  |
-| `UX_RETRIES`  | retries of a failed screen                 | `1` on CI, else `0`    |
-| `UX_AXE`      | `0` skips the axe scan, `1` runs it        | `1`                    |
-| `UX_PORT`     | the run's Vite port                        | `1430`                 |
+| Variable            | Values                                                 | Default                        |
+| ------------------- | ------------------------------------------------------ | ------------------------------ |
+| `UX_LANG`           | `en`, `cs`, `ru`, comma list, `all`                    | `en`                           |
+| `UX_THEME`          | `light`, `dark`, `both`                                | `light`                        |
+| `UX_VIEWPORT`       | `1280x800`, `min`, any `WxH`, comma list               | `1280x800`                     |
+| `UX_DATE`           | ISO timestamp for the frozen browser clock             | `2026-10-01T10:00:00Z`         |
+| `UX_RUN_ID`         | output folder name                                     | `<date>-<sha>`                 |
+| `UX_OUT`            | absolute output folder (wins over the id)              | `ux-screens/<run id>`          |
+| `UX_RETRIES`        | retries of a failed screen                             | `1` on CI, else `0`            |
+| `UX_AXE`            | `0` skips the axe scan, `1` runs it                    | `1`                            |
+| `UX_PORT`           | the run's Vite port                                    | `1430`                         |
+| `UX_WORKERS`        | cap on Playwright workers (capture, readme, baseline)  | Playwright's own default       |
+| `UX_SCALE`          | device scale factor of the screenshots                 | `1`                            |
+| `UX_SPEC`           | the Playwright spec to run                             | `capture.spec.ts`              |
+| `UX_DIFF_TOLERANCE` | `ux:diff`: R, G or B levels a pixel may move unchanged | `8`                            |
+| `UX_DIFF_MAX_PX`    | `ux:diff`: changed pixels a screen may have            | `50`                           |
+| `UX_DIFF_MAX`       | retired; `ux:diff` stops and names `UX_DIFF_MAX_PX`    | —                              |
+| `UX_BASELINE_CACHE` | `ux:baseline`: the cache folder                        | `~/Library/Caches/rtracker-ux` |
 
 The clock is frozen, so "Today" and the as-of presets stay the same between runs and the
 before/after screenshots can be compared.
