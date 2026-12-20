@@ -115,12 +115,33 @@ describe("record editors and loan event lists (ADR 0281 items 5–7)", () => {
         "box-shadow",
       ),
     ).toBe("inset 2px 0 0 var(--accent)");
+    // The right end too: a table scrolled sideways still shows one edge.
+    expect(
+      value(
+        only("table.css", "table.data tbody tr.is-editing td:last-child"),
+        "box-shadow",
+      ),
+    ).toBe("inset -2px 0 0 var(--accent)");
   });
 
-  it("heads a loan event list with a hairline, not a border box (item 6)", () => {
+  it("heads a loan event list with the shared form-group hairline, not a border box (item 6)", () => {
+    // One rule for the scenario form's groups and the loan event lists, in forms.css.
+    const group = only("forms.css", ".form-group");
+    expect(value(group, "border")).toBe("0");
+    expect(value(group, "border-top")).toBe("1px solid var(--hairline)");
+    expect(value(only("forms.css", ".form-group > legend"), "font-size")).toBe(
+      "var(--fs-13)",
+    );
+    expect(rules.filter((r) => r.selector === ".form-group")).toHaveLength(1);
     const list = only("forms.css", ".event-rows");
-    expect(value(list, "border")).toBe("0");
-    expect(value(list, "border-top")).toBe("1px solid var(--hairline)");
+    expect(value(list, "border")).toBeUndefined();
+    expect(value(list, "border-top")).toBeUndefined();
+  });
+
+  it("keeps a focused error summary clear of the sticky top bar (item 10)", () => {
+    expect(
+      value(only("forms.css", ".error-summary"), "scroll-margin-top"),
+    ).toBe("calc(var(--topbar-h, 0px) + var(--s3))");
   });
 
   it("hides the follow rows' labels only in a list wide enough for one line a row (item 6)", () => {

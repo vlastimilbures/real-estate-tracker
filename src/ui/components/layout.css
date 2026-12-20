@@ -16,15 +16,15 @@
      max 899px   charts.css:49         .chart-grid-wrap      .chart-grid.trio: 2 + 1 across
      max 639px   charts.css:57         .chart-grid-wrap      .chart-grid.trio: one column
      max 479px   forms.css:10          .form-grid (itself)   its fields span the row: one column
-     min 640px   forms.css:295         .event-rows-wrap      loan events: one line a row, one label row
+     min 640px   forms.css:299         .event-rows-wrap      loan events: one line a row, one label row
      max 959px   panel.css:96          .kpi-strip-wrap       groups stack; six cells 3 × 2
      max 639px   panel.css:115         .kpi-strip-wrap       four cells 2 × 2
      min 688px   panel.css:238         .kpi-box              key figures in two columns
      max 719px   loan-outlook.css:253  .fx-timeline          row text wraps under its bar
      min 880px   data-check.css:47     .dc-blocks-wrap       two blocks side by side
      max 679px   data-check.css:117    .dc-block             a row's actions wrap under it
-     max 48rem   scenarios.css:80      .scenario-list-wrap   summary moves under the name
-     min 720px   scenarios.css:172     .compare-wrap         Base-only key figures: max 560 px
+     max 48rem   scenarios.css:67      .scenario-list-wrap   summary moves under the name
+     min 720px   scenarios.css:159     .compare-wrap         Base-only key figures: max 560 px
    Not a width: prefers-reduced-motion in global.css:106. */
 
 /* Screen-reader-only utility — visually hidden but accessible to AT */

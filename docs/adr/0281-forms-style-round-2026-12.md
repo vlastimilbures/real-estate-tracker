@@ -69,9 +69,11 @@ These change no rule, limit, stored data or export, so they share this record (A
 
 5. **The edited row is marked.** While a record's edit form is open, its table row has
    the `is-editing` class (`--accent-wash` background, a 2 px `--accent` inset edge on its
-   first cell) and `aria-current="true"`. While adding, no row is marked and a small
-   heading (`h3.panel-subhead`) above the form repeats the Add button's text ("Add
-   valuation", "Add lease", "Add mortgage block").
+   first and last cells, so a table scrolled sideways at a narrow window still shows one
+   edge; the wash alone looks like a milestone row) and `aria-current="true"`. While
+   adding, no row is marked and a small heading (`h3.panel-subhead`) above the form
+   repeats the Add button's text (`propertyDetail.addValuation`, `addLease`,
+   `addMortgage`).
 6. **One label row per loan event list.** Rows after the first are `follow` rows. In a
    list at least 640 px wide (`.event-rows-wrap`, a named inline-size container), a
    follow row's labels are visually hidden with the `.sr-only` block (ADR 0260), still
@@ -80,7 +82,8 @@ These change no rule, limit, stored data or export, so they share this record (A
    value label in view (`own-label`), since the column's label names the other kind.
    Narrower (the 900 px minimum window), rows wrap as before and keep their labels. The
    list's bordered box becomes the hairline section heading of the scenario form's
-   groups (`.form-group`); `<fieldset>` and `<legend>` stay.
+   groups: the fieldset is a `.form-group`, now one rule in `forms.css` shared by both
+   forms; `<fieldset>` and `<legend>` stay.
 7. **A loan event select fits its longest option.** The recast row's Change and the
    prepayment row's Effect fields carry `data-width="fit"`: the select is at least its
    longest option wide (`min-width: max-content`). A recast row is a grid whose Change
@@ -96,7 +99,7 @@ These change no rule, limit, stored data or export, so they share this record (A
     view under the top bar's Save. Focus still moves to it on a failed save (it keeps
     clear of the sticky top bar) and its links still focus the fields.
 11. **One button size per slot** (ADR 0201): normal in panel bodies, `sm` in panel heads,
-    row lists and table rows. "Clear sample and start my own" in Settings ▸ Backup &
+    row lists and table rows. Clear sample (`sample.clearAction`) in Settings ▸ Backup &
     Restore becomes a normal button; the sample banner's stays small.
 
 ## Consequences

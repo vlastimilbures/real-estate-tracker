@@ -180,8 +180,8 @@ const KIND_VIEW: {
 
 /**
  * A loan's prepayment, recast or tranche rows (ADR 0116 §11, ADR 0167): a fieldset with
- * a group per row (labels visible on the first only, in a wide list: ADR 0281 item 6), a labelled control per cell, and add/remove buttons. After a failed
- * save, `errors` holds the list's parse message under `name` (its bad cells are then
+ * a group per row (labels visible on the first only, in a wide list: ADR 0281 item 6), a
+ * labelled control per cell, and add/remove buttons. After a failed save, `errors` holds the list's parse message under `name` (its bad cells are then
  * marked) and an engine message per row under `name.row`. Add focuses the new row;
  * Remove focuses the next row, or Add when none follows. Rows are keyed by position.
  */
@@ -229,7 +229,7 @@ export function LoanEventRows<K extends EventListKind>({
     <div className="event-rows-wrap">
       <fieldset
         ref={box}
-        className={`event-rows ${kind}`}
+        className={`form-group event-rows ${kind}`}
         aria-describedby={
           [listError && `${helpId}-err`, help && helpId]
             .filter(Boolean)

@@ -231,8 +231,23 @@
   border-top: 1px solid var(--hairline);
   padding-top: var(--s3);
 }
-/* A loan event list (ADR 0281 item 6): headed by a hairline like the scenario form's
-   groups (.form-group), its own width container. */
+/* A fieldset headed by a hairline, its legend on the line: the scenario form's groups
+   (levels, shocks, crash; ADR 0102) and the loan event lists (ADR 0281 item 6). */
+.form-group {
+  min-width: 0;
+  margin: 0;
+  padding: var(--s3) 0 0;
+  border: 0;
+  border-top: 1px solid var(--hairline);
+}
+.form-group > legend {
+  padding: 0 var(--s2) 0 0;
+  font-size: var(--fs-13);
+  font-weight: 600;
+  color: var(--ink);
+}
+/* A loan event list (ADR 0281 item 6): a .form-group whose rows stack; the wrapper is
+   its width container. */
 .event-rows-wrap {
   container: event-rows / inline-size;
 }
@@ -240,17 +255,6 @@
   display: flex;
   flex-direction: column;
   gap: var(--s2);
-  min-width: 0;
-  margin: 0;
-  padding: var(--s3) 0 0;
-  border: 0;
-  border-top: 1px solid var(--hairline);
-}
-.event-rows > legend {
-  padding: 0 var(--s2) 0 0;
-  font-size: var(--fs-13);
-  font-weight: 600;
-  color: var(--ink);
 }
 .event-rows > .help {
   margin: 0;

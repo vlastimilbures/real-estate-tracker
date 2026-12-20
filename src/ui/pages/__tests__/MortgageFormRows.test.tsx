@@ -657,6 +657,8 @@ describe("MortgageEventRows", () => {
       const add = screen.getByRole("button", { name: d.eventAddPrepayment });
       await userEvent.click(add);
       await userEvent.click(add);
+      // The list is a form group: the scenario form's hairline heading.
+      expect(prepayments().classList.contains("form-group")).toBe(true);
       expect(row(1).classList.contains("follow")).toBe(false);
       expect(row(2).classList.contains("follow")).toBe(true);
       for (const n of [1, 2])

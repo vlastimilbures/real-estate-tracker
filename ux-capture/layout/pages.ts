@@ -459,14 +459,16 @@ export async function expectLoanEventRows(form: Locator) {
       ).map((s) => {
         const cs = getComputedStyle(s);
         ctx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
-        const text = Math.max(
-          ...Array.from(s.options, (o) => ctx.measureText(o.text).width),
-        );
+        const widths = Array.from(s.options, (o) => ({
+          label: o.text,
+          width: ctx.measureText(o.text).width,
+        }));
+        const widest = widths.reduce((a, b) => (b.width > a.width ? b : a));
         const room =
           s.clientWidth -
           parseFloat(cs.paddingLeft) -
           parseFloat(cs.paddingRight);
-        return { text, room, longest: s.options[0]?.text };
+        return { text: widest.width, room, longest: widest.label };
       });
       const unnamed = Array.from(
         wrap.querySelectorAll<HTMLInputElement | HTMLSelectElement>(

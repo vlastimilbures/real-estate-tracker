@@ -322,13 +322,17 @@ table.data tbody tr.is-strong td {
 table.data tbody tr.is-milestone td {
   background: var(--accent-wash);
 }
-/* The row whose edit form is open (ADR 0281 item 5): washed, with a 2 px accent edge;
-   the wash stays under the pointer. */
+/* The row whose edit form is open (ADR 0281 item 5): washed, with a 2 px accent edge at
+   both ends, so a table scrolled sideways still shows one; the wash stays under the
+   pointer. */
 table.data tbody tr.is-editing td {
   background: var(--accent-wash);
 }
 table.data tbody tr.is-editing td:first-child {
   box-shadow: inset 2px 0 0 var(--accent);
+}
+table.data tbody tr.is-editing td:last-child {
+  box-shadow: inset -2px 0 0 var(--accent);
 }
 /* Pinned cells must stay opaque under the translucent hover wash, or the columns
    scrolling beneath them show through. */
