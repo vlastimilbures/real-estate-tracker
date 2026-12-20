@@ -20,9 +20,13 @@ vi.mock("@tauri-apps/api/event", () => ({
 const sent = () =>
   invoke.mock.calls.filter(([cmd]) => cmd === "set_menu_labels");
 
+/** The sidebar shown and the Nominal lens. */
+const START = { sidebarCollapsed: false, mode: "nominal" } as const;
+
 beforeEach(() => {
   invoke.mockClear();
   act(() => {
+    useUiStore.setState({ ...START, language: "en" });
     // The error screen keeps the render small; the menu bridge is mounted regardless.
     usePortfolioStore.setState({
       status: {
@@ -46,14 +50,41 @@ describe("native menu language (UX-076)", () => {
     render(<App />);
     await act(async () => {});
     expect(sent()).toEqual([
-      ["set_menu_labels", { labels: menuLabels(getDict("en")) }],
+      ["set_menu_labels", { labels: menuLabels(getDict("en"), START) }],
     ]);
 
     act(() => useUiStore.getState().setLanguage("cs"));
     await act(async () => {});
     expect(sent().at(-1)).toEqual([
       "set_menu_labels",
-      { labels: menuLabels(getDict("cs")) },
+      { labels: menuLabels(getDict("cs"), START) },
+    ]);
+  });
+
+  // ADR 0291: the sidebar and lens items name what they will do, so the labels are sent
+  // again when either changes.
+  it("sends them again when the sidebar or the lens changes", async () => {
+    (window as unknown as Record<string, unknown>).__TAURI_INTERNALS__ = {};
+    render(<App />);
+    await act(async () => {});
+    act(() => useUiStore.getState().toggleSidebar());
+    await act(async () => {});
+    expect(sent().at(-1)).toEqual([
+      "set_menu_labels",
+      {
+        labels: menuLabels(getDict("en"), { ...START, sidebarCollapsed: true }),
+      },
+    ]);
+    act(() => useUiStore.getState().setMode("real"));
+    await act(async () => {});
+    expect(sent().at(-1)).toEqual([
+      "set_menu_labels",
+      {
+        labels: menuLabels(getDict("en"), {
+          sidebarCollapsed: true,
+          mode: "real",
+        }),
+      },
     ]);
   });
 

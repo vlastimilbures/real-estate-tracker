@@ -306,6 +306,13 @@ export const en = {
     about: `About ${APP_NAME}`,
     settings: "Settings…",
     newProperty: "New Property…",
+    importCsv: "Import CSV…",
+    exportBackup: "Export Backup…",
+    hideSidebar: "Hide Sidebar",
+    showSidebar: "Show Sidebar",
+    showReal: "Show Real Values",
+    showNominal: "Show Nominal Values",
+    guide: `${APP_NAME} Guide`,
   },
 
   // Chart cards: the toggle that shows a chart as a table.

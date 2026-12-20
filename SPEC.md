@@ -876,9 +876,10 @@ Decisions: ADR 0028, 0079, 0080, 0089, 0093, 0100, 0101, 0102, 0104, 0106, 0108,
 - **Accessibility & UX:** keyboard-navigable forms, translated validation messages, WCAG 2.2
   AA basics checked by an axe scan per screen (`pnpm ux:capture`), the accounting
   colour conventions (negatives red, etc.), macOS menu shortcuts (⌘N, ⌘1–⌘5, ⌘, for
-  Settings, ⌘W hides the window).
+  Settings, ⇧⌘E export backup, ⌃⌘S sidebar, ⇧⌘R Nominal/Real, ⌘W hides the window) and
+  File ▸ Import CSV…, Help ▸ Guide menu items (ADR 0291).
 
-Decisions: ADR 0009, 0010, 0026, 0039, 0057, 0063, 0064, 0066, 0174, 0233, 0249, 0270.
+Decisions: ADR 0009, 0010, 0026, 0039, 0057, 0063, 0064, 0066, 0174, 0233, 0249, 0270, 0291.
 
 ## 9. Screens (UI)
 

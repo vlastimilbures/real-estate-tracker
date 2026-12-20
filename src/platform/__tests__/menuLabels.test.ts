@@ -12,6 +12,11 @@ const labels = {
   about: "About",
   settings: "Settings",
   newProperty: "New property",
+  importCsv: "Import CSV",
+  exportBackup: "Export Backup",
+  sidebar: "Hide Sidebar",
+  lens: "Show Real Values",
+  guide: "Guide",
   pages: { dashboard: "Dashboard" },
 };
 

@@ -10,7 +10,8 @@ import { NAV_GROUPS } from "../routes";
 import { en } from "../../i18n/en";
 
 /** The menu's pages, in the order the labels are sent (MENU_ROUTES order). */
-const menuPages = Object.keys(menuLabels(en).pages);
+const START = { sidebarCollapsed: false, mode: "nominal" } as const;
+const menuPages = Object.keys(menuLabels(en, START).pages);
 const navOrder = NAV_GROUPS.flat().map((n) => n.route);
 
 describe("the View menu's pages match the routes table (#483)", () => {
@@ -43,5 +44,16 @@ describe("the View menu's pages match the routes table (#483)", () => {
       [...rust.matchAll(/event:\s*"(menu:\/\/[^"]+)"/g)].map((m) => m[1]),
     );
     expect([...events].sort()).toEqual(Object.values(MENU_EVENTS).sort());
+  });
+
+  // ADR 0291: `MenuLabels` denies unknown fields, so the webview must send exactly the
+  // Rust struct's fields (snake_case there, camelCase on the wire).
+  test("the labels the webview sends are the Rust MenuLabels fields", () => {
+    const struct =
+      /pub struct MenuLabels \{([\s\S]*?)\n\}/.exec(rust)?.[1] ?? "";
+    const fields = [...struct.matchAll(/pub (\w+):/g)].map((m) =>
+      m[1]!.replace(/_(\w)/g, (_, c: string) => c.toUpperCase()),
+    );
+    expect(fields.sort()).toEqual(Object.keys(menuLabels(en, START)).sort());
   });
 });

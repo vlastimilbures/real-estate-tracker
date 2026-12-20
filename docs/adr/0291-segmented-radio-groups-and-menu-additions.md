@@ -60,32 +60,64 @@ looks in File for import and export, in View for the sidebar, and in Help for th
 
 ### Part (b), menu additions
 
-Coming in a follow-up PR under this record. Each item sends an event the webview maps to
-an action that already exists; no new logic. A menu action that would leave an unsaved
-form goes through the existing leave guard, as the ⌘1–⌘5 items do; no item opens a URL.
-The labels are sent from the webview (`set_menu_labels`) and are accessible names, so
-they are recorded here:
+Done (the second PR of #782). Each item sends its own webview event (`menu://import-csv`,
+`menu://export-backup`, `menu://toggle-sidebar`, `menu://toggle-lens`, `menu://guide`),
+which `useNativeMenu` maps to an action the app already has. No item opens a URL.
 
-| Menu | Item (en)                              | Shortcut | Action                                                           |
-| ---- | -------------------------------------- | -------- | ---------------------------------------------------------------- |
-| File | Import CSV…                            | none     | open the Import page                                             |
-| File | Export Backup…                         | ⇧⌘E      | the same handler as Settings ▸ Backup & Restore ▸ Export backup… |
-| View | Hide Sidebar / Show Sidebar            | ⌃⌘S      | the sidebar collapse toggle; the label follows the state         |
-| View | Show Real Values / Show Nominal Values | ⇧⌘R      | the Nominal / Real toggle; the label follows the state           |
-| Help | Real Estate Tracker Guide              | none     | open the Guide page                                              |
+| Menu | Item (en)                              | Shortcut | Action                                                                          |
+| ---- | -------------------------------------- | -------- | ------------------------------------------------------------------------------- |
+| File | Import CSV…                            | none     | `navigate("import")`, the Import page                                           |
+| File | Export Backup…                         | ⇧⌘E      | Settings ▸ Backup & Restore, which runs its own Export backup… handler once     |
+| View | Hide Sidebar / Show Sidebar            | ⌃⌘S      | `toggleSidebar`, the left bar's collapse button; the label follows the state    |
+| View | Show Real Values / Show Nominal Values | ⇧⌘R      | `setMode` to the other lens, as the top-bar toggle; the label follows the state |
+| Help | Real Estate Tracker Guide              | none     | `navigate("guide")`, the Guide page                                             |
+
+7. **Placement.** File: New Property…, Import CSV…, Export Backup…, then Close Window.
+   View: the sidebar and lens items, a separator, the five pages (⌘1–⌘5), a separator,
+   Toggle Full Screen. Help: the Guide item (macOS adds its search field).
+8. **Shortcuts.** ⌃⌘S is the usual macOS key for showing and hiding a sidebar. ⇧⌘E and
+   ⇧⌘R clash with no accelerator in `menu.rs` (⌘, ⌘N ⌘1–⌘5) or in the standard menus
+   the app builds (⌘Q ⌘H ⌥⌘H ⌘W ⌘Z ⇧⌘Z ⌘X ⌘C ⌘V ⌘A ⌘M ⌃⌘F), and with no system-wide
+   macOS shortcut. All three are kept as the issue proposed.
+9. **Export Backup…** reuses the page's handler instead of copying it. The menu goes to
+   Settings ▸ Backup & Restore with a one-off request (`requestBackupExport`, the
+   pattern ⌘N uses for the Add form, ADR 0269). The panel runs its own export once, as
+   if its button had been pressed, when that button would be enabled; whole-database
+   work in progress makes it wait (ADR 0154). The save dialog, toast, failure notice and
+   last-backup line are the button's.
+10. **Guards.** Like the existing items, none acts while a dialog is open or the app is
+    not ready (ADR 0157, 0228). Import CSV…, Export Backup… and the Guide leave the page,
+    so with an unsaved form they wait for the leave guard (ADR 0142); Discard carries the
+    move out, the export included. The sidebar and lens items do not leave the page.
+11. **Labels follow the state.** The webview sends the sidebar and lens labels for the
+    current state, at start and whenever the language, the sidebar or the lens changes.
+    `MenuLabels` gains `importCsv`, `exportBackup`, `sidebar`, `lens` and `guide`; each
+    is checked like the others and an invalid one is refused by name. The lens item also
+    works on a page that hides the toggle (ADR 0265); the lens is kept for the next page.
+12. **Checked:** the Rust table, events, labels and the built macOS menu
+    (`tests/menu.rs`, `tests/menu_built.rs`), `MenuRoutesInSync.test.ts` (events and
+    label fields match the Rust side), `menu.test.ts`, `MenuLanguage.test.tsx` and
+    `MenuShortcuts.test.tsx` (each event runs its action; the dialog and leave-guard
+    paths). Native menus have no capture: the owner checks them by hand.
+
+The labels are accessible names, so they are recorded here (dictionary `menu.*`):
 
 | Item              | en                        | cs                                    | ru                              |
 | ----------------- | ------------------------- | ------------------------------------- | ------------------------------- |
 | Import            | Import CSV…               | Importovat CSV…                       | Импортировать CSV…              |
 | Export            | Export Backup…            | Exportovat zálohu…                    | Экспортировать резервную копию… |
-| Sidebar (shown)   | Hide Sidebar              | Skrýt postranní panel                 | Скрыть боковую панель           |
-| Sidebar (hidden)  | Show Sidebar              | Zobrazit postranní panel              | Показать боковую панель         |
+| Sidebar (shown)   | Hide Sidebar              | Skrýt boční panel                     | Скрыть боковую панель           |
+| Sidebar (hidden)  | Show Sidebar              | Zobrazit boční panel                  | Показать боковую панель         |
 | Lens (in Nominal) | Show Real Values          | Zobrazit reálné hodnoty               | Показать реальные значения      |
 | Lens (in Real)    | Show Nominal Values       | Zobrazit nominální hodnoty            | Показать номинальные значения   |
-| Guide             | Real Estate Tracker Guide | Průvodce aplikací Real Estate Tracker | Руководство Real Estate Tracker |
+| Guide             | Real Estate Tracker Guide | Průvodce aplikací Real Estate Tracker | Справка Real Estate Tracker     |
 
-The cs and ru texts are the issue's drafts; the follow-up PR may refine them and will
-update this table.
+Changed from the issue's drafts:
+
+- cs "boční panel", not "postranní panel": the term macOS uses in Czech for
+  "Sidebar".
+- ru "Справка Real Estate Tracker", not "Руководство …": the app's Guide page is
+  "Справка" in Russian, and macOS names its Help items this way ("Справка Finder").
 
 ## Consequences
 
@@ -95,3 +127,6 @@ update this table.
 - Arrow keys select at once: moving through the language or appearance group switches
   the language or theme at each step, as a native radio group does.
 - Tests and capture flows that found an option as a pressed button find it as a radio.
+- File, View and Help now hold the app's import, backup, sidebar, lens and guide
+  actions, with ⇧⌘E, ⌃⌘S and ⇧⌘R. ⇧⌘E leaves the current page for Settings ▸ Backup &
+  Restore, where the result shows.

@@ -1,4 +1,4 @@
-import { useId } from "react";
+import { useEffect, useId } from "react";
 import { usePortfolioStore } from "../../state/portfolioStore";
 import { useUiStore, type OutcomeAction } from "../../state/uiStore";
 import { Button } from "../components/Button";
@@ -15,6 +15,7 @@ import { RestoreConfirm } from "../components/RestoreConfirm";
 import { logBackupFailure } from "../components/restoreFailure";
 import { useRestoreFlow, useRevealDataFolder } from "../hooks/useRestoreFlow";
 import { useLoadSample } from "../hooks/useLoadSample";
+import { usePageRequest } from "../hooks/usePageRequest";
 import {
   KEEP,
   pressed,
@@ -63,6 +64,21 @@ function LastBackup() {
       <p className="text-soft fs-13">{t.backup.offDevice}</p>
     </div>
   );
+}
+
+/** The last File ▸ Export Backup… request run: module-wide, as switching the Settings tab
+ *  away and back remounts the panel within the same visit. Ids are unique per store. */
+let lastMenuExport: number | null = null;
+
+/** File ▸ Export Backup… (⇧⌘E) lands here with a request: run the page's own export
+ *  once, when the button would be enabled (ADR 0291). */
+function useMenuExport(run: () => void, free: boolean) {
+  const id = usePageRequest("settings")?.id ?? null;
+  useEffect(() => {
+    if (id === null || id === lastMenuExport || !free) return;
+    lastMenuExport = id;
+    run();
+  });
 }
 
 /** Backup/restore body without a PageFrame — embedded in the Settings page sub-tabs. */
@@ -129,6 +145,8 @@ export function BackupRestorePanel() {
       setExporting(false);
     }
   }
+
+  useMenuExport(() => void handleExport(), !exporting && !replacing);
 
   return (
     <>

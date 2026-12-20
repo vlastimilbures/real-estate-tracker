@@ -262,6 +262,13 @@ export const cs: Dictionary = {
     about: `O aplikaci ${APP_NAME}`,
     settings: "Nastavení…",
     newProperty: "Nová nemovitost…",
+    importCsv: "Importovat CSV…",
+    exportBackup: "Exportovat zálohu…",
+    hideSidebar: "Skrýt boční panel",
+    showSidebar: "Zobrazit boční panel",
+    showReal: "Zobrazit reálné hodnoty",
+    showNominal: "Zobrazit nominální hodnoty",
+    guide: `Průvodce aplikací ${APP_NAME}`,
   },
 
   charts: {

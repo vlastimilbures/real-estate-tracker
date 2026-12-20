@@ -7,6 +7,11 @@ export interface NativeMenuLabels {
   about: string;
   settings: string;
   newProperty: string;
+  importCsv: string;
+  exportBackup: string;
+  sidebar: string;
+  lens: string;
+  guide: string;
   pages: Record<string, string>;
 }
 
