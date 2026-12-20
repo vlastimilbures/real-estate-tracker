@@ -163,6 +163,11 @@ passes; which document owns what is in the [documentation map](docs/README.md#wh
   pairing in the map: the audit compares only counts, so a map that pairs a deleted test
   with an unrelated new one of the same count passes.
 
+- **Pin tests** that a refactor writes to prove it changes nothing (a snapshot of today's
+  output, or a source-reading pin) are removed in the pull request that completes the
+  refactor, once each thing they show is asserted by another test or kept as an explicit
+  assertion in the component's own test file.
+
 - **UI and state tests** (#458) start with both stores in their initial state
   (`src/__tests__/setup/stores.ts`) and with `errorLog` and Tauri core replaced by spies
   over the real functions (`setup/mocks.ts`); set only what differs, and change a spy's
