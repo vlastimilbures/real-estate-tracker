@@ -1,11 +1,13 @@
-// Generates the ADR index table in docs/adr/README.md from the ADR headers and checks
+// Generates docs/adr/README.md (all but its "Writing a new ADR" section) and
+// docs/adr/legacy-ids.md from the ADR headers, and checks
 // the headers (ADR 0152): heading, Status, Date, links to existing ADRs, and both sides of
 // every Amends / Amended-by, Supersedes / Superseded-by and Supersedes in part /
 // Superseded in part by link. From ADR 0272 on, every record also names its Trigger and
 // Likelihood (ADR 0272); older records are not checked for them. An optional Topic line
-// fills the index's Topic column.
+// (`Area: subject`) places the record under its area in the index.
 // `pnpm adr:index` writes the index; `pnpm adr:check` (CI) fails on errors or drift.
 import {
+  existsSync,
   readdirSync,
   readFileSync,
   realpathSync,
@@ -15,8 +17,6 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { format, resolveConfig } from "prettier";
 
 const DIR = fileURLToPath(new URL("../docs/adr/", import.meta.url));
-const START = "<!-- adr-index:start -->";
-const END = "<!-- adr-index:end -->";
 const STATUS =
   /^(Proposed|Accepted|Accepted \(owner-delegated, night run \d{4}-\d{2}-\d{2}; owner review pending\)|Rejected|Superseded by (0\d{3}))$/;
 // ADR numbers stay below 1000, so a 4-digit number starting with 0 is an ADR, not a year.
@@ -211,78 +211,303 @@ export function checkAdrs(adrs) {
   return [...errors, ...adrs.flatMap((a) => a.errors)];
 }
 
-/** The index table, one row per ADR in number order (unformatted Markdown). */
-export function renderIndex(adrs) {
-  const cell = (s) => s.replaceAll("|", "\\|");
-  const rows = [...adrs]
-    .sort((a, b) => a.number.localeCompare(b.number))
-    .map((a) => {
-      const list = (xs) => [...xs].sort().join(", ");
-      const status = [
-        a.status,
-        a.supersededInPartBy.length > 0 &&
-          `partly superseded by ${list(a.supersededInPartBy)}`,
-        a.amendedBy.length > 0 && `amended by ${list(a.amendedBy)}`,
-      ]
-        .filter(Boolean)
-        .join(" · ");
-      return `| [${a.number}](${a.file}) | ${cell(a.title)} | ${cell(a.topic)} | ${status} | ${a.ids.join(", ")} |`;
-    });
+const cell = (s) => s.replaceAll("|", "\\|");
+const list = (xs) => [...xs].sort().join(", ");
+const byNum = (a, b) => a.number.localeCompare(b.number);
+const link = (a) => `[${a.number}](${a.file})`;
+
+const OTHER = "Other";
+const SUPERSEDED = "Superseded records";
+const GENERATED = ["README.md", "legacy-ids.md"];
+/** A problem in the docs/adr files that `run` reports as a message, not a stack trace. */
+class UsageError extends Error {}
+const MISSING_README =
+  'docs/adr/README.md is missing: restore it from git; its "## Writing a new ADR" section is written by hand';
+
+/** The area of a Topic line: the text before its first colon. */
+const topicArea = (topic) => topic.split(":")[0].trim();
+/** The links searched, in order, for an area when a record has no Topic line. */
+const AREA_LINKS = [
+  (a) => (a.supersededBy ? [a.supersededBy] : []),
+  (a) => a.supersededInPartBy,
+  (a) => a.amendedBy,
+  (a) => a.amends,
+  (a) => a.supersedes,
+  (a) => a.supersedesInPart,
+];
+
+/** A record's area: its own Topic's, else the first linked record's own Topic's, else Other. */
+export function areaOf(adr, byNumber) {
+  if (adr.topic) return topicArea(adr.topic);
+  for (const links of AREA_LINKS)
+    for (const n of [...links(adr)].sort()) {
+      const topic = byNumber.get(n)?.topic;
+      if (topic) return topicArea(topic);
+    }
+  return OTHER;
+}
+
+/** GitHub's heading anchor. */
+const anchor = (heading) =>
+  heading
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N} _-]/gu, "")
+    .replaceAll(" ", "-");
+
+function statusText(a) {
   return [
-    "| ADR | Title | Topic | Status | IDs |",
-    "| --- | --- | --- | --- | --- |",
-    ...rows,
+    a.status,
+    a.supersededInPartBy.length > 0 &&
+      `partly superseded by ${list(a.supersededInPartBy)}`,
+    a.amendedBy.length > 0 && `amended by ${list(a.amendedBy)}`,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+}
+
+/** One table; `topic` gives the Topic cell of a record. */
+function table(adrs, topic) {
+  return [
+    "| ADR | Title | Topic | Status |",
+    "| --- | --- | --- | --- |",
+    ...adrs.map(
+      (a) =>
+        `| ${link(a)} | ${cell(a.title)} | ${cell(topic(a))} | ${statusText(a)} |`,
+    ),
+  ];
+}
+
+/** The active records by area, areas in name order and Other last. */
+function groupByArea(adrs) {
+  const byNumber = new Map(adrs.map((a) => [a.number, a]));
+  const groups = new Map();
+  for (const a of adrs.filter((x) => !x.supersededBy).sort(byNum)) {
+    const area = areaOf(a, byNumber);
+    groups.set(area, [...(groups.get(area) ?? []), a]);
+  }
+  const names = [...groups.keys()]
+    .filter((n) => n !== OTHER)
+    .sort((x, y) => (x < y ? -1 : x > y ? 1 : 0));
+  if (groups.has(OTHER)) names.push(OTHER);
+  return names.map((name) => ({ name, adrs: groups.get(name) }));
+}
+
+/** The index body: a contents line, one table per area, then the superseded records
+ *  collapsed (unformatted Markdown; the README keeps it out of Prettier's column padding). */
+export function renderIndex(adrs) {
+  const groups = groupByArea(adrs);
+  const superseded = adrs.filter((a) => a.supersededBy).sort(byNum);
+  const contents = [...groups, { name: SUPERSEDED, adrs: superseded }]
+    .map((g) => `[${g.name}](#${anchor(g.name)}) (${g.adrs.length})`)
+    .join(" · ");
+  const subject = (a) => a.topic.split(":").slice(1).join(":").trim();
+  const count = superseded.length;
+  return [
+    `Areas: ${contents}`,
+    ...groups.flatMap((g) => [
+      "",
+      `### ${g.name}`,
+      "",
+      ...table(g.adrs, subject),
+    ]),
+    "",
+    `### ${SUPERSEDED}`,
+    "",
+    "<details>",
+    `<summary>${count} superseded record${count === 1 ? "" : "s"}</summary>`,
+    "",
+    ...table(superseded, (a) => a.topic),
+    "",
+    "</details>",
   ].join("\n");
 }
 
-/** `readme` with the text between the index markers replaced by `table`. */
-export function replaceIndex(readme, table) {
-  const start = readme.indexOf(START);
-  const end = readme.indexOf(END);
-  if (start < 0 || end < start)
-    throw new Error(`README needs ${START} … ${END} around the index table`);
-  return `${readme.slice(0, start + START.length)}\n\n${table}\n\n${readme.slice(end)}`;
+const README_HEAD = `# Architecture Decision Records
+
+Each file records one decision: its context, the decision itself and its consequences. The
+[index](#index) groups them by area. The legacy programme ids (\`D-nn\`, \`J-nn\`, \`Q-nn\` and
+others), how they map to ADR numbers, and each ADR's source ids are in
+[legacy-ids.md](legacy-ids.md).
+
+\`pnpm adr:index\` generates this file from the ADR headers (ADR 0152), all but the "Writing a
+new ADR" section, which is edited by hand.`;
+
+const INDEX_HEAD = `## Index
+
+Generated by \`pnpm adr:index\` from the ADR headers (ADR 0152); do not edit it by hand. A
+record sits under the area of its \`Topic:\` line (the text before the first colon), and the
+Topic column shows the rest. A record without a Topic line takes the area of the first linked
+record that has one (looking at superseded by, superseded in part by, amended by, amends,
+supersedes and supersedes in part, in that order); the rest are under Other. Superseded
+records are collapsed at the end. Status shows the ADR's own status, the ADRs that supersede
+part of it and the ADRs that amend it.`;
+
+const WRITING = "## Writing a new ADR";
+const INDEX = "\n## Index\n";
+
+/** The hand-written "Writing a new ADR" section of `readme`, up to the index. */
+export function writingSection(readme) {
+  const start = readme.indexOf(`${WRITING}\n`);
+  const end = readme.indexOf(INDEX, start);
+  if (start < 0 || end < 0)
+    throw new UsageError(
+      `docs/adr/README.md needs a "${WRITING}" section before "## Index"`,
+    );
+  return readme.slice(start, end).trimEnd();
 }
 
-/** Reads `dir`, checks it and builds the README it should have (Prettier-formatted). */
-export async function generateReadme(dir = DIR) {
-  const path = `${dir}README.md`;
-  const files = readdirSync(dir)
-    .filter((f) => f.endsWith(".md") && f !== "README.md")
+/** The whole README (unformatted): generated parts around the kept Writing section. */
+export function renderReadme(readme, adrs) {
+  return [
+    README_HEAD,
+    writingSection(readme),
+    INDEX_HEAD,
+    // Prettier would pad each column to its widest cell, doubling the file's size.
+    "<!-- prettier-ignore-start -->",
+    renderIndex(adrs),
+    "<!-- prettier-ignore-end -->",
+    "",
+  ].join("\n\n");
+}
+
+const LEGACY_HEAD = `# Legacy ids
+
+Generated by \`pnpm adr:index\` from the ADR headers (ADR 0152); do not edit it by hand. The
+[ADR index](README.md) lists the decisions by area.
+
+## How ADRs are numbered
+
+The ADRs were written at the end of the 2026 refactor programme from its decision log. For
+\`D-01\` to \`D-70\`, an ADR's number matches the programme decision it records (\`D-23\` → \`0023\`),
+so the many code comments that cite \`D-nn\` resolve directly. A \`D-nn\` without its own ADR
+(a phase gate or a narrow follow-up, such as D-69) is quoted inside the ADR it refines
+("Related follow-up decisions"). \`D-71\` and later do **not** map by number (D-72 is not ADR
+0072). Where an ADR records one, it is under [Source ids by ADR](#source-ids-by-adr); the rest
+survive only in code comments.
+
+Other IDs seen in code comments:
+
+- \`J-nn\` (judgment calls) and \`Q-nn\` (open questions) were answered by a \`D-nn\`;
+  [the table below](#judgment-calls-and-open-questions) maps them.
+- \`DR-nnn\` (debt register), \`UX-nnn\` (user-visible changes) and \`P-nn\` (phases) are legacy IDs
+  from the 2026 refactor programme's internal registers, retired by ADR 0081. They are kept in
+  comments for traceability; open items are summarised in [\`docs/roadmap.md\`](../roadmap.md).`;
+
+const SOURCE_IDS_HEAD = `## Source ids by ADR
+
+Each ADR's programme ids (its \`Source IDs\` line), the issue numbers on its \`Source\` and
+\`Amended\` lines, and the follow-up decisions it quotes.`;
+
+// The one open question no ADR lists among its Source IDs: answered in prose.
+const ANSWERED_IN_PROSE = {
+  "Q-03": {
+    note: "Day count 30E/360 per one bank statement (#153)",
+    adr: "0021",
+  },
+};
+const JQ = /^([JQ])-(\d+)$/;
+const jqOrder = (x, y) => {
+  const [, xl, xn] = x.match(JQ);
+  const [, yl, yn] = y.match(JQ);
+  return xl === yl ? Number(xn) - Number(yn) : xl < yl ? -1 : 1;
+};
+
+/** The judgment calls and open questions, each with the ADRs that answer it. */
+function answeredBy(adrs) {
+  const byNumber = new Map(adrs.map((a) => [a.number, a]));
+  const answers = new Map();
+  for (const a of [...adrs].sort(byNum))
+    for (const id of a.ids.filter((i) => JQ.test(i)))
+      answers.set(id, [...(answers.get(id) ?? []), link(a)]);
+  for (const [id, { note, adr }] of Object.entries(ANSWERED_IN_PROSE))
+    if (!answers.has(id) && byNumber.has(adr))
+      answers.set(id, [`${note}; ${link(byNumber.get(adr))}`]);
+  return [...answers.keys()]
+    .sort(jqOrder)
+    .map((id) => `| ${id} | ${answers.get(id).join(", ")} |`);
+}
+
+/** docs/adr/legacy-ids.md (unformatted Markdown). */
+export function renderLegacyIds(adrs) {
+  const withIds = adrs.filter((a) => a.ids.length > 0).sort(byNum);
+  return [
+    LEGACY_HEAD,
+    "## Judgment calls and open questions",
+    ["| ID | Answered by |", "| --- | --- |", ...answeredBy(adrs)].join("\n"),
+    SOURCE_IDS_HEAD,
+    [
+      "| ADR | Title | IDs |",
+      "| --- | --- | --- |",
+      ...withIds.map(
+        (a) => `| ${link(a)} | ${cell(a.title)} | ${a.ids.join(", ")} |`,
+      ),
+    ].join("\n"),
+    "",
+  ].join("\n\n");
+}
+
+const readIfAny = (path) =>
+  existsSync(path) ? readFileSync(path, "utf8") : "";
+
+async function formatted(path, text) {
+  return format(text, { ...(await resolveConfig(path)), filepath: path });
+}
+
+/** Reads `dir`, checks it and builds the README and legacy-ids.md it should have. */
+export async function generateDocs(dir = DIR) {
+  const names = readdirSync(dir)
+    .filter((f) => f.endsWith(".md") && !GENERATED.includes(f))
     .sort();
-  const stray = files
+  const stray = names
     .filter((f) => !/^\d{4}-[a-z0-9-]+\.md$/.test(f))
     .map((f) => `${f}: an ADR file is named NNNN-short-slug.md`);
-  const adrs = files
+  const adrs = names
     .filter((f) => /^\d{4}-/.test(f))
     .map((f) => parseAdr(f, readFileSync(`${dir}${f}`, "utf8")));
-  const current = readFileSync(path, "utf8");
-  const raw = replaceIndex(current, renderIndex(adrs));
-  const expected = await format(raw, {
-    ...(await resolveConfig(path)),
-    filepath: path,
-  });
-  return { errors: [...stray, ...checkAdrs(adrs)], current, expected, path };
+  const readme = `${dir}README.md`;
+  const legacy = `${dir}legacy-ids.md`;
+  const readmeNow = readIfAny(readme);
+  if (!readmeNow) throw new UsageError(MISSING_README);
+  const files = [
+    { path: readme, current: readmeNow, raw: renderReadme(readmeNow, adrs) },
+    { path: legacy, current: readIfAny(legacy), raw: renderLegacyIds(adrs) },
+  ];
+  for (const f of files) f.expected = await formatted(f.path, f.raw);
+  return { errors: [...stray, ...checkAdrs(adrs)], files };
+}
+/** `pnpm adr:index` (writes) or `pnpm adr:check` (`check`: compares); the exit code and
+ *  the messages to print. */
+export async function run(dir, check) {
+  let generated;
+  try {
+    generated = await generateDocs(dir);
+  } catch (error) {
+    if (error instanceof UsageError)
+      return { code: 1, messages: [error.message] };
+    throw error;
+  }
+  const { errors, files } = generated;
+  const stale = files.filter((f) => f.current !== f.expected);
+  const name = (f) => `docs/adr/${f.path.slice(f.path.lastIndexOf("/") + 1)}`;
+  if (check) {
+    const messages = [
+      ...errors,
+      ...stale.map((f) => `${name(f)} is out of date: run pnpm adr:index`),
+    ];
+    const ok = messages.length === 0;
+    if (ok) messages.push("ADR index is current; links are paired");
+    return { code: ok ? 0 : 1, messages };
+  }
+  for (const f of stale) writeFileSync(f.path, f.expected);
+  const done =
+    stale.length === 0 ? "ADR index is current" : "ADR index written";
+  return { code: errors.length > 0 ? 1 : 0, messages: [...errors, done] };
 }
 
 async function main() {
-  const check = process.argv.includes("--check");
-  const { errors, current, expected, path } = await generateReadme();
-  for (const e of errors) console.error(e);
-  if (check) {
-    if (current !== expected)
-      console.error(
-        "docs/adr/README.md index is out of date: run pnpm adr:index",
-      );
-    const ok = errors.length === 0 && current === expected;
-    if (ok) console.log("ADR index is current; links are paired");
-    process.exit(ok ? 0 : 1);
-  }
-  if (current !== expected) writeFileSync(path, expected);
-  console.log(
-    current === expected ? "ADR index is current" : "ADR index written",
-  );
-  process.exit(errors.length > 0 ? 1 : 0);
+  const { code, messages } = await run(DIR, process.argv.includes("--check"));
+  for (const m of messages) (code === 0 ? console.log : console.error)(m);
+  process.exit(code);
 }
 
 // realpath: a symlinked checkout must still run the CLI, not silently do nothing.

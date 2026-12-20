@@ -314,6 +314,7 @@ describe("the files the check reads", () => {
     ["generated Rust", "src-tauri/target/debug/build/x.rs"],
     ["an ADR", "docs/adr/0014-rust-transaction-command.md"],
     ["the ADR index", "docs/adr/README.md"],
+    ["the legacy id map", "docs/adr/legacy-ids.md"],
     ["the wording log", "docs/decisions/wording.md"],
     ["a review record", "docs/reviews/2026-10-claude-code-review.md"],
     ["the changelog", "CHANGELOG.md"],
