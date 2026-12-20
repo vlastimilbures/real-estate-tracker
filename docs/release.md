@@ -59,11 +59,15 @@ target is missing.
    app measures nothing.
 
 9. **Tag** — `git tag v<version>` on the commit you built in step 6, and push the tag. The
-   `Release (macOS)` workflow then builds and verifies the bundle on a macOS runner and
-   attaches the dmg to the tag's GitHub release (creating the release if needed). It skips
-   the checks, trusting the green CI on `main` from step 6. It fails if the tag is not `v` +
-   the `package.json` version or not on `main`, and it never replaces a dmg the release
-   already has: delete that asset by hand first to rebuild.
+   `Release (macOS)` workflow then runs two jobs. `bundle` builds and verifies the bundle on
+   a macOS runner with a read-only token (the checkout does not keep it) and uploads the app
+   and dmg as a workflow artifact. `publish` holds the only write token: it checks out no
+   code, downloads that artifact and attaches the dmg to the tag's GitHub release (creating
+   the release if needed). So a compromised build dependency cannot replace release assets
+   or push tags. A manual dispatch runs `bundle` only. The workflow skips the checks,
+   trusting the green CI on `main` from step 6. It fails if the tag is not `v` + the
+   `package.json` version or not on `main`, and it never replaces a dmg the release already
+   has: delete that asset by hand first to rebuild.
 
 The script never launches the app and never touches the database.
 
