@@ -24,11 +24,11 @@ restore goes wrong. For what the figures mean, see
   made with `VACUUM INTO` and are always consistent.
 - **Private to your user, not encrypted.** The app folder and its `backups/` are `0700` and
   every file in them `0600`: the app sets these modes at every start and writes its backups
-  `0600`. The log folder is `0700` and its files `0600` from each start; a log file rotated in mid-session is `0644` inside the `0700` folder until the
-  next start. On the very first launch the folder and database are created with default
-  permissions and made private at the next launch; `~/Library` is already private to your
-  user, so this exposes nothing. The app does not encrypt the files; turn on FileVault to
-  encrypt the disk.
+  `0600`. The log folder is `0700` and its files `0600` from each start; a log file rotated in
+  mid-session is `0644` inside the `0700` folder until the next start. On the very first launch
+  the folder and database are created with default permissions and made private at the next
+  launch; `~/Library` is already private to your user, so this exposes nothing. The app does not
+  encrypt the files; turn on FileVault to encrypt the disk.
 
 To open the folder, in Finder choose **Go → Go to Folder…** (⇧⌘G) and paste the path.
 

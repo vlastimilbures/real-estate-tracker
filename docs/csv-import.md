@@ -47,6 +47,8 @@ Types used below:
 
 An optional column may be left empty.
 
+Decisions: ADR 0236.
+
 ### properties.csv
 
 | Column                     | Required | Type     | Notes                                                                                                       |
@@ -136,7 +138,7 @@ Byt Javorova,2021-01-17,1912500,10,0.0169,6721.8,,
 Byt Lipova,2019-03-15,2400000,5,0.0459,,30,
 ```
 
-Decisions: ADR 0236, ADR 0264.
+Decisions: ADR 0264.
 
 ## Matching and updates
 
@@ -184,6 +186,8 @@ matched to an existing record by its natural key:
 - A new property gets an empty holding-costs record, so its costs follow the Assumptions
   defaults until you set them.
 
+Decisions: ADR 0163, ADR 0185.
+
 ### Mortgage rows and saved loan events
 
 Prepayments, maturity changes and development-loan draws are entered in the property's
@@ -221,7 +225,7 @@ them:
   before version 1.6.0) shows the property as invalid data, and the notice names both start dates
   and links to Financing, where you delete the leftover block or edit its date.
 
-Decisions: ADR 0160, ADR 0163, ADR 0185, ADR 0226, ADR 0258.
+Decisions: ADR 0160, ADR 0226, ADR 0258.
 
 ## Preview and confirmation
 

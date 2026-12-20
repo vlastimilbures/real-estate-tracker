@@ -62,14 +62,14 @@ Decisions: ADR 0128.
     start, neither the principal repaid nor the cash from that refinance is traced, so the
     cash you paid can read too high or too low.
   - **Net worth before such a purchase.** Today's net worth on the Dashboard counts the debt
-    an off-plan loan already carries, without the flat's value; the projection leaves both
-    out until the purchase year, so the multiple, CAGR and IRR start from equity without that
-    debt and see it as new debt in the purchase year. Moving the as-of date to a projection
-    year before the purchase therefore raises net worth by that debt, while the average rate
-    shown there is still today's, which includes it.
+    a loan that starts before the purchase already carries, without the flat's value; the
+    projection leaves both out until the purchase year, so the multiple, CAGR and IRR start
+    from equity without that debt and see it as new debt in the purchase year. Moving the
+    as-of date to a projection year before the purchase therefore raises net worth by that
+    debt, while the average rate shown there is still today's, which includes it.
   - **A property bought after the horizon** pays its instalments inside the horizon but never
     adds its value.
-  - **No single answer.** With equity of zero or less at the start, the multiple and CAGR
+  - **"—" and "n/a".** With equity of zero or less at the start, the multiple and CAGR
     show "—", and so does CAGR when net worth at the horizon is zero or less; when the cash
     flows give no single answer, IRR shows "n/a" with the reason.
 - **The end value is projected equity.** At the horizon the model counts each property's
@@ -188,7 +188,7 @@ ADR 0273, ADR 0275.
   after a later dated one ends. The projection renews the latest-start lease, so it never
   returns. The Data check lists each such pair; set an end date on the earlier lease.
 
-Decisions: ADR 0163, ADR 0182, ADR 0275.
+Decisions: ADR 0163, ADR 0182, ADR 0275 §2.
 
 ## Dates: snapshot vs projection
 
