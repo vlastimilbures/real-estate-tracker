@@ -64,10 +64,11 @@ target is missing.
    and dmg as a workflow artifact. `publish` holds the only write token: it checks out no
    code, downloads that artifact and attaches the dmg to the tag's GitHub release (creating
    the release if needed). So a compromised build dependency cannot replace release assets
-   or push tags. A manual dispatch runs `bundle` only. The workflow skips the checks,
-   trusting the green CI on `main` from step 6. It fails if the tag is not `v` + the
-   `package.json` version or not on `main`, and it never replaces a dmg the release already
-   has: delete that asset by hand first to rebuild.
+   or push tags. A manual dispatch from a branch only builds; dispatched on a `v*` tag it
+   also publishes. The workflow skips the checks, trusting the green CI on `main` from
+   step 6. It fails if the tag is not `v` + the `package.json` version or not on `main`, and
+   it never replaces a dmg the release already has: delete that asset by hand first to
+   rebuild.
 
 The script never launches the app and never touches the database.
 

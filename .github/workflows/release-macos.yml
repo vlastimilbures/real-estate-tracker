@@ -4,7 +4,8 @@ name: Release (macOS)
 # on manual dispatch. Two jobs: `bundle` builds with a read-only token, and on a tag
 # `publish` attaches its dmg to that tag's GitHub release, creating the release if it does
 # not exist yet. Only `publish` can write, and it checks out no code and installs nothing, so
-# a compromised build dependency never sees a write token. A manual dispatch only builds.
+# a compromised build dependency never sees a write token. A manual dispatch from a branch
+# only builds; dispatched on a `v*` tag it also publishes.
 # The script skips its checks here, and CI does not run on tags: a tag must name the
 # package.json version and a commit on `main` (checked below), and the release checklist
 # tags only a commit whose CI on `main` passed and that the owner built with the full local
@@ -27,8 +28,6 @@ jobs:
     timeout-minutes: 45
     permissions:
       contents: read
-    outputs:
-      dmg: ${{ steps.version.outputs.dmg }}
 
     steps:
       # Full history, so the tag can be checked against origin/main. The token is not kept
@@ -55,12 +54,6 @@ jobs:
             echo "::error::tag $GITHUB_REF_NAME is not on main"
             exit 1
           fi
-
-      - name: Name the dmg
-        id: version
-        run: |
-          version=$(node -p "require('./package.json').version")
-          echo "dmg=Real Estate Tracker_${version}_aarch64.dmg" >> "$GITHUB_OUTPUT"
 
       - name: Install Rust toolchain
         run: rustup toolchain install && rustup show active-toolchain
@@ -106,15 +99,22 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          DMG: ${{ needs.bundle.outputs.dmg }}
+        # The dmg name comes from the tag, which `bundle` checked is v + the package.json
+        # version, never from a `bundle` output: those are set after pnpm install, so a
+        # compromised dependency could steer them. The pattern check is defence in depth.
         # Never replaces a published dmg: ad-hoc builds are not reproducible, so a new one
         # would no longer match the SHA-256 printed for the first. To rebuild, delete the
         # asset from the release by hand, then re-run.
         run: |
-          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 ||
-            gh release create "$GITHUB_REF_NAME" --verify-tag --title "$GITHUB_REF_NAME" --notes "See CHANGELOG.md."
-          if gh release view "$GITHUB_REF_NAME" --json assets --jq '.assets[].name' | grep -qxF "$DMG"; then
-            echo "::error::release $GITHUB_REF_NAME already has $DMG; delete it first to replace it"
+          dmg="Real Estate Tracker_${GITHUB_REF_NAME#v}_aarch64.dmg"
+          if ! [[ "$dmg" =~ ^Real\ Estate\ Tracker_[0-9]+\.[0-9]+\.[0-9]+_aarch64\.dmg$ ]]; then
+            echo "::error::unexpected dmg name: $dmg"
             exit 1
           fi
-          gh release upload "$GITHUB_REF_NAME" "bundle/dmg/$DMG"
+          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 ||
+            gh release create "$GITHUB_REF_NAME" --verify-tag --title "$GITHUB_REF_NAME" --notes "See CHANGELOG.md."
+          if gh release view "$GITHUB_REF_NAME" --json assets --jq '.assets[].name' | grep -qxF "$dmg"; then
+            echo "::error::release $GITHUB_REF_NAME already has $dmg; delete it first to replace it"
+            exit 1
+          fi
+          gh release upload "$GITHUB_REF_NAME" "bundle/dmg/$dmg"
