@@ -1,11 +1,10 @@
-// P3 edge-case characterisation: each test pins TODAY's output so the P4a refactor cannot
-// change it silently. Where today's output is known-wrong the comment carries the DR /
-// decision ID; approved fixes arrive in P4b with new expectations. Cases already pinned
-// elsewhere are not repeated: DR-014/016/018/070/100/102 in reference/edgeCases.test.ts,
-// finding D in reference/characterisation.test.ts, future-buy pro-rating in
-// future-rent-gating.test.ts, the down-payment outflow in levered-irr-acquisition.test.ts,
-// deactivation in active-flag.test.ts, dev-loan interest-only/draws in
-// amortization.dev.test.ts.
+// Edge-case characterisation: each test asserts today's output for an edge case, so a
+// refactor cannot change it silently. Where today's output is known-wrong the comment
+// cites the debt or decision. Cases covered elsewhere are not repeated: the reference
+// edge cases in reference/edgeCases.test.ts and reference/characterisation.test.ts,
+// future-buy pro-rating in future-rent-gating.test.ts, the down-payment outflow in
+// levered-irr-acquisition.test.ts, deactivation in active-flag.test.ts, and dev-loan
+// interest-only/draws in amortization.dev.test.ts.
 import { describe, it, expect } from "vitest";
 import { D, ZERO } from "../../lib/money";
 import { isoDate } from "../dates";
