@@ -322,3 +322,11 @@ Cite dictionary keys, never the translated strings; the dictionaries hold the cu
   is still in the dictionaries.
 - Rejected: marking the keys in the old entries, which the log's append-only rule forbids.
 - Approved by: owner, 2026-11-27
+
+### 2026-12-20 · #769
+
+- Keys: `scenarios.shockHelp`, `scenarios.rateShockHelp` (en)
+- Change: the worked example writes its percentages with a decimal comma, like cs and ru
+  and like the form drafts beside it (ADR 0287).
+- Rejected: changing the CSV import messages too, because a CSV file uses a decimal point.
+- Approved by: owner-delegated, night run 2026-12-20 (owner review pending)
