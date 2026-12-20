@@ -11,7 +11,9 @@
 // (ADRs, the wording log, review records, the changelog) is not. A living doc must also not
 // cite an ADR whose status is "Superseded by NNNN": it cites the record that states the
 // rule now (a cite split across a line break counts; like the ADR-exists rule, it reads
-// backtick code spans too). Code comments may (owner decision). Tests are out of scope:
+// backtick code spans too). Code comments may (owner decision). A `Decisions:` paragraph
+// (up to the next blank line) lists ADRs as bare numbers, `ADR 0003, 0058 and 0081`, so
+// every four-digit number in it is checked as an ADR cite, except one in a link path. Tests are out of scope:
 // their comments name cases, not decisions. The reference models and the capture harness
 // are read for ids and ADRs.
 import { spawnSync } from "node:child_process";
@@ -27,10 +29,8 @@ const ARCHIVE_ID = /\b(?:(?:DR|UX|J|Q|D|C|F|H)-\d+[a-z]?|P\d+[a-z]?)\b/g;
 const ADR_CITE = /\bADR (\d{4})\b/g;
 /** An ADR cite in a doc, the number possibly on the next line. */
 const ADR_CITE_WRAPPED = /\bADR\s+(\d{4})\b/g;
-/** A `Decisions:` line: `ADR nnnn`, then more ids after `, ` or ` and `, the list possibly
- *  wrapped onto the next lines. Only this line reads a bare number as an ADR. */
-const DECISIONS_LIST =
-  /^[ \t]*Decisions:[ \t]+ADR\s+\d{4}((?:(?:,|\s+and)\s+\d{4}\b)+)/gm;
+/** A four-digit number in a `Decisions:` paragraph; not part of a path, file name or date. */
+const LISTED_ID = /(?<![\w/.-])\d{4}(?![\w-])/g;
 /** An ADR's full supersession, as its header states it (not "Superseded in part by"). */
 const SUPERSEDED_STATUS = /^- Status: Superseded by (\d{4})\b/m;
 /** `#nnn`, not an HTML entity (`&#123;`) or a digit-only hex colour (`#202427`). */
@@ -186,33 +186,46 @@ export function commentsOf(text, path) {
   return path.endsWith(".css") ? cssComments(text) : codeComments(text, path);
 }
 
-/** The ids after the first in each `Decisions:` list of `text`, each with its offset. */
-function listedIds(text) {
-  return [...text.matchAll(DECISIONS_LIST)].flatMap((m) => {
-    const start = m.index + m[0].length - m[1].length;
-    return [...m[1].matchAll(/\d{4}/g)].map((n) => ({
-      id: n[0],
-      pos: start + n.index,
-    }));
-  });
+/** Each `Decisions:` paragraph of `body` (to the next blank line), with its first line
+ *  (0-based). */
+function decisionParagraphs(body) {
+  const lines = body.split("\n");
+  const out = [];
+  for (let i = 0; i < lines.length; i++) {
+    if (!/^[ \t]*Decisions:/.test(lines[i])) continue;
+    let j = i;
+    while (j < lines.length && lines[j].trim() !== "") j++;
+    out.push({ first: i, text: lines.slice(i, j).join("\n") });
+    i = j;
+  }
+  return out;
 }
 
-/** The listed ids (see `listedIds`) with no file in docs/adr, or, in a living doc, fully
- *  superseded: the same rules as an `ADR nnnn` cite. */
-function listProblems(text, path, adrs, superseded) {
+/** The problem with one listed id, or none. An id right after `ADR ` is left to the
+ *  ADR-exists rule, and one after `ADR` and any space to the superseded rule. */
+function listedIdProblem(id, before, living, adrs, superseded) {
+  if (!adrs.has(id))
+    return /\bADR $/.test(before) ? null : `ADR ${id} has no file in docs/adr`;
+  const by = living && superseded.get(id);
+  if (!by || /\bADR\s+$/.test(before)) return null;
+  return `ADR ${id} is superseded by ADR ${by}: cite the current record`;
+}
+
+/** The numbers in `Decisions:` paragraphs with no file in docs/adr, or, in a living doc,
+ *  fully superseded: the same rules as an `ADR nnnn` cite. `parts`: `commentsOf`. */
+function listProblems(parts, path, adrs, superseded) {
   const living = path.endsWith(".md") && isIdsOnly(path);
-  return commentsOf(text, path).flatMap(({ line, body }) =>
-    listedIds(body).flatMap(({ id, pos }) => {
-      const at = line + lineAt(body, pos) - 1;
-      const by = living && superseded.get(id);
-      if (!adrs.has(id))
+  return parts.flatMap(({ line, body }) =>
+    decisionParagraphs(body).flatMap(({ first, text }) =>
+      [...text.matchAll(LISTED_ID)].flatMap((m) => {
+        const before = text.slice(0, m.index);
+        const message = listedIdProblem(m[0], before, living, adrs, superseded);
+        if (!message) return [];
         return [
-          { path, line: at, message: `ADR ${id} has no file in docs/adr` },
+          { path, line: line + first + lineAt(text, m.index) - 1, message },
         ];
-      if (!by) return [];
-      const message = `ADR ${id} is superseded by ADR ${by}: cite the current record`;
-      return [{ path, line: at, message }];
-    }),
+      }),
+    ),
   );
 }
 
@@ -243,12 +256,13 @@ export function problemsIn(
   open = CITED_OPEN_ISSUES,
   superseded = new Map(),
 ) {
+  const parts = commentsOf(text, path);
   const out = [
     ...supersededCites(text, path, superseded),
-    ...listProblems(text, path, adrs, superseded),
+    ...listProblems(parts, path, adrs, superseded),
   ];
   const issues = !isIdsOnly(path);
-  for (const { line, body } of commentsOf(text, path)) {
+  for (const { line, body } of parts) {
     body.split("\n").forEach((l, i) => {
       for (const m of l.matchAll(ARCHIVE_ID))
         out.push({
