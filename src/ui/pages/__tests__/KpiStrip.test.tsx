@@ -149,6 +149,10 @@ describe("KPI band (ADR 0222 §1–§2)", () => {
     const foot = part(tiles[0]!, "foot").textContent ?? "";
     expect(foot.match(/Kč/g)).toHaveLength(1);
     expect(foot.endsWith("Kč")).toBe(true);
+    // Kept on one row (panel.css): the whole pair is the one-row span.
+    expect(
+      part(tiles[0]!, "foot").querySelector(".foot-row")?.textContent,
+    ).toBe(foot);
   });
 
   it("a negative net worth is red (CLAUDE.md §5)", () => {

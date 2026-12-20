@@ -17,9 +17,9 @@
      max 639px   charts.css:40         .chart-grid-wrap      .chart-grid.pairs: one column
      max 899px   charts.css:50         .chart-grid-wrap      .chart-grid.trio: 2 + 1 across
      max 639px   charts.css:58         .chart-grid-wrap      .chart-grid.trio: one column
-     max 959px   panel.css:94          .kpi-strip-wrap       groups stack; six cells 3 × 2
-     max 639px   panel.css:113         .kpi-strip-wrap       four cells 2 × 2
-     min 688px   panel.css:236         .kpi-box              key figures in two columns
+     max 959px   panel.css:96          .kpi-strip-wrap       groups stack; six cells 3 × 2
+     max 639px   panel.css:115         .kpi-strip-wrap       four cells 2 × 2
+     min 688px   panel.css:238         .kpi-box              key figures in two columns
      max 719px   loan-outlook.css:253  .fx-timeline          row text wraps under its bar
      min 880px   data-check.css:57     .dc-blocks-wrap       two blocks side by side
      max 679px   data-check.css:127    .dc-block             a row's actions wrap under it

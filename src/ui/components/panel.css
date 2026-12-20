@@ -32,8 +32,10 @@
   color: var(--ink-soft);
   margin-top: auto;
 }
-/* A figure in the foot wraps whole, after the health marker's word (ADR 0195). */
-.tile .foot .num {
+/* A figure in the foot wraps whole, after the health marker's word (ADR 0195); the Net
+   worth foot's assets · debt stays one row (ADR 0282 §2). */
+.tile .foot .num,
+.tile .foot .foot-row {
   white-space: nowrap;
 }
 /* ============ KPI band (ADR 0200, 0222) ============ */
