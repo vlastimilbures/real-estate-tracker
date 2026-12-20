@@ -1,6 +1,7 @@
 # 0154. One outcome path: notices that follow the owner, one toast
 
 - Status: Accepted
+- Superseded in part by: [0290](0290-csv-import-preview-current-rule.md) (decision 3 as it applies to the import report)
 - Date: 2026-10-08
 - Source: issue #136 (2026-10 code review, findings R5-11, G2-4-05, G2-4-06); owner
   decision D14 (2026-10-08: option A without a navigation guard; the startup screen's
