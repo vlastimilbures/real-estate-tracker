@@ -104,7 +104,9 @@ describe("Scenarios wording (ADR 0090)", () => {
     );
     expect(container.querySelector(".suffix")!.textContent).toBe("pp");
     expect(screen.getByText(en.scenarios.shockHelp)).toBeTruthy();
-    expect(en.scenarios.shockHelp).toContain("+2 pp turns 4.5 % into 6.5 %");
+    // ADR 0287: a decimal comma, like the drafts beside it.
+    for (const help of [en.scenarios.shockHelp, en.scenarios.rateShockHelp])
+      expect(help).toContain("+2 pp turns 4,5 % into 6,5 %");
   });
 
   it("the crash year help names the projection start date", () => {

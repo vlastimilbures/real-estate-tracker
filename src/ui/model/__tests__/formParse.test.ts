@@ -115,30 +115,33 @@ describe("draft formatters round-trip", () => {
 
   // ADR 0131 (#201): a form saves the record it shows, so the draft keeps the stored
   // precision (CSV import and restore accept any) — never rounded, never exponent form.
-  it("moneyDraft keeps a stored amount's full precision in plain notation", () => {
+  // ADR 0287: in Czech notation; three decimals draft ungrouped (ADR 0140).
+  it("moneyDraft keeps a stored amount's full precision in Czech notation", () => {
     for (const [stored, draft] of [
-      ["1000.005", "1000.005"],
-      ["0.00000001", "0.00000001"],
-      ["1e21", "1000000000000000000000"],
-      ["12000000.50", "12000000.5"],
+      ["1000.005", "1000,005"],
+      ["0.00000001", "0,00000001"],
+      ["1e21", "1 000 000 000 000 000 000 000"],
+      ["12000000.50", "12 000 000,5"],
       ["-0", "0"],
     ] as const) {
       const v = D(stored);
       expect(moneyDraft(v)).toBe(draft);
       expect(parseDecimal(moneyDraft(v))!.equals(v)).toBe(true);
+      expect(parseMoney(moneyDraft(v))!.equals(v)).toBe(true);
     }
   });
 
   // ADR 0131 (#208): the rate twin of moneyDraft — a stored ratio of up to 40 significant
   // digits drafts as its exact percentage, so a save writes back the rate it read.
-  it("percentDraft keeps a stored rate's full precision in plain notation", () => {
+  // ADR 0287: in Czech notation, a negative with a plain hyphen the parse reads.
+  it("percentDraft keeps a stored rate's full precision in Czech notation", () => {
     for (const [stored, draft] of [
-      ["0.03591234", "3.591234"],
-      ["0.0359", "3.59"],
-      ["1e-12", "0.0000000001"],
+      ["0.03591234", "3,591234"],
+      ["0.0359", "3,59"],
+      ["1e-12", "0,0000000001"],
       ["-0.1", "-10"],
       ["-0", "0"],
-      ["1e+20", "10000000000000000000000"],
+      ["1e+20", "10 000 000 000 000 000 000 000"],
     ] as const) {
       const v = D(stored);
       expect(percentDraft(v)).toBe(draft);

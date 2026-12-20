@@ -94,7 +94,7 @@ describe("mortgage loan type (ADR 0098)", () => {
     expect(typeButton(d.loanTypeDevelopment).getAttribute("aria-pressed")).toBe(
       "true",
     );
-    expect(firstTrancheAmount()).toBe("500000");
+    expect(firstTrancheAmount()).toBe("500 000");
     expect((completionField() as HTMLInputElement).value).toBe("31.03.2025");
   });
 
@@ -126,7 +126,7 @@ describe("mortgage loan type (ADR 0098)", () => {
     );
     expect(screen.queryByText(d.loanTypeClearWarning)).toBeNull();
     expect(drawsField()).toBeTruthy();
-    expect(firstTrancheAmount()).toBe("500000");
+    expect(firstTrancheAmount()).toBe("500 000");
   });
 
   it("Clear and switch empties the development fields and hides them", async () => {

@@ -26,7 +26,7 @@ describe("suggestedInstalmentHint / instalmentFill", () => {
     expect(instalmentFill(en, plain)).toEqual({
       label: "Calc",
       title: "Calculate instalment over 30 yrs",
-      patch: { monthlyInstalment: "15201" },
+      patch: { monthlyInstalment: "15 201" },
     });
   });
 

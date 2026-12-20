@@ -1,6 +1,8 @@
 # 0131. A form drafts a stored amount or rate at full precision
 
 - Status: Accepted
+- Amended by: [0287](0287-czech-form-drafts.md) (drafts in Czech notation: grouped
+  thousands and a decimal comma, still lossless)
 - Date: 2026-10-04 (amended 2026-10-04 for rates, issue #208)
 - Source: issue #201 (independent review of PR #198, finding 8); issue #208 (rates)
 - Related: [0119](0119-acquisition-funding.md) §8 (the property form saves the record it

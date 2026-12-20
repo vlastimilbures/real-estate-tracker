@@ -2,7 +2,7 @@
 // collection the forms share. Kept out of the component files so fast refresh stays
 // happy and the parsing is unit-testable.
 import { D, type Decimal } from "../../lib/money";
-import { fmtDate, fmtInt } from "../../lib/format";
+import { fmtDate, fmtInt, fmtNumber } from "../../lib/format";
 import {
   DATE_FLOOR_YEAR,
   inRange,
@@ -80,15 +80,26 @@ export function parseDate(raw: string): IsoDate | null {
 }
 
 // draft formatters (Decimal/Date → editable string)
-/** The stored precision, never rounded or in exponent form: a form saves the record it
- *  shows, so a rounded draft would rewrite an amount nobody touched (ADR 0131). */
-export function moneyDraft(d: Decimal | undefined): string {
-  return d == null ? "" : d.toFixed();
+/** A stored number in Czech notation with every decimal kept (ADR 0287): grouped
+ *  thousands and a decimal comma, never exponent form. The sign is a plain hyphen, which
+ *  the parse reads (the display's `−` is not). */
+function czechDraft(d: Decimal): string {
+  const text = fmtNumber(d.abs());
+  return d.isNegative() && !d.isZero() ? `-${text}` : text;
 }
-/** A stored ratio as its exact percentage, for the same reason (ADR 0131): the
+/** The stored precision, never rounded (ADR 0131), in Czech notation (ADR 0287): a form
+ *  saves the record it shows, so the draft must parse back to the stored amount. A grouped
+ *  amount with three decimals (`1 000,005`) reads as a thousands separator and is refused
+ *  (ADR 0140), so it drafts ungrouped (`1000,005`), which parses as the amount. */
+export function moneyDraft(d: Decimal | undefined): string {
+  if (d == null) return "";
+  const text = czechDraft(d);
+  return THOUSANDS_SHAPE.test(text) ? text.replace(/\s/g, "") : text;
+}
+/** A stored ratio as its exact percentage, for the same reason (ADR 0131, 0287): the
  *  `times(100)` and the parse's `div(100)` are exact at Decimal precision. */
 export function percentDraft(d: Decimal | undefined): string {
-  return d == null ? "" : d.times(100).toFixed();
+  return d == null ? "" : czechDraft(d.times(100));
 }
 export function dateDraft(date: Date | undefined): string {
   return date ? fmtDate(date) : "";
