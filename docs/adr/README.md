@@ -88,7 +88,7 @@ part of it and the ADRs that amend it.
 
 <!-- prettier-ignore-start -->
 
-Areas: [CI](#ci) (2) · [Charts](#charts) (2) · [Data check](#data-check) (10) · [Engine](#engine) (1) · [Layout](#layout) (11) · [Loans](#loans) (6) · [Logging](#logging) (2) · [Process](#process) (3) · [Projections](#projections) (2) · [Records](#records) (1) · [Shell](#shell) (2) · [UI](#ui) (5) · [Other](#other) (206) · [Superseded records](#superseded-records) (17)
+Areas: [CI](#ci) (2) · [Charts](#charts) (2) · [Data check](#data-check) (10) · [Engine](#engine) (1) · [Layout](#layout) (12) · [Loans](#loans) (6) · [Logging](#logging) (2) · [Process](#process) (3) · [Projections](#projections) (2) · [Records](#records) (1) · [Shell](#shell) (2) · [UI](#ui) (5) · [Other](#other) (205) · [Superseded records](#superseded-records) (17)
 
 ### CI
 
@@ -133,6 +133,7 @@ Areas: [CI](#ci) (2) · [Charts](#charts) (2) · [Data check](#data-check) (10) 
 | [0158](0158-layouts-hold-in-czech-and-russian.md) | Layouts hold in Czech and Russian at the minimum window |  | Accepted · partly superseded by 0274 · amended by 0189, 0205 |
 | [0198](0198-asof-hint-own-row.md) | As-of hint: its own row of the filter bar |  | Accepted · amended by 0218, 0282 |
 | [0203](0203-one-disclosure.md) | One disclosure: a quiet chevron button |  | Accepted · partly superseded by 0274 |
+| [0205](0205-properties-list-fits.md) | Properties list: plain figures, a health marker and a totals row |  | Accepted · amended by 0282 |
 | [0215](0215-property-detail-top.md) | Property detail: a breadcrumb and the Dashboard's tile strip |  | Accepted · partly superseded by 0274 · amended by 0222 |
 | [0222](0222-kpi-band.md) | KPI band: one surface, captioned groups |  | Accepted · amended by 0282 |
 | [0223](0223-data-check-blocks.md) | Data check: counts in the head, two blocks of rows, last on both pages |  | Accepted · partly superseded by 0274, 0275 |
@@ -353,7 +354,6 @@ Areas: [CI](#ci) (2) · [Charts](#charts) (2) · [Data check](#data-check) (10) 
 | [0201](0201-button-roles.md) | Buttons: one rule per role |  | Accepted · amended by 0290 |
 | [0202](0202-dashboard-hierarchy.md) | Dashboard: the projection first, small multiples after |  | Accepted · amended by 0206, 0218 |
 | [0204](0204-financing-timeline.md) | Financing & upcoming: headline figures and a fixation timeline |  | Accepted |
-| [0205](0205-properties-list-fits.md) | Properties list: plain figures, a health marker and a totals row |  | Accepted |
 | [0207](0207-holding-costs-read-view.md) | Holding costs: a read view with Edit, like the other records |  | Accepted · amended by 0246 |
 | [0208](0208-key-figures-grouped.md) | Dashboard key figures: only what the tiles do not show, in three groups |  | Accepted |
 | [0209](0209-acquisition-empty-state.md) | Acquisition funding: a compact line while nothing is recorded |  | Accepted |

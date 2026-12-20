@@ -3,15 +3,16 @@
 - Status: Accepted (owner-delegated, night run 2026-12-20; owner review pending)
 - Date: 2026-12-20
 - Source: the 2026-12 design review (night run 2026-12-20, tracking #744), unit U2: issue
-  #772 (findings G8, G9, G10, G30); unit U4: issue #780 (G34, G35; items 6 and 7). The
-  owner delegated the decision for the night run.
+  #772 (findings G8, G9, G10, G30); unit U4: issue #780 (G34, G35; items 6 and 7); unit
+  U12: issue #775 (G15; item 8). The owner delegated the decision for the night run.
 - Amends: [0222](0222-kpi-band.md) §1, §2 and §3 (the cell's three rows; the Net worth
   foot prints its unit once and keeps one row, its cell as wide as that needs),
   [0274](0274-sections-current-rule.md) §1.4, §1.5 and §1.6 (Property detail's section
   links take one row in a narrow window, as the Guide's; the clipping check applies from
   1,100 px),
   [0198](0198-asof-hint-own-row.md) §5 (on Property detail the as-of hint shares the
-  picker's row when it fits)
+  picker's row when it fits), [0205](0205-properties-list-fits.md) §3 (the undrawn note
+  stays on one line, item 8)
 - Related: [0272](0272-current-rule-likelihood-ui-rounds.md) §3 (a style round shares one
   record), [0215](0215-property-detail-top.md) §3 (Property detail's tiles and as-of
   picker), [0097](0097-compare-delta-view.md) and [0178](0178-display-follows-rounded-value.md)
@@ -87,6 +88,13 @@ they share this record (ADR 0272 §3). Later PRs of the round append numbered it
    there would leave a ragged strip. With one or more scenarios beside it, or a lone
    scenario without Base, the table is full width as before. The table's wrap is the
    container its width query measures. Source: issue #780 (unit U4, finding G35).
+8. **Properties: the undrawn note stays on one line.** The note under a debt figure
+   (`common.undrawnDebt`, "+0,5 M Kč to draw") no longer wraps inside its column
+   (`white-space: nowrap`); the Debt column grows by the width it needs. In Czech it
+   wrapped to three lines ("+0,5 M Kč / k dočerpání"), making those rows 68 px tall
+   against 43 px. At 1280 px the table has more than 200 px of slack, so every column
+   stays in view; at the 900 px minimum the first four columns stay clear of the pinned
+   actions. Amends ADR 0205 §3. Source: issue #775 (unit U12, finding G15).
 
 ## Consequences
 
@@ -105,3 +113,6 @@ they share this record (ADR 0272 §3). Later PRs of the round append numbered it
   most 560 px at the panel's left with Base alone in a wide panel (`40-scenarios` at
   1280 × 800), full width at the minimum window and with scenarios (`42-`,
   `43-scenarios-compare…`).
+- Item 8: `ux-capture` checks every undrawn note on one line at 1280 px and wider
+  (`expectPropertiesFit`, `10d-properties-undrawn`), beside the existing checks that every
+  column is in view at 1280 px and the first four columns clear the actions at `min`.

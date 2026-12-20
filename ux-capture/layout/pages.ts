@@ -4,8 +4,9 @@ import type { Locator } from "@playwright/test";
 import { expect, panel, type Ux } from "../helpers";
 import { expectNotClipped } from "./common";
 
-/** Properties list (ADR 0205): at 1280 px and wider the table has no horizontal scroll
- *  and its one-line rows are at most about 44 px; in a narrower window LTV, Net cash
+/** Properties list (ADR 0205): at 1280 px and wider the table has no horizontal scroll,
+ *  its one-line rows are at most about 44 px and the undrawn note is one line (ADR 0282
+ *  §8); in a narrower window LTV, Net cash
  *  flow, DSCR and Value stay clear of the pinned actions. LTV and DSCR are figures with a
  *  health marker, not pills. */
 export async function expectPropertiesFit(ux: Ux) {
@@ -25,6 +26,22 @@ export async function expectPropertiesFit(ux: Ux) {
         .filter((h) => h > 46),
     );
     expect(tall, "one-line rows taller than 46 px").toEqual([]);
+    const wrapped = await table
+      .locator("tbody .cell-note")
+      .evaluateAll((notes) =>
+        notes
+          .map((n) => {
+            const s = getComputedStyle(n);
+            const line =
+              parseFloat(s.lineHeight) || parseFloat(s.fontSize) * 1.3;
+            return {
+              text: n.textContent,
+              lines: n.getBoundingClientRect().height / line,
+            };
+          })
+          .filter((n) => n.lines > 1.5),
+      );
+    expect(wrapped, "undrawn notes on more than one line").toEqual([]);
   } else {
     const actions = await ux.page.locator("th.actions-col").boundingBox();
     for (const col of [

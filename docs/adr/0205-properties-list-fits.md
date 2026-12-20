@@ -13,6 +13,8 @@
   (its wrapped band badge rule is retired with the pill; the pending cells are unchanged)
 - Related: [0195](0195-health-marker.md) (the marker), [0199](0199-icon-only-row-actions.md)
   (icon-only row actions), [0150](0150-one-asof-resolver.md) (the as-of rule the totals follow)
+- Amended by: [0282](0282-pages-style-round-2026-12.md) (§3: the undrawn note stays on one
+  line, item 8)
 
 ## Context
 

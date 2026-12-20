@@ -48,6 +48,8 @@ engine without the form, and remove it when the last part lands.
   figures are in (**Real · 2026 prices**, the year of the base date in Assumptions) and
   takes the brass wash; below 1100 px the year gives way to keep the top bar on one row
   (ADR 0285, #778). No figure changes.
+- In the Properties list a development loan's **undrawn note stays on one line** under the
+  debt; in Czech it wrapped to three (ADR 0282, #775).
 - Form fields open with **Czech-formatted numbers**: grouped thousands and a decimal comma
   (`3 034 500`, `21 576,4`, `4,49`), as everywhere else in the app. Every stored decimal is
   kept, so saving a form untouched writes the same amount or rate (ADR 0287, #769). The
