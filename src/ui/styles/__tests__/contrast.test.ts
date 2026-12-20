@@ -190,3 +190,25 @@ describe.each([
     expect(ratio(t(name), t("--surface"))).toBeGreaterThanOrEqual(GRAPHIC);
   });
 });
+
+// ADR 0290 §3: the import overwrite confirm's danger button is filled; its text keeps AA
+// on the fill, also while hovered.
+describe.each([
+  ["light", light],
+  ["dark", dark],
+] as const)("filled danger button contrast, %s (ADR 0290)", (_n, theme) => {
+  const t = (name: string) => token(theme, name);
+  const fill = (selector: string) => {
+    const m = /background:\s*var\((--[\w-]+)\)/.exec(block(selector));
+    if (!m) throw new Error(`no fill for ${selector}`);
+    return t(m[1]!);
+  };
+
+  it.each([".import-confirm .btn.danger", ".import-confirm .btn.danger:hover"])(
+    "%s",
+    (selector) => {
+      const text = t(ruleColour(".import-confirm .btn.danger"));
+      expect(ratio(text, fill(selector))).toBeGreaterThanOrEqual(AA);
+    },
+  );
+});

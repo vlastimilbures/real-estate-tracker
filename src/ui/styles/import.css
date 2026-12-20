@@ -88,6 +88,7 @@
 }
 .import-updates {
   display: grid;
+  justify-items: start;
   gap: var(--s4);
   margin-top: var(--s2);
 }
@@ -113,8 +114,18 @@ table.data.import-changes {
   font-size: var(--fs-12);
   margin-left: var(--s1);
 }
-/* The overwrite confirm in Import's place: one bar (ADR 0290 §3). */
+/* The overwrite confirm in Import's place: one bar, its danger button filled (ADR 0290
+   §3). */
 .import-confirm {
   border-top: none;
   border-radius: var(--r-md);
+}
+.import-confirm .btn.danger {
+  background: var(--negative);
+  border-color: var(--negative);
+  color: var(--on-accent);
+}
+.import-confirm .btn.danger:hover {
+  background: var(--negative);
+  filter: brightness(0.92);
 }

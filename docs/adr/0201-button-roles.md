@@ -5,6 +5,8 @@
 - Source: issue #380 (UX/UI review 2026-11, tracking #392, finding F10); direction approved
   by the owner on 2026-11-15 (the issue's table); acceptance delegated by the owner for the
   2026-11-15 run (comment on #392)
+- Amended by: [0290](0290-import-overwrite-preview-table.md) (§7: Import's overwrite
+  confirm leads with a ghost Cancel and ends with a filled danger button)
 - Related: [0143](0143-one-confirm-row.md) (the inline destructive confirmation,
   unchanged), [0199](0199-icon-only-row-actions.md) (row actions, a separate rule)
 
