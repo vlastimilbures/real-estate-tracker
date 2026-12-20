@@ -37,6 +37,25 @@ engine without the form, and remove it when the last part lands.
 
 ## [1.6.0] - 2026-11-27
 
+### Highlights
+
+- Every screen got a cleaner, more consistent layout: clearer buttons, LTV and DSCR bands
+  shown as small shapes, and the same look on every page. No figure changes.
+- The Dashboard's Financing & upcoming panel has a fixation timeline: one bar per loan to
+  its fixation end, with payoffs, completions and lease ends marked.
+- The value charts mark each upcoming fixation end, and the Dashboard title shows how many
+  Data check findings need attention.
+- The Properties list has a totals row when it lists two or more active properties.
+- A property's size can have one decimal place, such as 54,5 m², and adding a valuation now
+  ends the previous open-ended one by itself, as leases already did.
+- A few loan shapes that do not occur in practice are now refused (a tranche in a loan's
+  last two months, two refinancings within one month, a loan with a term whose instalment
+  does not cover its interest). Data already saved that way is flagged, not changed.
+- A database last opened with a version older than 1.4.0 must be opened once with 1.5.0
+  first. JSON backups from any version still restore.
+- The bundled SQLite has a security fix, and the error log no longer records raw numbers
+  from stored data when an upgrade stops.
+
 ### Added
 
 - The Properties list has a **totals row** when it lists two or more active properties:
@@ -353,6 +372,26 @@ engine without the form, and remove it when the last part lands.
   stays. The startup screen is unchanged (ADR 0277).
 
 ## [1.5.0] - 2026-10-14
+
+### Highlights
+
+- Loans can carry one-off prepayments and maturity changes; a prepayment lowers the
+  instalment or shortens the term. Prepayments count in cumulative cash flow and the IRR,
+  and the property page shows the interest they save.
+- A Data check on the Dashboard and on each property lists stale, missing or default inputs
+  behind the figures, each with a link to fix it.
+- The Dashboard has a Financing & upcoming panel: the next rate reset, the debt resetting
+  in the next 1, 3 or 5 years and the total interest over the horizon.
+- The property form can record how a purchase was funded (own cash, costs, initial works),
+  and Assumptions can take selling costs at the horizon off the IRR's end value.
+- Development (construction) loans have their own loan type and a drawdown schedule, and a
+  flat under construction no longer inflates the returns.
+- Management is now charged on the rent collected (after vacancy), maintenance still on the
+  contracted rent, which changes the sample's figures slightly.
+- CSV import previews what it will add, update and leave unchanged before writing anything,
+  and leases of one flat can no longer overlap.
+- Many fixes to future purchases, deactivated properties, the As-of date, backup and
+  restore, and keyboard and screen-reader use.
 
 ### Added
 

@@ -19,7 +19,9 @@ target is missing.
    `CHANGELOG.md` says "None". If it lists anything, a feature is half-merged: do not release.
 4. **Changelog** — move the `Unreleased` notes in `CHANGELOG.md` under the new version and
    date, and leave an empty `Release blockers` list ("None.") at the top of the new
-   `Unreleased`.
+   `Unreleased`. Open the new version with a `### Highlights` list: at most 8 plain-language
+   bullets for the owner as a user, no ADR or issue numbers, each matching an entry below
+   it. Once step 9 has created the tag's GitHub release, paste the Highlights as its release notes.
 5. **Docs impact** — run the [docs impact checklist](README.md#docs-impact-checklist) over
    everything since the last release, and update the documents in this release, not later.
 6. **Build, sign, verify** — merge the release commit (steps 2, 4 and 5) to `main` through a
