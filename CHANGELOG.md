@@ -58,8 +58,8 @@ engine without the form, and remove it when the last part lands.
 - The **import preview** shows each updated record's changes as a Field / Current / New
   table, the field named as its form names it with the CSV column after it. When existing
   records change, the confirmation takes the Import button's place in one bar: Cancel and
-  one danger button that names both counts ("Overwrite 1 and import 2 records"). What is
-  imported and when it asks are unchanged (ADR 0290, #777).
+  one danger button that names both counts ("Overwrite 1 and import 2 records"); Escape
+  cancels it. What is imported and when it asks are unchanged (ADR 0290, #777).
 
 ### Fixed
 
