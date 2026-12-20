@@ -238,7 +238,7 @@ export interface Portfolio {
 export interface PropertySnapshot {
   propertyId: string;
   name: string;
-  owned: boolean; // false if purchaseDate is after baseDate (not yet acquired)
+  owned: boolean; // false if purchaseDate is after the snapshot's asOf (not yet acquired)
   active: boolean; // false ⇒ deactivated: listed but excluded from portfolio totals
   value: Decimal;
   debt: Decimal;
