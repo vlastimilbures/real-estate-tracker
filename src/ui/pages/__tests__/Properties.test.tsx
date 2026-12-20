@@ -3,7 +3,7 @@
 // Properties table: the delete confirmation sits outside the scrolling table so it is
 // never clipped, and the actions column stays pinned (UX-019).
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { act, screen, within } from "@testing-library/react";
+import { act, fireEvent, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Properties } from "../Properties";
 import {
@@ -121,6 +121,16 @@ describe("Properties keyboard drill-in (UX-022)", () => {
     await userEvent.keyboard("{Enter}");
     expect(useUiStore.getState().route).toBe("property");
     expect(useUiStore.getState().selectedPropertyId).toBe(first.id);
+  });
+
+  it("the name opens the property once, not again by the row", () => {
+    const open = vi.fn();
+    act(() => useUiStore.setState({ openProperty: open }));
+    renderWithPortfolio(<Properties />, { route: "properties" });
+    act(() =>
+      fireEvent.click(screen.getByRole("button", { name: "Byt Lipova" })),
+    );
+    expect(open.mock.calls).toEqual([["lipova"]]);
   });
 
   it("Space on the name opens it too", async () => {
