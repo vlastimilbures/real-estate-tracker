@@ -172,10 +172,60 @@ the files live and how a user restores: [docs/data-safety.md](data-safety.md).
 
 ## 5. UI conventions
 
-How a component reads the dictionary, the lens and the stores, and where each outcome is
-shown, are in CONTRIBUTING.md:
-[What a component reads](../CONTRIBUTING.md#what-a-component-reads) and
-[Where a result is shown](../CONTRIBUTING.md#where-a-result-is-shown) (ADR 0154, ADR 0261).
+Two conventions every component follows: what it reads, and where each outcome is shown
+(ADR 0154, ADR 0261).
+
+### What a component reads
+
+How a component gets the dictionary, the lens and the stores (owner decision
+2026-11-26):
+
+1. **Dictionary.** A component calls `useT()`; `t` is never a component prop. A
+   component that needs the UI language itself (`DateCalendar`'s locale) reads it with the
+   language selector. A plain text-building function may take `t` (`startupText(t, e)`,
+   `mortgageColumns(t)`).
+2. **Lens.** The component that owns the lens toggle (`PageFrame`'s header) reads and sets
+   `mode`; a page reads `mode` from the UI store once, and a child that needs it takes it
+   as a prop. There is no `useMode()` hook.
+3. **Stores.**
+   - Display components (primitives, charts, tables, cells, inputs) take data and
+     callbacks as props and do not read the stores.
+   - A component that owns an app-wide interaction may read the stores with selectors and
+     writes only through store actions: the shell and layout, error boundaries, app-wide
+     dialogs and banners, navigation links, form modals, the export button, and shared
+     controls wired to an app-wide action: the edit guard, the write queue, or opening the
+     Guide (`EntityPanel`, `RowActions`, `MetricLabel`).
+   - A new component is a display component unless it owns such an interaction.
+   - Pages and `src/ui/hooks` read the stores with selectors and write through store
+     actions.
+
+### Where a result is shown
+
+Each outcome is shown once, in one place (ADR 0141, ADR 0154, ADR 0261):
+
+1. **On the field.** An input-rule refusal that names a field the form shows marks that
+   field.
+2. **Where it was started.** Any other failure of an edit shows in the control that started
+   it: the form's line above its buttons, the confirm row, or next to Activate. In
+   Assumptions, only an input-rule error that names no field shown there goes to its
+   error summary; its other failures follow rule 3. The store puts nothing in the page
+   banner. In a form, a field's message goes with an edit to that field, and the form's
+   own line with the next edit to any field or the next Save (ADR 0262). Every form takes
+   its submit state from `useFormSubmit` and registers unsaved input with `useLeaveGuard`.
+3. **The banner when there is no such place.** An action with no place of its own (Keep
+   exploring, a preset, Duplicate, an Assumptions save failing on no input rule) puts its
+   failure in the page banner (PageFrame) with `showError`.
+4. **The failure area for whole-database actions.** Import, restore, Load sample, Clear
+   sample and backup export show their failure in the failure area under the banner
+   (`OutcomeRegions`). Exceptions: the Clear sample dialog shows its own failure in the
+   dialog, the CSV preview and a refused plan show in the import page, and a failure at
+   start-up shows on the start-up screen.
+5. **Success as a toast, notice or report.** An edit whose result is already on screen
+   needs nothing; one that is not says so in a toast (an Assumptions save, a scenario
+   added from a preset or deleted). A restore leaves a notice, an import its report.
+6. **Store actions never throw.** Every store action that returns a promise resolves with a
+   result (`Result<T, E>`, `MutationResult`); the caller branches on `ok` and needs no
+   `catch` (`src/state/__tests__/portfolioStoreWrites.test.ts`, "no store action rejects").
 
 ## 6. Current rule per area
 

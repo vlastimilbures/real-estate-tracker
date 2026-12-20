@@ -5,10 +5,6 @@ paths:
   - "src/data/__tests__/e2e.test.ts"
 ---
 
-> Targets change only through an accepted ADR (ADR 0001; Czech banking practice decides where
-> a formula is in doubt, ADR 0003), with an old → new row in the target change log below and
-> the golden-master snapshot updated in the same commit (ADR 0039).
-
 # Engine parity targets & sample portfolio
 
 Loaded automatically when Claude works on `src/engine/**`, `src/data/seed.ts` or
@@ -16,7 +12,8 @@ Loaded automatically when Claude works on `src/engine/**`, `src/data/seed.ts` or
 fictional sample portfolio below. Treat any mismatch as a bug in the engine, not in the
 target. The money targets are engine values since the scaled seed
 (ADR 0081); ratio, rate and year targets did not move. The parity tests read these numbers
-from `src/engine/__tests__/support/seed.ts`; keep the two in step.
+from `src/engine/__tests__/support/seed.ts`; keep the two in step. How a target changes:
+see the [target change log](#target-change-log).
 
 The regression baseline has three named layers (ADR 0174):
 
@@ -146,9 +143,12 @@ vacancy), maintenance on the rent contracted (ADR 0182).
 
 ## Target change log
 
-Every change to a target above needs a row here, backed by an accepted ADR. Update the
-golden-master snapshot in the same commit (ADR 0039). Changes before the public release are
-described in the ADRs themselves (ADR 0021 schedule calendar, ADR 0080 lease steps).
+Targets change only through an accepted ADR (ADR 0001; Czech banking practice decides where
+a formula is in doubt, ADR 0003). Every change to a target above needs an old → new row here
+and the same change in `src/engine/__tests__/support/seed.ts`, and the golden-master snapshot
+is updated in the same commit (`vitest -u` for that change only, ADR 0039). Changes before the
+public release are described in the ADRs themselves (ADR 0021 schedule calendar, ADR 0080
+lease steps).
 
 | Target                                                                             | Old                                               | New                                                                            | ADR  | Date       |
 | ---------------------------------------------------------------------------------- | ------------------------------------------------- | ------------------------------------------------------------------------------ | ---- | ---------- |

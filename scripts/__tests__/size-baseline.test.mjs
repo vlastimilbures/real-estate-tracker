@@ -174,7 +174,7 @@ describe("function size baseline", () => {
       ]);
     }
     // Inside one bag a new function can take a freed place, but no more entries and
-    // no higher values than the baseline (CONTRIBUTING.md "Function size and complexity").
+    // no higher values than the baseline (docs/dev/tooling.md, "The function-size baseline").
     expect(compare(await effectSizes(20, 90, 95), baseline)).toEqual([]);
     expect(tighten(baseline, await effectSizes(99, 98, 97))).toEqual(baseline);
   });

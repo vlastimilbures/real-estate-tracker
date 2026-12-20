@@ -24,22 +24,30 @@ Other IDs seen in code comments:
 
 1. Copy the template below to `NNNN-short-slug.md`, using the next number that is free on
    `origin/main` and in open pull requests (`gh pr list`).
-2. Status starts as **Proposed**; the owner accepts or rejects it. When the owner delegates the
-   decisions of a run (recorded on its tracking issue), its ADRs are **Accepted (delegated,
-   owner review pending)** until the owner reviews them and changes them to Accepted. An ADR
-   decided in an owner-delegated night run names the run's date: **Accepted (owner-delegated,
-   night run YYYY-MM-DD; owner review pending)**, reviewed the same way. Superseding an ADR means a new
-   ADR with `Supersedes: NNNN` plus `Status: Superseded by NNNN` on the old one. Amending one
-   means `Amends:` on the new ADR plus `Amended by:` on the old one. Replacing only part of one
-   means `Supersedes in part:` on the new ADR plus `Superseded in part by:` on the old one, whose
-   Status stays. Both sides are required.
-3. A change to a computed number or any other user-visible behaviour needs an accepted ADR and a
-   failing test first (ADR 0001). A copy-only change (the text of existing dictionary entries,
-   except text used as an accessible name or a live-region announcement) still needs the
-   failing test, but gets an entry in [`docs/decisions/wording.md`](../decisions/wording.md)
-   instead of an ADR (ADR 0152).
-   Cite dictionary keys, not translated strings. A change to a parity target also needs an
-   old → new row in the target change log in `.claude/rules/engine-parity.md` (ADR 0003).
+2. Status starts as **Proposed**; the owner accepts or rejects it before the change ships.
+   When the owner delegates the decisions of a run (recorded on its tracking issue), its ADRs
+   ship as **Accepted (owner-delegated, night run YYYY-MM-DD; owner review pending)**, naming
+   the run's date, until the owner reviews them and changes them to Accepted. Superseding an
+   ADR means a new ADR with `Supersedes: NNNN` plus `Status: Superseded by NNNN` on the old
+   one. Amending one means `Amends:` on the new ADR plus `Amended by:` on the old one.
+   Replacing only part of one means `Supersedes in part:` on the new ADR plus
+   `Superseded in part by:` on the old one, whose Status stays. Both sides are required.
+3. What needs a decision:
+   - A change to a computed number or any other user-visible behaviour (limits, rejections,
+     exports, stored data, layout, UI) needs an accepted ADR and a failing test written
+     first (ADR 0001).
+   - A copy-only change (the text of existing dictionary entries, except text used as an
+     accessible name or a live-region announcement) needs no ADR: the owner approves it in
+     the PR, a failing test is written first, and it gets a dated entry in
+     [`docs/decisions/wording.md`](../decisions/wording.md) (ADR 0152). ADRs and the log cite
+     dictionary keys, not translated strings.
+   - A change to a parity target also needs an old → new row in the target change log in
+     `.claude/rules/engine-parity.md` (ADR 0003).
+   - A new **runtime** dependency needs a written justification (ADR 0002); dev-only tools
+     are fine without one. Dependabot opens grouped weekly updates: patch and minor upgrades
+     of runtime dependencies pass on green CI; a major runtime upgrade gets the owner's
+     review in its PR (ADR 0152).
+   - Refactors are behaviour-neutral and need no ADR.
 4. Run `pnpm adr:index` to regenerate the index below; `pnpm adr:check` (in CI) fails on a
    stale index or a one-sided link. Never edit the index table by hand.
 5. From ADR 0272 on, every record has `Trigger` and `Likelihood` lines (ADR 0272); a
@@ -53,7 +61,9 @@ Other IDs seen in code comments:
 7. A round of layout or styling adjustments that changes no rule, limit, stored data or export
    shares one ADR with numbered items. A change to a rule, limit, rejection, stored data or
    export still gets its own (ADR 0272).
-8. Reference the ADR in the commit footer: `Refs: ADR 0071`.
+8. Reference the ADR in the commit footer: `Refs: ADR 0071`, and cite it in the
+   `[Unreleased]` section of the changelog
+   ([CONTRIBUTING.md](../../CONTRIBUTING.md#commits-and-pull-requests)).
 
 ```markdown
 # NNNN. Title
