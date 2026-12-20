@@ -144,8 +144,10 @@ export function RestoreConfirm({
         <Button id={cancelId} onClick={onCancel} disabled={restoring}>
           {t.common.cancel}
         </Button>
+        {/* Filled: the decisive action (ADR 0283 item 2, ADR 0290). */}
         <Button
           variant="danger"
+          className="filled"
           onClick={() => {
             remember();
             onConfirm();

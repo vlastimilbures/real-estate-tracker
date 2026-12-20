@@ -1,14 +1,17 @@
 // ADR 0283 (states round, 2026-12): the startup card's box and layout, the restore
 // confirm's filled danger button, and the empty Dashboard's Getting started column. Read
-// from feedback.css, as jsdom computes no layout.
+// from feedback.css and controls.css (the shared filled danger button, ADR 0290), as
+// jsdom computes no layout.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
-const css = readFileSync(
-  join(__dirname, "..", "..", "components", "feedback.css"),
-  "utf8",
-).replace(/\/\*[\s\S]*?\*\//g, "");
+const css = ["feedback.css", "controls.css"]
+  .map((f) =>
+    readFileSync(join(__dirname, "..", "..", "components", f), "utf8"),
+  )
+  .join("\n")
+  .replace(/\/\*[\s\S]*?\*\//g, "");
 
 const rules = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => ({
   selector: m[1]!.trim().replace(/\s+/g, " "),
@@ -103,23 +106,26 @@ describe("the startup card (ADR 0283 items 1–4)", () => {
     );
   });
 
-  it("a disabled Restore now keeps its dimmed look on hover", () => {
-    expect(
-      rules.some((r) => r.selector === ".restore-confirm .btn.danger:hover"),
-    ).toBe(false);
-    expect(
-      decls(".restore-confirm .btn.danger:not(:disabled):hover"),
-    ).toContain("opacity: 0.9");
+  it("a disabled filled danger button keeps its dimmed look on hover (ADR 0290)", () => {
+    expect(rules.some((r) => r.selector === ".btn.danger.filled:hover")).toBe(
+      false,
+    );
+    expect(decls(".btn.danger.filled:not(:disabled):hover")).toContain(
+      "background: var(--negative-strong)",
+    );
   });
 
-  it("Restore now is a filled danger button", () => {
-    expect(decls(".restore-confirm .btn.danger")).toEqual(
+  it("the filled danger button is one shared modifier (ADR 0290)", () => {
+    expect(decls(".btn.danger.filled")).toEqual(
       expect.arrayContaining([
         "background: var(--negative)",
         "border-color: var(--negative)",
         "color: var(--on-accent)",
       ]),
     );
+    expect(
+      rules.filter((r) => r.selector.startsWith(".restore-confirm .btn")),
+    ).toEqual([]);
   });
 });
 

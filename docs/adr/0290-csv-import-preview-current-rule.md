@@ -12,7 +12,8 @@
   report show), [0185](0185-csv-missing-columns-and-preview-clarity.md) (decisions 4 and 5),
   [0229](0229-import-writes-plan-at-click.md) (decisions 1 and 2)
 - Amends: [0201](0201-button-roles.md) §7 (Import's overwrite confirm: Cancel is ghost
-  and comes first, the danger button is filled)
+  and comes first, the danger button is filled), [0283](0283-states-round-2026-12.md) item
+  2 (Restore now takes the shared filled danger button; its hover is a token, not opacity)
 - Related: [0143](0143-one-confirm-row.md) (§3 focus on Cancel; §5 said Import's confirm
   kept its own markup, which decision 6 below now sets), [0173](0173-record-panel-races-confirm-focus.md)
   (Escape cancels a confirm), [0203](0203-one-disclosure.md) (the summary's disclosures),
@@ -133,9 +134,17 @@ so they are recorded here rather than in the wording log (ADR 0152):
 ### ADR 0201 §7, for this confirm
 
 ADR 0201 §7 keeps inline confirms in the danger-first order with a default Cancel. Import's
-confirm now leads with a ghost Cancel and ends with the filled danger button
-(`.btn.danger.filled`, shared with the restore confirm); `ConfirmRow` keeps its order and
-look.
+confirm now leads with a ghost Cancel and ends with the filled danger button;
+`ConfirmRow` keeps its order and look.
+
+### One filled danger button
+
+`.btn.danger.filled` (`src/ui/components/controls.css`) is the one filled danger button:
+`--negative` with `--on-accent` text, and, when enabled and hovered, the new token
+`--negative-strong` (light and dark), so a disabled one keeps its dimmed look and the hover
+contrast is tested (AA in both themes). Import's confirm and the restore confirm's Restore
+now (ADR 0283 item 2, which used `opacity: 0.9` on hover) both use it; the restore
+confirm's look changes only while hovered.
 
 ## Consequences
 

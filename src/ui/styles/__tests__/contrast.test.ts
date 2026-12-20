@@ -160,19 +160,6 @@ describe.each([
   });
 });
 
-// ADR 0283 item 2: the restore confirm's filled danger button keeps its label at AA.
-describe.each([
-  ["light", light],
-  ["dark", dark],
-] as const)("filled danger button, %s (ADR 0283)", (_n, theme) => {
-  it("the label on the fill", () => {
-    const t = (name: string) => token(theme, name);
-    expect(
-      ratio(t(ruleColour(".restore-confirm .btn.danger")), t("--negative")),
-    ).toBeGreaterThanOrEqual(AA);
-  });
-});
-
 // ADR 0280 §4: the signed charts' bar fills (net cash flow) are chart-only tokens, a
 // graphic that carries meaning, so each keeps 3:1 (WCAG 1.4.11) on the surface. Text
 // keeps --positive and --negative.

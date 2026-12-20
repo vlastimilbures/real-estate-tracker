@@ -102,6 +102,11 @@ describe("focus after a failed restore", () => {
     return restore;
   }
 
+  it("Restore now is the shared filled danger button (ADR 0283, ADR 0290)", () => {
+    render(<Harness restore={deferred<void>().promise} />);
+    expect(restoreButton().className).toBe("btn danger filled");
+  });
+
   it("puts focus on Cancel after the fixup dropped it to <body> (#549)", async () => {
     const restore = await startRestore();
     act(() => restoreButton().blur());
