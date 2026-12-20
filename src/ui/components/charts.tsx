@@ -636,7 +636,7 @@ const sign = (v: unknown) =>
 /** One series (net cash flow), green above zero, red below. It plots the first series
  *  only; any other is in the legend but not drawn. With no series it still draws one bar
  *  of no key and no name, so the card keeps its frame. Both are kept as they are: changing either would change
- *  what a card draws (ChartMarkup.test.tsx pins them). */
+ *  what a card draws (ChartShapes.test.tsx asserts both). */
 function SignedBody({ data, series, frame, surface, animate }: BodyProps) {
   const { key, name } = series[0] ?? { key: "", name: "" };
   return (
