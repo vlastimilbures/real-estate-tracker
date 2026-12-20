@@ -1,15 +1,20 @@
 // `pnpm adr:index` / `pnpm adr:check` on synthetic ADRs, plus the real docs/adr (ADR 0152).
-import { mkdtempSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import {
+  areaOf,
   checkAdrs,
-  generateReadme,
+  generateDocs,
   parseAdr,
   renderIndex,
-  replaceIndex,
+  renderLegacyIds,
+  run,
 } from "../adr-index.mjs";
+
+const DIR_ADR = fileURLToPath(new URL("../../docs/adr/", import.meta.url));
 
 /** A synthetic ADR file: `header` lines go between the heading and `## Context`. */
 function adr(number, title, header) {
@@ -351,7 +356,53 @@ describe("checkAdrs", () => {
   });
 });
 
-describe("renderIndex and replaceIndex", () => {
+describe("areaOf", () => {
+  const adrs = [
+    parse("0010", "loan", "Loan rule", [
+      "- Status: Accepted",
+      "- Date: 2026-09-30",
+      "- Amended by: ADR 0030",
+    ]),
+    parse("0020", "ui", "UI rule", [
+      "- Status: Accepted",
+      "- Date: 2026-09-30",
+      "- Topic: UI: forms",
+    ]),
+    parse("0030", "loan-amend", "Loan amendment", [
+      "- Status: Accepted",
+      "- Date: 2026-09-30",
+      "- Amends: ADR 0010",
+      "- Topic: Loans: prepayments",
+    ]),
+    parse("0040", "check", "Data check", [
+      "- Status: Accepted",
+      "- Date: 2026-09-30",
+      "- Topic: Data check",
+    ]),
+    parse("0050", "alone", "Alone", [
+      "- Status: Accepted",
+      "- Date: 2026-09-30",
+    ]),
+  ];
+  const byNumber = new Map(adrs.map((a) => [a.number, a]));
+  const area = (n) => areaOf(byNumber.get(n), byNumber);
+
+  it("takes the area from the record's own Topic, before the first colon", () => {
+    expect(area("0020")).toBe("UI");
+    expect(area("0030")).toBe("Loans");
+    expect(area("0040")).toBe("Data check");
+  });
+
+  it("derives a missing area from a linked record's own Topic", () => {
+    expect(area("0010")).toBe("Loans");
+  });
+
+  it("puts a record with no Topic and no linked Topic under Other", () => {
+    expect(area("0050")).toBe("Other");
+  });
+});
+
+describe("renderIndex", () => {
   const adrs = [
     parse("0011", "private", "Private repo | real seed", [
       "- Status: Superseded by 0081",
@@ -372,62 +423,270 @@ describe("renderIndex and replaceIndex", () => {
       "- Date: 2026-10-02",
       "- Source IDs: D-68",
     ]),
+    parse("0081", "registers", "Registers retired", [
+      "- Status: Accepted",
+      "- Supersedes: ADR 0011",
+      "- Amends: ADR 0003, ADR 0068",
+      "- Date: 2026-10-02",
+      "- Topic: Process: registers",
+    ]),
+    parse("0090", "chart", "Chart axes", [
+      "- Status: Accepted",
+      "- Date: 2026-10-02",
+      "- Topic: Charts: axes",
+    ]),
+    parse("0095", "alone", "Alone", [
+      "- Status: Accepted",
+      "- Date: 2026-10-02",
+    ]),
   ];
 
-  it("sorts by number, shows topic, status and amendments, escapes pipes", () => {
+  it("groups by area in name order with Other last, and collapses superseded records", () => {
     expect(renderIndex(adrs).split("\n")).toEqual([
-      "| ADR | Title | Topic | Status | IDs |",
-      "| --- | --- | --- | --- | --- |",
-      "| [0003](0003-czech.md) | Czech practice |  | Accepted · amended by 0081, 0150 | D-03 |",
-      "| [0011](0011-private.md) | Private repo \\| real seed | Process \\| repo | Superseded by 0081 | D-11 |",
-      "| [0068](0068-branch.md) | No branch protection |  | Accepted · partly superseded by 0151 · amended by 0081 | D-68 |",
+      "Areas: [Charts](#charts) (1) · [Process](#process) (3) · [Other](#other) (1) · [Superseded records](#superseded-records) (1)",
+      "",
+      "### Charts",
+      "",
+      "| ADR | Title | Topic | Status |",
+      "| --- | --- | --- | --- |",
+      "| [0090](0090-chart.md) | Chart axes | axes | Accepted |",
+      "",
+      "### Process",
+      "",
+      "| ADR | Title | Topic | Status |",
+      "| --- | --- | --- | --- |",
+      "| [0003](0003-czech.md) | Czech practice |  | Accepted · amended by 0081, 0150 |",
+      "| [0068](0068-branch.md) | No branch protection |  | Accepted · partly superseded by 0151 · amended by 0081 |",
+      "| [0081](0081-registers.md) | Registers retired | registers | Accepted |",
+      "",
+      "### Other",
+      "",
+      "| ADR | Title | Topic | Status |",
+      "| --- | --- | --- | --- |",
+      "| [0095](0095-alone.md) | Alone |  | Accepted |",
+      "",
+      "### Superseded records",
+      "",
+      "<details>",
+      "<summary>1 superseded record</summary>",
+      "",
+      "| ADR | Title | Topic | Status |",
+      "| --- | --- | --- | --- |",
+      "| [0011](0011-private.md) | Private repo \\| real seed | Process \\| repo | Superseded by 0081 |",
+      "",
+      "</details>",
     ]);
   });
 
-  it("replaces only the text between the markers", () => {
-    const readme = [
-      "# ADRs",
-      "<!-- adr-index:start -->",
-      "old table",
-      "<!-- adr-index:end -->",
-      "## Judgment calls",
-    ].join("\n");
-    expect(replaceIndex(readme, "NEW")).toBe(
-      [
-        "# ADRs",
-        "<!-- adr-index:start -->",
-        "",
-        "NEW",
-        "",
-        "<!-- adr-index:end -->",
-        "## Judgment calls",
-      ].join("\n"),
+  it("lists every ADR exactly once", () => {
+    const links = renderIndex(adrs).match(/\[\d{4}\]\(/g);
+    expect(links.toSorted()).toEqual(
+      adrs.map((a) => `[${a.number}](`).toSorted(),
     );
-    expect(() => replaceIndex("# no markers", "NEW")).toThrow(
-      "adr-index:start",
-    );
+  });
+
+  it("drops the IDs column", () => {
+    expect(renderIndex(adrs)).not.toContain("D-03");
   });
 });
 
-describe("generateReadme", () => {
+describe("renderLegacyIds", () => {
+  const adrs = [
+    parse("0020", "rounding", "No instalment rounding", [
+      "- Status: Accepted",
+      "- Date: 2026-09-30",
+      "- Source IDs: D-20, J-01",
+    ]),
+    parse("0013", "runners", "CI runners", [
+      "- Status: Accepted",
+      "- Date: 2026-09-30",
+      "- Source IDs: D-13, Q-02",
+    ]),
+    parse("0021", "schedule-calendar", "Schedule calendar", [
+      "- Status: Accepted",
+      "- Date: 2026-09-30",
+      "- Source IDs: D-21, J-03",
+    ]),
+    parse("0300", "plain", "No ids", [
+      "- Status: Accepted",
+      "- Date: 2026-12-20",
+    ]),
+  ];
+  const text = renderLegacyIds(adrs);
+
+  it("keeps the numbering history", () => {
+    expect(text).toContain("## How ADRs are numbered");
+    expect(text).toContain("`D-71` and later do **not** map by number");
+  });
+
+  it("maps judgment calls and open questions to the ADRs that answer them", () => {
+    const rows = text.split("\n").filter((l) => /^\| [JQ]-/.test(l));
+    expect(rows).toEqual([
+      "| J-01 | [0020](0020-rounding.md) |",
+      "| J-03 | [0021](0021-schedule-calendar.md) |",
+      "| Q-02 | [0013](0013-runners.md) |",
+      "| Q-03 | Day count 30E/360 per one bank statement (#153); [0021](0021-schedule-calendar.md) |",
+    ]);
+  });
+
+  it("lists the source ids of each ADR that has any", () => {
+    const rows = text.split("\n").filter((l) => /^\| \[\d{4}\]/.test(l));
+    expect(rows).toEqual([
+      "| [0013](0013-runners.md) | CI runners | D-13, Q-02 |",
+      "| [0020](0020-rounding.md) | No instalment rounding | D-20, J-01 |",
+      "| [0021](0021-schedule-calendar.md) | Schedule calendar | D-21, J-03 |",
+    ]);
+  });
+});
+
+/** A temporary docs/adr with two ADRs and `readme` as its README. */
+function adrDir(readme) {
+  const dir = `${mkdtempSync(join(tmpdir(), "adr-"))}/`;
+  writeFileSync(`${dir}README.md`, readme);
+  writeFileSync(
+    `${dir}0001-ok.md`,
+    adr("0001", "Ok", ["- Status: Accepted", "- Date: 2026-10-07"]),
+  );
+  writeFileSync(
+    `${dir}0002-ui.md`,
+    adr("0002", "Ui", [
+      "- Status: Accepted",
+      "- Date: 2026-10-07",
+      "- Source IDs: J-07",
+      "- Topic: UI: forms",
+    ]),
+  );
+  return dir;
+}
+
+const WRITING = [
+  "## Writing a new ADR",
+  "",
+  "1. Copy the template.",
+  "",
+  "```markdown",
+  "# NNNN. Title",
+  "",
+  "## Context",
+  "```",
+  "",
+].join("\n");
+
+/** The README layout before areas: numbering prose, an IDs column, the J/Q table. */
+const OLD_README = [
+  "# Architecture Decision Records",
+  "",
+  "## How ADRs are numbered",
+  "",
+  "Old prose.",
+  "",
+  WRITING,
+  "## Index",
+  "",
+  "<!-- adr-index:start -->",
+  "",
+  "| ADR | Title | Topic | Status | IDs |",
+  "| --- | --- | --- | --- | --- |",
+  "| [0001](0001-ok.md) | Ok |  | Accepted |  |",
+  "",
+  "<!-- adr-index:end -->",
+  "",
+  "### Judgment calls and open questions",
+  "",
+  "| ID | Answered by |",
+  "| --- | --- |",
+  "| J-07 | [0002](0002-ui.md) |",
+  "",
+].join("\n");
+
+const byName = (files, name) => files.find((f) => f.path.endsWith(name));
+
+describe("generateDocs", () => {
   it("flags a file that is not named NNNN-short-slug.md", async () => {
-    const dir = `${mkdtempSync(join(tmpdir(), "adr-"))}/`;
-    writeFileSync(
-      `${dir}README.md`,
-      "# ADRs\n\n<!-- adr-index:start -->\n<!-- adr-index:end -->\n",
-    );
-    writeFileSync(
-      `${dir}0001-ok.md`,
-      adr("0001", "Ok", ["- Status: Accepted", "- Date: 2026-10-07"]),
-    );
+    const dir = adrDir(OLD_README);
     writeFileSync(
       `${dir}151-short.md`,
       adr("0151", "Short", ["- Status: Accepted", "- Date: 2026-10-07"]),
     );
-    const { errors, expected } = await generateReadme(dir);
+    const { errors, files } = await generateDocs(dir);
     expect(errors).toEqual([
       "151-short.md: an ADR file is named NNNN-short-slug.md",
     ]);
-    expect(expected).toContain("[0001](0001-ok.md)");
+    expect(byName(files, "README.md").expected).toContain("[0001](0001-ok.md)");
+  });
+
+  it("keeps the Writing a new ADR section and moves the legacy ids out of the README", async () => {
+    const { files } = await generateDocs(adrDir(OLD_README));
+    const readme = byName(files, "README.md").expected;
+    expect(readme).toContain(WRITING);
+    expect(readme).toContain("[legacy-ids.md](legacy-ids.md)");
+    expect(readme).toContain("### UI");
+    expect(readme).not.toContain("How ADRs are numbered");
+    expect(readme).not.toContain("J-07");
+    expect(byName(files, "legacy-ids.md").expected).toContain(
+      "| J-07 | [0002](0002-ui.md) |",
+    );
+  });
+
+  // An open PR rebased onto this layout takes its own README and reruns pnpm adr:index.
+  it("is idempotent and gives the same files from the old and the new layout", async () => {
+    const dir = adrDir(OLD_README);
+    const first = await generateDocs(dir);
+    for (const f of first.files) writeFileSync(f.path, f.expected);
+    const second = await generateDocs(dir);
+    expect(second.files.map((f) => f.current)).toEqual(
+      first.files.map((f) => f.expected),
+    );
+    expect(second.files.map((f) => f.expected)).toEqual(
+      first.files.map((f) => f.expected),
+    );
+  });
+
+  it("refuses a README without the Writing a new ADR section", async () => {
+    await expect(generateDocs(adrDir("# ADRs\n\n## Index\n"))).rejects.toThrow(
+      "## Writing a new ADR",
+    );
+  });
+});
+
+describe("run", () => {
+  it("passes --check when both files are current", async () => {
+    const dir = adrDir(OLD_README);
+    await run(dir, false);
+    const { code, messages } = await run(dir, true);
+    expect(code).toBe(0);
+    expect(messages).toEqual(["ADR index is current; links are paired"]);
+  });
+
+  it("fails --check on a stale legacy-ids.md", async () => {
+    const dir = adrDir(OLD_README);
+    await run(dir, false);
+    writeFileSync(`${dir}legacy-ids.md`, "# Legacy ids\n\nstale\n");
+    const { code, messages } = await run(dir, true);
+    expect(code).toBe(1);
+    expect(messages).toEqual([
+      "docs/adr/legacy-ids.md is out of date: run pnpm adr:index",
+    ]);
+  });
+
+  it("fails --check on a missing legacy-ids.md", async () => {
+    const dir = adrDir(OLD_README);
+    await run(dir, false);
+    rmSync(`${dir}legacy-ids.md`);
+    expect((await run(dir, true)).code).toBe(1);
+  });
+});
+
+describe("the real docs/adr", () => {
+  it("lists every ADR exactly once in the index", async () => {
+    const { files } = await generateDocs();
+    const readme = byName(files, "README.md").expected;
+    const listed = (readme.match(/^\| \[\d{4}\]\(/gm) ?? []).map((l) =>
+      l.slice(3, 7),
+    );
+    const onDisk = readdirSync(DIR_ADR)
+      .filter((f) => /^\d{4}-.*\.md$/.test(f))
+      .map((f) => f.slice(0, 4));
+    expect(listed.toSorted()).toEqual(onDisk.toSorted());
   });
 });
