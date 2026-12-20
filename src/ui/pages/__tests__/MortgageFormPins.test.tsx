@@ -92,7 +92,7 @@ describe("the mortgage form's draft (#490)", () => {
     );
     const left = amountOf(prepaymentRow(1));
     expect(left).toBe(first);
-    expect(left.value).toBe("200000");
+    expect(left.value).toBe("200 000");
     expect(second.isConnected).toBe(false);
   });
 
@@ -102,7 +102,7 @@ describe("the mortgage form's draft (#490)", () => {
     await userEvent.type(amount, "5");
     expect(unsaved()).not.toBeNull();
     await userEvent.type(amount, "{Backspace}");
-    expect(amount.value).toBe("100000");
+    expect(amount.value).toBe("100 000");
     expect(unsaved()).toBeNull();
   });
 

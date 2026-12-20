@@ -76,13 +76,13 @@ describe("drawdown schedule (ADR 0167)", () => {
   it("opens a development block with the start draw first and the tranches below", async () => {
     await openEdit(dev);
     expect(startRow().textContent).toContain("12.03.2024");
-    expect(startAmount().value).toBe("3034500");
+    expect(startAmount().value).toBe("3 034 500");
     // The initial principal moved into the schedule: no second copy in the grid.
     expect(
       screen.queryByLabelText(new RegExp(`^${d.fieldInitialPrincipal}`)),
     ).toBeNull();
     expect(cell(tranche(1), d.eventDate).value).toBe("01.09.2024");
-    expect(cell(tranche(1), d.eventAmount).value).toBe("500000");
+    expect(cell(tranche(1), d.eventAmount).value).toBe("500 000");
     expect(schedule().textContent).toContain(
       d.drawdownTotal(fmtCzk(money("3534500")), 1),
     );

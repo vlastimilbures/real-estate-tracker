@@ -13,6 +13,13 @@ None. While this list is not empty, do not tag a release (docs/release.md, check
 feature here when part of it is merged but it must not ship yet, for example schema and
 engine without the form, and remove it when the last part lands.
 
+### Changed
+
+- Form fields open with **Czech-formatted numbers**: grouped thousands and a decimal comma
+  (`3 034 500`, `21 576,4`, `4,49`), as everywhere else in the app. Every stored decimal is
+  kept, so saving a form untouched writes the same amount or rate (ADR 0287, #769). The
+  scenario shock help texts use a decimal comma in English too.
+
 ### Fixed
 
 - Inside the engine, a property's projection year after its loan is repaid no longer carries

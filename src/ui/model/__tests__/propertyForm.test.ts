@@ -267,7 +267,7 @@ describe("fundingDraft", () => {
         note: "Deposit",
       }),
     ).toEqual({
-      ownCash: "1500000",
+      ownCash: "1 500 000",
       transactionCosts: "",
       initialWorks: "0",
       fundingNote: "Deposit",

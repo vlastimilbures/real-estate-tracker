@@ -103,7 +103,7 @@ describe("prepayment and recast rows (ADR 0116)", () => {
     expect(
       (within(recast).getByLabelText(d.eventInstalment) as HTMLInputElement)
         .value,
-    ).toBe("9000");
+    ).toBe("9 000");
     // An icon-only row action named by its tooltip (ADR 0199).
     const remove = within(row(1)).getByRole("button", {
       name: d.eventRemove(d.eventPrepaymentRow(1)),

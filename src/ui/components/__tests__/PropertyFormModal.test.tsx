@@ -317,7 +317,7 @@ describe("the Acquisition section", () => {
     );
     expect(toggle().getAttribute("aria-expanded")).toBe("true");
     expect(screen.getByLabelText<HTMLInputElement>(f.ownCash).value).toBe(
-      "1500000",
+      "1 500 000",
     );
     expect(
       screen.getByLabelText<HTMLInputElement>(f.transactionCosts).value,
@@ -335,7 +335,7 @@ describe("the Acquisition section", () => {
     );
     await waitFor(() =>
       expect(screen.getByLabelText<HTMLInputElement>(f.ownCash).value).toBe(
-        "1500000",
+        "1 500 000",
       ),
     );
     await userEvent.keyboard("{Escape}");

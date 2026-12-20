@@ -34,7 +34,7 @@ describe("holding cost form (ADR 0207)", () => {
 
   it("drafts the stored costs, blank where none is set", () => {
     expect(holdingCostDraft(stored)).toEqual({
-      propertyTaxYr: "2550",
+      propertyTaxYr: "2 550",
       insuranceYr: "",
       svjMonthly: "850",
       otherYr: "",
