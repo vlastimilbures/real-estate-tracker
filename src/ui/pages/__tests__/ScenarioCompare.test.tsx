@@ -10,7 +10,15 @@
 // flush, pinned-column table are CSS layout jsdom cannot measure (ux-capture checks how
 // they look), and a footnote is a plain paragraph with no role, so `.ct-footnote` is how
 // the page marks one.
-import { describe, it, expect, beforeEach, vi } from "vitest";
+import {
+  describe,
+  it,
+  expect,
+  afterAll,
+  beforeAll,
+  beforeEach,
+  vi,
+} from "vitest";
 import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import ExcelJS from "exceljs";
@@ -28,6 +36,10 @@ import {
   compareResult,
   mockScenarioComparison,
 } from "../../__tests__/support/compareResult";
+import {
+  stubChartBox,
+  stubResizeObserver,
+} from "../../../__tests__/support/dom";
 
 /** The comparison the view gets; null runs the real one. */
 let results: CompareResult[] | null = [];
@@ -41,6 +53,23 @@ vi.mock("../../../state/useEngine", async (importOriginal) => {
       results
         ? mocked.useScenarioComparison()
         : real.useScenarioComparison(scenarios),
+  };
+});
+/** The lines handed to Recharts, in drawing order. Each is still drawn by the real
+ *  `Line`, so the other tests see the charts as they are. */
+const lines: { dataKey: string; strokeWidth: number }[] = [];
+vi.mock("recharts", async (importOriginal) => {
+  const real = await importOriginal<typeof import("recharts")>();
+  const RealLine = real.Line;
+  return {
+    ...real,
+    Line: (props: Parameters<typeof RealLine>[0]) => {
+      lines.push({
+        dataKey: String(props.dataKey),
+        strokeWidth: Number(props.strokeWidth),
+      });
+      return <RealLine {...props} />;
+    },
   };
 });
 const save = vi.hoisted(() => vi.fn());
@@ -321,6 +350,32 @@ describe("the charts", () => {
     expect(plots).toHaveLength(3);
     for (const p of plots)
       expect(p.style.height).toBe(`${SMALL_CHART_HEIGHT}px`);
+  });
+});
+
+// ADR 0280 §7: on every compare chart Base is the thick line, drawn last so it sits on
+// top of a scenario that runs along it.
+describe("the charts' line widths", () => {
+  let restoreBox: () => void;
+  beforeAll(() => {
+    // Recharts draws no line without a measured box; jsdom has none.
+    stubResizeObserver();
+    restoreBox = stubChartBox();
+  });
+  afterAll(() => restoreBox());
+  beforeEach(() => {
+    lines.length = 0;
+  });
+
+  it("scenarios at 1.5, Base last at 2.5, on each of the three charts", () => {
+    results = [base, rateShock, crash];
+    render(<ScenarioCompareView selected={asSelected(results)} />);
+    const perChart = [
+      { dataKey: "s1", strokeWidth: 1.5 },
+      { dataKey: "s2", strokeWidth: 1.5 },
+      { dataKey: "s0", strokeWidth: 2.5 },
+    ];
+    expect(lines).toEqual([...perChart, ...perChart, ...perChart]);
   });
 });
 

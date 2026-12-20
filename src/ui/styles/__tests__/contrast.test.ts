@@ -173,7 +173,7 @@ describe.each([
   });
 });
 
-// ADR 0280 §4: the bar fills of the signed and stacked charts are chart-only tokens, a
+// ADR 0280 §4: the signed charts' bar fills (net cash flow) are chart-only tokens, a
 // graphic that carries meaning, so each keeps 3:1 (WCAG 1.4.11) on the surface. Text
 // keeps --positive and --negative.
 describe.each([
