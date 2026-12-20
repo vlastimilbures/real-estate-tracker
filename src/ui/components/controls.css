@@ -98,6 +98,16 @@
 .btn.danger:hover {
   background: var(--negative-wash);
 }
+/* The one decisive button of a confirm that replaces data: filled (ADR 0290). */
+.btn.danger.filled {
+  background: var(--negative);
+  border-color: var(--negative);
+  color: var(--on-accent);
+}
+.btn.danger.filled:not(:disabled):hover {
+  background: var(--negative-strong);
+  border-color: var(--negative-strong);
+}
 .btn.ghost {
   border-color: transparent;
   background: none;

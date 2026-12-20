@@ -28,6 +28,7 @@
   --positive-wash: #e6efe8;
   --negative: #a23a2c;
   --negative-wash: #f3e6e2;
+  --negative-strong: #862e22; /* a hovered filled danger button (ADR 0290) */
   --warn: #7d6532; /* WCAG-AA: 4.63:1 on chip-bg (warn badge/banner), 5.01:1 on paper */
 
   /* chart series (in order) */
@@ -148,6 +149,7 @@
      4.52:1 on a hovered row. */
   --negative: #ea8c7e;
   --negative-wash: rgba(234, 140, 126, 0.1);
+  --negative-strong: #f2aa9f;
   --warn: #d9b873;
 
   /* chart series (brightened) */

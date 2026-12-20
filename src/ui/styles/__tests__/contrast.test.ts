@@ -191,8 +191,8 @@ describe.each([
   });
 });
 
-// ADR 0290 §3: the import overwrite confirm's danger button is filled; its text keeps AA
-// on the fill, also while hovered.
+// ADR 0290: the filled danger button (the import overwrite confirm, the restore confirm);
+// its text keeps AA on the fill and on the hover fill, a token each.
 describe.each([
   ["light", light],
   ["dark", dark],
@@ -204,10 +204,10 @@ describe.each([
     return t(m[1]!);
   };
 
-  it.each([".import-confirm .btn.danger", ".import-confirm .btn.danger:hover"])(
+  it.each([".btn.danger.filled", ".btn.danger.filled:not(:disabled):hover"])(
     "%s",
     (selector) => {
-      const text = t(ruleColour(".import-confirm .btn.danger"));
+      const text = t(ruleColour(".btn.danger.filled"));
       expect(ratio(text, fill(selector))).toBeGreaterThanOrEqual(AA);
     },
   );
