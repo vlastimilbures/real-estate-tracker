@@ -106,7 +106,7 @@ describe("Import: one action bar for the overwrite confirm (ADR 0290 §3)", () =
     const confirm = screen.getByRole("button", {
       name: p.confirmOverwrite(1, 2),
     });
-    expect(confirm.className).toBe("btn danger");
+    expect(confirm.className).toBe("btn danger filled");
     expect(
       screen.getByRole("button", { name: en.common.cancel }).className,
     ).toBe("btn ghost");
@@ -139,6 +139,21 @@ describe("Import: one action bar for the overwrite confirm (ADR 0290 §3)", () =
     expect(
       screen.queryByRole("button", { name: p.confirmOverwrite(1, 2) }),
     ).toBeNull();
+    expect(importCsv).not.toHaveBeenCalled();
+  });
+
+  it("Escape cancels the bar and puts focus back on Import (ADR 0173)", async () => {
+    await preview([add, update]);
+    await userEvent.click(
+      await screen.findByRole("button", { name: p.importScope(2, 1, 1) }),
+    );
+    await userEvent.keyboard("{Escape}");
+    expect(
+      screen.queryByRole("button", { name: p.confirmOverwrite(1, 2) }),
+    ).toBeNull();
+    expect(document.activeElement).toBe(
+      screen.getByRole("button", { name: p.importScope(2, 1, 1) }),
+    );
     expect(importCsv).not.toHaveBeenCalled();
   });
 

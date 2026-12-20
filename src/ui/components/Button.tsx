@@ -64,6 +64,7 @@ export function Button({
   size,
   icon: Icon,
   type = "button",
+  className,
   ...rest
 }: {
   children: ReactNode;
@@ -71,7 +72,8 @@ export function Button({
   size?: "sm" | undefined;
   icon?: LucideIcon | undefined;
 } & React.ButtonHTMLAttributes<HTMLButtonElement>) {
-  const cls = cx("btn", variant !== "default" && variant, size);
+  // `className` adds a modifier, such as `filled` on a danger button (ADR 0290).
+  const cls = cx("btn", variant !== "default" && variant, size, className);
   return (
     // type defaults to "button" so only an explicit type="submit" submits a form.
     <button className={cls} type={type} {...rest}>

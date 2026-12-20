@@ -170,10 +170,10 @@ export function changeValues(
 
 type LabelDict = Pick<Dictionary, "propertyForm" | "propertyDetail">;
 
-/** Each CSV column's label in the record forms (ADR 0290 §1). */
+/** Each CSV column an update can change, by its label in the record forms (ADR 0290
+ *  §1). The match keys (name, valid_from, start_date) never change. */
 const LABELS = new Map<string, (t: LabelDict) => string>(
   Object.entries({
-    name: (t) => t.propertyForm.name,
     address: (t) => t.propertyForm.address,
     type: (t) => t.propertyForm.type,
     size_m2: (t) => t.propertyForm.size,
@@ -185,10 +185,8 @@ const LABELS = new Map<string, (t: LabelDict) => string>(
     own_cash: (t) => t.propertyForm.ownCash,
     transaction_costs: (t) => t.propertyForm.transactionCosts,
     initial_works: (t) => t.propertyForm.initialWorks,
-    valid_from: (t) => t.propertyDetail.fieldValidFrom,
     valid_to: (t) => t.propertyDetail.fieldValidTo,
     market_value: (t) => t.propertyDetail.fieldMarketValue,
-    start_date: (t) => t.propertyDetail.fieldStartDate,
     end_date: (t) => t.propertyDetail.fieldEndDate,
     monthly_rent: (t) => t.propertyDetail.fieldMonthlyRent,
     initial_principal: (t) => t.propertyDetail.fieldInitialPrincipal,

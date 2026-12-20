@@ -26,6 +26,8 @@ import { csvErrorText, importProblemText } from "../model/importMessages";
 import type { FileState } from "../model/importSession";
 import "../styles/import.css";
 import { cx } from "../../lib/cx";
+import { isEscape } from "../hooks/useDismiss";
+import { anyOpen } from "../layers";
 import { EMPTY } from "../../lib/format";
 
 function saveCsv(filename: string, content: string) {
@@ -520,31 +522,46 @@ function ImportConfirm({
   // Cancel is the bar's first button.
   useEffect(() => rowRef.current?.querySelector("button")?.focus(), []);
   return (
-    <div className="confirm-row import-confirm" ref={rowRef}>
+    // Escape takes the Cancel path; not while the import runs, nor while a dialog owns
+    // Escape (ADR 0173).
+    <div
+      className="confirm-row import-confirm"
+      ref={rowRef}
+      onKeyDown={(e) => {
+        if (isEscape(e) && !importing && !anyOpen()) onCancel();
+      }}
+    >
       <div className="confirm-row-content">
         {messages.map((m, k) => (
           <span key={k} className="confirm-msg" id={`${id}-${k}`}>
             {m}
           </span>
         ))}
-        <Button
-          variant="ghost"
-          disabled={importing}
-          aria-describedby={describedBy}
-          onClick={onCancel}
-        >
-          {t.common.cancel}
-        </Button>
-        <Button
-          variant="danger"
-          disabled={importing}
-          aria-describedby={describedBy}
-          onClick={onConfirm}
-        >
-          {counts.updated > 0
-            ? p.confirmOverwrite(counts.updated, counts.added + counts.updated)
-            : p.confirmReplace}
-        </Button>
+        {/* One group, so the two buttons wrap together. */}
+        <span className="import-confirm-buttons">
+          <Button
+            variant="ghost"
+            disabled={importing}
+            aria-describedby={describedBy}
+            onClick={onCancel}
+          >
+            {t.common.cancel}
+          </Button>
+          <Button
+            variant="danger"
+            className="filled"
+            disabled={importing}
+            aria-describedby={describedBy}
+            onClick={onConfirm}
+          >
+            {counts.updated > 0
+              ? p.confirmOverwrite(
+                  counts.updated,
+                  counts.added + counts.updated,
+                )
+              : p.confirmReplace}
+          </Button>
+        </span>
       </div>
     </div>
   );
