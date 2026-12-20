@@ -4,7 +4,7 @@ import { describe, it, expect } from "vitest";
 import { checkInputRules } from "../../state/restoreRules";
 import { parseMortgages, parseProperties } from "../csv";
 import { INT_RANGES, type IntRange } from "../../lib/rules";
-import { collectValues, FORM_PARSERS } from "../../ui/model/formParse";
+import { collectValues } from "../../ui/model/formParse";
 import {
   isoDate,
   money,
@@ -122,7 +122,7 @@ describe("every entry point applies INT_RANGES", () => {
           },
         ],
         { [field]: String(n) },
-        { parsers: FORM_PARSERS, blank: () => "blank", invalid: () => "bad" },
+        { blank: () => "blank", invalid: () => "bad" },
       ).errors,
     ).length === 0;
   const restore = (field: Field, n: number) =>

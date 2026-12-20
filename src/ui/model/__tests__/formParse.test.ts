@@ -189,7 +189,6 @@ describe("parseMoney", () => {
 
 describe("collectValues", () => {
   const rules: CollectRules = {
-    parsers: FORM_PARSERS,
     blank: (s) => `required ${s.name}`,
     invalid: (s) => `invalid ${s.kind}`,
   };
