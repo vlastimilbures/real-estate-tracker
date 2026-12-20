@@ -1,24 +1,4 @@
 {
-  "src/ui/model/compare.ts": {
-    "lines": {
-      "Function 'kpiRowSpecs'": 131
-    }
-  },
-  "src/ui/model/financing.ts": {
-    "lines": {
-      "Function 'financingTimeline'": 101
-    }
-  },
-  "src/ui/model/scenarioForm.ts": {
-    "complexity": {
-      "Function 'parseScenarioDraft'": 18
-    }
-  },
-  "src/ui/model/writeError.ts": {
-    "complexity": {
-      "Function 'constraintText'": 15
-    }
-  },
   "src/ui/pages/Guide.tsx": {
     "lines": {
       "Function 'Guide'": 195
