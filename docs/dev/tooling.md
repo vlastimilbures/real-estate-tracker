@@ -60,14 +60,9 @@ only fixes a typo in the log) opts out of both rules with a line
 
 ## The layer map and its baseline
 
-`.dependency-cruiser.cjs` encodes the layer map (ADR 0072, amended by ADR 0171 and
-ADR 0244): the engine may import only `decimal.js`, `src/lib/money.ts` and
-`src/lib/rules.ts` (which imports only lib/money); Tauri calls live in `src/platform`, except
-the SQL plugin, which stays the data adapter's (`src/data/tauriSql.ts`); the UI reaches data,
-import and platform only through `src/state` (the facade modules there); no runtime import
-cycles. State and UI may import _types_ from any layer. ESLint narrows the engine rule: the
-engine takes `Decimal` from `src/lib/money.ts`, never `decimal.js` directly. How the layers
-fit together: [architecture.md](../architecture.md#1-layers-and-data-flow).
+`.dependency-cruiser.cjs` encodes the layer map and forbids runtime import cycles; the rules
+are in [architecture.md §1](../architecture.md#1-layers-and-data-flow). ESLint narrows the
+engine rule: the engine takes `Decimal` from `src/lib/money.ts`, never `decimal.js` directly.
 
 `.dependency-cruiser-known-violations.json` is empty. A **new** violation fails CI. Fix it;
 do not regenerate the baseline to make it pass — on a pull request,

@@ -110,9 +110,9 @@ blank lines and comments not counted) and `complexity`. The limits live in
 | Engine (`src/engine/**/*.ts`) | 60    | 10         |
 
 Functions over a limit when the rules arrived are baselined in `function-size-baseline.json`
-(and `eslint-suppressions.json`). `pnpm lint` fails when a function is new over a limit or a
-listed one grew; when one shrank or is gone, run `pnpm lint:size --update`, which only lowers
-or removes entries. Never add to either file to get a change through: split the function. How
+(and `eslint-suppressions.json`). `pnpm lint` fails when a function is new over a limit, a
+listed one grew, or one shrank or is gone; for the last two, run `pnpm lint:size --update`,
+which only lowers or removes entries. Never add to either file to get a change through: split the function. How
 the baseline works (bags, moves and renames, the base-branch check):
 [the function-size baseline](docs/dev/tooling.md#the-function-size-baseline).
 
@@ -122,14 +122,17 @@ the baseline works (bags, moves and renames, the base-branch check):
   ratios within ±0.0001 of the targets in `.claude/rules/engine-parity.md`. A mismatch is an
   engine bug, not a target to adjust.
 - The regression layers (ADR 0174) and how a target changes are in
-  [engine-parity.md](.claude/rules/engine-parity.md); golden-master updates and the
-  never-skip rule are in [testing.md](docs/dev/testing.md#engine-tests-and-the-golden-master).
+  [engine-parity.md](.claude/rules/engine-parity.md); golden-master updates are in
+  [testing.md](docs/dev/testing.md#engine-tests-and-the-golden-master), and the never-skip
+  rule in [testing.md](docs/dev/testing.md#never-skip-or-weaken-a-test).
 
 ## Decisions
 
 A change to a computed number or other user-visible behaviour needs an accepted ADR in
-[`docs/adr/`](docs/adr/README.md) and a failing test written first (ADR 0001); so does a new
-runtime dependency (ADR 0002). A copy-only change gets a dated entry in
+[`docs/adr/`](docs/adr/README.md) and a failing test written first (ADR 0001). A new runtime
+dependency needs a written justification and the owner's approval (ADR 0002). A copy-only
+change (dictionary text, except accessible names and live-region announcements) needs the
+owner's OK, a failing test and a dated entry in
 [`docs/decisions/wording.md`](docs/decisions/wording.md) instead (ADR 0152). Refactors need
 none. The full process: [Writing a new ADR](docs/adr/README.md#writing-a-new-adr).
 

@@ -43,12 +43,13 @@ Other IDs seen in code comments:
      dictionary keys, not translated strings.
    - A change to a parity target also needs an old → new row in the target change log in
      `.claude/rules/engine-parity.md` (ADR 0003).
-   - A new **runtime** dependency needs a written justification (ADR 0002); dev-only tools
-     are fine without one. Dependabot opens grouped weekly updates: patch and minor upgrades
+   - A new **runtime** dependency needs an ADR with a written justification, accepted by the
+     owner (ADR 0002); dev-only tools are fine without one. Dependabot opens grouped weekly updates: patch and minor upgrades
      of runtime dependencies pass on green CI; a major runtime upgrade gets the owner's
      review in its PR (ADR 0152).
    - Refactors are behaviour-neutral and need no ADR.
-4. Run `pnpm adr:index` to regenerate the index below; `pnpm adr:check` (in CI) fails on a
+4. Run `pnpm adr:index` to regenerate the index below (also after changing an existing
+   ADR's header); `pnpm adr:check` (in CI) fails on a
    stale index or a one-sided link. Never edit the index table by hand.
 5. From ADR 0272 on, every record has `Trigger` and `Likelihood` lines (ADR 0272); a
    `Topic` line is optional and fills the index's Topic column.
@@ -61,9 +62,8 @@ Other IDs seen in code comments:
 7. A round of layout or styling adjustments that changes no rule, limit, stored data or export
    shares one ADR with numbered items. A change to a rule, limit, rejection, stored data or
    export still gets its own (ADR 0272).
-8. Reference the ADR in the commit footer: `Refs: ADR 0071`, and cite it in the
-   `[Unreleased]` section of the changelog
-   ([CONTRIBUTING.md](../../CONTRIBUTING.md#commits-and-pull-requests)).
+8. Reference the ADR in the commit footer: `Refs: ADR 0071`, and cite it, once accepted, in
+   `[Unreleased]` ([the changelog check](../dev/tooling.md#the-changelog-check)).
 
 ```markdown
 # NNNN. Title

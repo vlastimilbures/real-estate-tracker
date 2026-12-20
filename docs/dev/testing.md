@@ -4,6 +4,13 @@ How the test suites are set up and the rules they follow. The gates that run the
 [CONTRIBUTING.md](../../CONTRIBUTING.md#checks); the tooling behind `pnpm lint` and the
 baselines is in [tooling.md](tooling.md).
 
+## Never skip or weaken a test
+
+Never use `.only` / `.skip` / `.todo`, and never weaken an assertion or widen a tolerance to
+pass. Where today's behaviour is known to be wrong, assert today's output with a comment
+citing the debt ID (the issue or roadmap item that tracks it); `it.fails` only with such an
+ID.
+
 ## Git in tests
 
 git sets `GIT_DIR` inside `git rebase --exec` run in a linked worktree and inside some hooks
@@ -85,14 +92,10 @@ the real clock, so a test that calls it mid-test calls `setClock(PINNED_DAY)` ri
 The parity targets, the three regression layers and how a target changes are in
 [engine-parity.md](../../.claude/rules/engine-parity.md).
 
-- A new engine output field shows in the golden master's v2 snapshot as added lines only:
-  update it in the field's own commit (`vitest -u`) and check the diff has no changed or
-  removed line (no tool checks this; the reviewer does). A changed line is a moved number
-  and needs an approved behaviour change (ADR 0001).
-- Never use `.only` / `.skip` / `.todo`, and never weaken an assertion or widen a tolerance
-  to pass. Where today's behaviour is known to be wrong, assert today's output with a
-  comment citing the debt ID (the issue or roadmap item that tracks it); `it.fails` only
-  with such an ID.
+A new engine output field shows in the golden master's v2 snapshot as added lines only:
+update it in the field's own commit (`vitest -u`) and check the diff has no changed or
+removed line (no tool checks this; the reviewer does). A changed line is a moved number and
+needs an approved behaviour change (ADR 0001).
 
 ## Property tests
 

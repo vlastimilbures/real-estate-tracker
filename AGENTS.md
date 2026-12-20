@@ -17,7 +17,8 @@ agent and every human contributor (see [CONTRIBUTING.md](CONTRIBUTING.md)).
 5. [CONTRIBUTING.md#checks](CONTRIBUTING.md#checks): the gates; `pnpm check` runs them.
 6. [docs/architecture.md](docs/architecture.md): data flow, startup, the write path and
    the error model, with the current rule per area.
-7. [docs/adr/README.md](docs/adr/README.md): the index of decisions.
+7. [docs/adr/README.md](docs/adr/README.md): the index of decisions and the decision process
+   ([Writing a new ADR](docs/adr/README.md#writing-a-new-adr)).
 
 ## Not auto-loaded outside Claude Code
 

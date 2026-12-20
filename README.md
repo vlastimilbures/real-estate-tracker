@@ -350,7 +350,9 @@ each one owns.
 | [docs/model-limitations.md](docs/model-limitations.md) | What the figures mean and what the model leaves out                 |
 | [docs/data-safety.md](docs/data-safety.md)             | Data locations, backup, restore and recovery after a failed upgrade |
 | [docs/csv-import.md](docs/csv-import.md)               | CSV import: columns, examples, matching and all-or-nothing rules    |
-| [CONTRIBUTING.md](CONTRIBUTING.md)                     | Setup, checks, commit style, decision process                       |
+| [CONTRIBUTING.md](CONTRIBUTING.md)                     | Setup, checks, commit style, decision summary                       |
+| [docs/dev/testing.md](docs/dev/testing.md)             | How the test suites work                                            |
+| [docs/dev/tooling.md](docs/dev/tooling.md)             | Lint, changelog and baseline tooling behind the checks              |
 
 ## License
 
