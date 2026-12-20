@@ -299,7 +299,7 @@ and check the file in a text editor. The app does not convert these files itself
 - **Mortgage draws, completion date and interest-only period** of a development loan — set
   them in the mortgage form.
 - **Prepayments and maturity changes** of a mortgage block — enter them in the mortgage form
-  (ADR 0109).
+  (ADR 0273 §1).
 - **Active/inactive state** of a property.
 - The **funding note** of a property — set it in the property form.
 

@@ -125,7 +125,7 @@ work still to do is in the [roadmap](roadmap.md).
   assumptions, covers the loan's whole remaining life and is not net of fees (ADR 0116).
   It is shown only when a prepayment repaid some principal.
   A prepayment that shortens the term keeps today's instalment (or one already agreed for
-  the next payment) and sizes the new term at the next payment's rate (ADR 0179). At a fixation end that rate is the
+  the next payment) and sizes the new term at the next payment's rate (ADR 0273 §3). At a fixation end that rate is the
   new one: if today's instalment cannot repay the rest by the maturity at the new rate,
   the maturity stays, the instalment is recalculated to it as with "lower the instalment",
   and the property page warns. A bank may offer other terms at a fixation end; enter them as a new
@@ -143,7 +143,7 @@ work still to do is in the [roadmap](roadmap.md).
   the tranches dated on or before it, and never a tranche dated after the projection start
   (ADR 0129).
   See [SPEC §4.4](../SPEC.md#44-monthly-amortization-the-engine-within-the-engine) and
-  ADR 0109.
+  ADR 0273.
 - **The maturity check uses the contract term.** The implied-maturity warning compares the
   term or instalment you entered with the contract maturity date. It ignores prepayments
   and maturity changes, which move the maturity on purpose (ADR 0116).
@@ -168,7 +168,7 @@ work still to do is in the [roadmap](roadmap.md).
 - **The snapshot does not renew it.** The Dashboard for today, or for a date close to the
   projection start, shows the rent of the lease in force on that date, without indexation,
   and no rent after the last lease ends.
-- **The Data check flags a lease end only when no later lease is entered** (ADR 0118). A gap
+- **The Data check flags a lease end only when no later lease is entered** (ADR 0275 §2). A gap
   between two entered leases is not flagged until a date inside the gap, when the check shows
   no lease in force.
 - **Overlapping leases from before ADR 0163 are read two ways.** The app no longer writes

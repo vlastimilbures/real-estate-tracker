@@ -38,11 +38,11 @@ are closed, every work issue included.
   so "repay 500,000 at the next fixation end" vs "keep the cash" cannot be compared side by
   side: scenarios change only Assumptions, and a prepayment belongs to one loan. Today: add it,
   read the KPIs and interest saved, then delete it. Belongs with per-property scenario
-  overrides. (#158, decided: ADR 0109)
+  overrides. (#158, decided: ADR 0273 §1)
 - **More Czech mortgage features.** The annual partial-prepayment allowance, a per-loan payment
   day and first partial-month interest. Designed but not built:
   [`docs/design/czech-mortgage-extensions.md`](design/czech-mortgage-extensions.md) §§2–4.
-  One-off prepayments and maturity changes shipped with #32 (ADR 0109).
+  One-off prepayments and maturity changes shipped with #32 (ADR 0273).
 - **Multi-currency.** Each record keeps its own currency, a reporting currency is set in
   Settings, and FX rates are entered or imported by hand to stay offline. This needs a scope ADR
   first, covering four decisions: single currency vs display conversion vs true multi-currency;
@@ -59,7 +59,7 @@ are closed, every work issue included.
   the percentage maintenance allowance.
 - **Optional property details.** Notes, parking spaces, a structured category and layout,
   building year, floor and energy rating, and the source of each valuation (the Data check, ADR
-  0118, could then name it). Ownership share comes later, because it changes how debt, costs and
+  0275 §5, could then name it). Ownership share comes later, because it changes how debt, costs and
   income are attributed.
 - **Sort and search on lists.** Sortable columns and search on Properties and Scenarios for
   larger portfolios.
