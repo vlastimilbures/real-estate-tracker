@@ -132,7 +132,8 @@ still describe it. Which document owns what is listed in
   line break: the check names the file, the line and the superseding record, which the doc
   cites instead (an ADR superseded only in part stays citable; code comments are not
   checked for this). The append-only history keeps its ids: the ADRs (`docs/adr`),
-  `docs/decisions/wording.md`, the review records in `docs/reviews` and `CHANGELOG.md`.
+  `docs/decisions/` (the wording log), the review records in `docs/reviews` and
+  `CHANGELOG.md`.
 - **Coverage floors** live in `coverage-floors.json` (per folder, lines and branches), the one
   place Vitest and `scripts/check-coverage-ratchet.mjs` read them from. Never lower one to
   pass. On a PR, `pnpm test:coverage` and `pnpm coverage:ratchet` fail only when a folder's

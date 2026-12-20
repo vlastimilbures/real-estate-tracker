@@ -10,8 +10,10 @@
 // the capture README, the Claude rules and skills) are read whole; the append-only history
 // (ADRs, the wording log, review records, the changelog) is not. A living doc must also not
 // cite an ADR whose status is "Superseded by NNNN": it cites the record that states the
-// rule now (a cite split across a line break counts). Code comments may (owner decision). Tests are out of scope: their comments name cases, not
-// decisions. The reference models and the capture harness are read for ids and ADRs.
+// rule now (a cite split across a line break counts; like the ADR-exists rule, it reads
+// backtick code spans too). Code comments may (owner decision). Tests are out of scope:
+// their comments name cases, not decisions. The reference models and the capture harness
+// are read for ids and ADRs.
 import { spawnSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, realpathSync } from "node:fs";
 import { join, relative, sep } from "node:path";
@@ -61,7 +63,7 @@ const TOP_FILES = [
 const AGENT_DOC = /^\.claude\/(?:rules\/[^/]+\.md|skills\/.+\/SKILL\.md)$/;
 const IS_TEST = /\.test\.tsx?$/;
 /** The append-only history under docs: kept as written. */
-const DOC_HISTORY = /^docs\/(?:adr\/|reviews\/|decisions\/wording\.md$)/;
+const DOC_HISTORY = /^docs\/(?:adr\/|reviews\/|decisions\/)/;
 
 /** App source: .ts, .tsx and .css under src and .rs under src-tauri/src, without tests
  *  and test support. Every rule applies, the issue rule included. */
@@ -180,7 +182,8 @@ export function commentsOf(text, path) {
   return path.endsWith(".css") ? cssComments(text) : codeComments(text, path);
 }
 
-/** Cites of a superseded ADR in a living doc, each on the line its `ADR` starts. */
+/** Cites of a superseded ADR in a living doc, each on the line its `ADR` starts. Code
+ *  spans are not skipped, as for the ADR-exists rule. */
 function supersededCites(text, path, superseded) {
   if (!path.endsWith(".md") || !isIdsOnly(path)) return [];
   return [...text.matchAll(ADR_CITE_WRAPPED)].flatMap((m) => {

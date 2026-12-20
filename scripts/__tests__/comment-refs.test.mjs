@@ -221,8 +221,44 @@ describe("superseded ADRs in the living docs", () => {
     expect(inScope(path)).toBe(false);
   });
 
-  it("leaves code comments alone", () => {
-    expect(cites("// the old rule (ADR 0049)", "src/x.ts")).toEqual([]);
+  it.each([
+    "src/engine/__tests__/reference/mortgageReference.ts",
+    "ux-capture/helpers.ts",
+  ])(
+    "leaves code comments alone, even where ADR cites are read (%s)",
+    (path) => {
+      expect(cites("// the old rule (ADR 0049)", path)).toEqual([]);
+    },
+  );
+
+  it("is wired into the repository check", () => {
+    const root = mkdtempSync(join(tmpdir(), "superseded-check-"));
+    try {
+      const files = {
+        "docs/adr/0049-old.md": "# 0049\n\n- Status: Superseded by 0226\n",
+        "docs/adr/0226-new.md": "# 0226\n\n- Status: Accepted\n",
+        "docs/kept.md": "See ADR\n0049.\n",
+        "src-tauri/build.rs": "",
+        "README.md": "",
+        "CONTRIBUTING.md": "",
+        "SPEC.md": "",
+      };
+      for (const [f, text] of Object.entries(files)) {
+        mkdirSync(dirname(join(root, f)), { recursive: true });
+        writeFileSync(join(root, f), text);
+      }
+      execFileSync("git", ["init", "-q"], { cwd: root, env: cleanGitEnv() });
+      expect(check(root).problems).toEqual([
+        {
+          path: "docs/kept.md",
+          line: 1,
+          message:
+            "ADR 0049 is superseded by ADR 0226: cite the current record",
+        },
+      ]);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
   });
 
   it("reads the agent docs and the security policy", () => {
