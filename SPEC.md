@@ -101,8 +101,8 @@ AcquisitionFunding { ownCash?, transactionCosts?, initialWorks?: Money, note? }
 
 MortgageDraw { date: IsoDate, amount: Money }     // additional principal tranche (> 0)
 MortgagePrepayment { date, amount: Money, effect: "lowerInstalment" | "shortenTerm",
-                     fee?: Money }               // extra principal repaid (> 0), ADR 0109
-LoanRecast { date, maturity } | { date, instalment: Money }  // new maturity, ADR 0109
+                     fee?: Money }               // extra principal repaid (> 0), ADR 0273 §1
+LoanRecast { date, maturity } | { date, instalment: Money }  // new maturity, ADR 0273 §4
 
 MortgageBlock = PlainLoan | DevelopmentLoan
   common: { id, propertyId, startDate, initialPrincipal, fixationYears,
@@ -142,7 +142,7 @@ ADR 0036). The codes: `INVALID_DATE`, `NON_FINITE_NUMBER`, `NEGATIVE_AMOUNT`,
 `SHOCK_OUT_OF_RANGE`, `GROWTH_OUT_OF_RANGE`, `SHOCKED_RATE_OUT_OF_RANGE`,
 `SHOCKED_INFLATION_OUT_OF_RANGE`, `ASOF_BEFORE_BASEDATE`, `NON_POSITIVE_PREPAYMENT`,
 `EVENT_BEFORE_START`, `EVENT_AFTER_SCHEDULE_END`, `INVALID_RECAST`, `INVALID_RECAST_MATURITY`,
-`RECAST_INSTALMENT_BEFORE_COMPLETION`. Loan events (ADR 0109, ADR 0116): a prepayment
+`RECAST_INSTALMENT_BEFORE_COMPLETION`. Loan events (ADR 0273 §7): a prepayment
 amount above 0; a prepayment or recast after its block's start and before its schedule end; a
 recast that sets exactly one of a maturity and an instalment; a recast maturity that leaves the next payment, stays within the term cap and, on a development
 loan, falls after the completion's payment; a recast instalment above 0 and dated after the
@@ -367,7 +367,7 @@ table and its export show `dueDate`.
   `refinanced`, apart from `drawn` (ADR 0130); a tranche the successor draws in that month
   stays in `drawn`.
 
-**Prepayments and recasts** (ADR 0109), on plain and development loans:
+**Prepayments and recasts** (ADR 0273), on plain and development loans:
 
 - Each event follows the **first payment due on or after its date**, counted on the loan's
   own due dates, so moving baseDate does not move it. The one exception (ADR 0116) is an
@@ -388,7 +388,7 @@ table and its export show `dueDate`.
   to pay; else, when that payment owes a re-amortization, the annuity of the balance before
   the prepayments over the payments left; else this payment's instalment, a rate change or
   tranche on the next payment not anticipated) and sets the maturity to the payment plus
-  `ceil(NPER)` at the next payment's rate (ADR 0179).
+  `ceil(NPER)` at the next payment's rate (ADR 0273 §3).
   The maturity never moves later: when that instalment does not repay the loan by it, the
   term stays and the outcome reports `PREPAYMENT_TERM_NOT_SHORTENED`. During interest-only
   both effects are the same.
@@ -440,7 +440,7 @@ committedDraws + refinanced`. It also carries `undrawnDebt` (committedDebt − b
 
 Aggregate monthly interest / principal / debt-service / draws / prepaid / prepayment fees /
 year-end balance for the annual projection. Prepaid principal and its fees are owner cash
-outside debt service, net cash flow and DSCR (ADR 0109).
+outside debt service, net cash flow and DSCR (ADR 0273 §10).
 
 ### 4.5 Annual projection (Year 0 … horizon)
 
@@ -580,7 +580,7 @@ debt, committed debt) for every property; when every loan retires within the hor
   shown "—"); with equity₀ > 0 a multiple keeps its sign (ADR 0126). Net worth leaves out
   cash taken out or paid in over the horizon; cumulative cash to owner shows it (ADR 0186).
 - **Cumulative cash to owner** (Years 1…N; ADR 0161) — net cash flow net of acquisition
-  outflows, refinance cash, prepayments with their fees (ADR 0109) and debt service paid
+  outflows, refinance cash, prepayments with their fees (ADR 0273 §10) and debt service paid
   before a future purchase (ADR 0124): Σ_{t=1..N} cashToOwner_t, where cashToOwner_t =
   netCF_t − cashOutside_t and cashOutside_t = acquisition outflow_t − net refinance
   cash_t + prepaid_t + prepayment fees_t + pre-purchase debt service_t
@@ -911,7 +911,7 @@ offline badge, and controls for language and theme.
    their exact value as a tooltip. **Cash invested** (ADR 0119 §9) is the recorded own cash of the
    active properties in the filter, future buys included, shown only when every one of them
    has it; the real lens labels it nominal.
-   A **Data check** panel (ADR 0118) lists, at the snapshot date, the inputs the engine
+   A **Data check** panel (ADR 0275) lists, at the snapshot date, the inputs the engine
    falls back on: under "Needs attention" a valuation more than 12 months old (used as
    entered, not grown to the projection start), no valuation (purchase price grown since the
    purchase, ADR 0181), a last lease that ended (no rent in the snapshot, renewed in the
@@ -921,7 +921,7 @@ offline badge, and controls for language and theme.
    defaults" the portfolio growth, blank holding-cost fields and own cash at purchase not
    recorded (Cash invested unknown; for a property bought after the base date the down
    payment is derived, ADR 0119). The panel is the last section of the Dashboard (ADR
-   0206): a summary row with the two counts, then the findings grouped by problem, one line
+   0275 §6): a summary row with the two counts, then the findings grouped by problem, one line
    stating it once and a chip per affected property (its age, date or price) that links to the
    property section (or form) that fixes it; the own-cash chip opens the form with its
    Acquisition section open. When something needs attention the page title shows an amber
@@ -977,8 +977,8 @@ offline badge, and controls for language and theme.
    and the acquisition loan, if any, then "costs, works and own cash are not recorded")
    with **Record funding**, which opens the form at its Acquisition section (ADR 0209).
    A section nav lists Overview, Records, Financing, Acquisition, Holding costs, Projection,
-   Amortization and, last, Data check (the property's own findings, ADR 0118); the
-   current rule is ADR 0274.
+   Amortization and, last, Data check (the property's own findings, ADR 0275 §5);
+   the current rule is ADR 0274.
    The mortgage form edits each block's prepayments (date, amount, effect, optional fee) and
    maturity changes (date, then a new maturity or a new instalment) as rows; saving replaces
    the stored events (ADR 0116 §11). An event the schedule clamps, ignores or drops (for
@@ -1032,5 +1032,5 @@ rewrites.
 Czech mortgage features flagged but **not modelled** (ADR 0004), with design notes and a
 build order in `docs/design/czech-mortgage-extensions.md`: the annual penalty-free
 prepayment allowance, the loan's payment day, and first partial-month interest. One-off
-prepayments and recasts are modelled (ADR 0109). Also backlog: auto-converting Czech-Excel CSV files (ADR 0049), a read-only history
+prepayments and recasts are modelled (ADR 0273). Also backlog: auto-converting Czech-Excel CSV files (ADR 0049), a read-only history
 view before the Projection start (ADR 0019), App Sandbox (ADR 0063).

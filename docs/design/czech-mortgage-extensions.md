@@ -1,6 +1,6 @@
 # Czech mortgage extensions — design notes (ADR 0004)
 
-Status: design only (ADR 0004) for §§2–4. §1 is built: see ADR 0109, ADR 0116 and SPEC §4.4.
+Status: design only (ADR 0004) for §§2–4. §1 is built: see ADR 0273 and SPEC §4.4.
 Written on 2026-10-01 against the engine after the 2026 refactors. The source outline and the
 Czech practice checklist were in the retired refactor archive (ADR 0081).
 
@@ -23,7 +23,7 @@ sources (the direct fetch of Act No. 257/2016 Coll. returned HTTP 403).
 | Calendar              | `loan/calendar.ts` `paymentOffset`, `lastPaymentDue`, `rateOfPayment` (rate on due date `EDATE(start, p)`, ADR 0021); `src/engine/dates.ts` `edate`, `lastGridMonthOnOrBefore`                                                                                                                                                                             |
 | Grid-bucketed events  | `loan/calendar.ts` `bucketDraws` (tranches → grid month), feeding `newDebtByMonth`, declared in `loan/pay.ts` and filled in `loan/grid.ts`                                                                                                                                                                                                                 |
 | Refinance chain       | `loan/blockChain.ts` `selectBlock`, `blockChain` / `chainLinks` (each block with its successor), the successor rules `afterSuccessor` (dated after the successor's start: never drawn or applied), `replacedOnOrBefore` and `replacedByMonth`; `loan/chain.ts` `spliceSuccessor` (handover row, `Refinance { month, paidOff, drawn }`), `propertySchedule` |
-| Row fields            | `AmortizationRow` in `src/engine/types.ts` (`month`, `date`, `dueDate`, `ratePa`, `instalment`, `interest`, `principal`, `drawn`, `refinanced`, `prepaid`, `prepaymentFee`, `endBalance`); identity `end = prev − principal − prepaid + drawn + refinanced` (ADR 0109, ADR 0130)                                                                           |
+| Row fields            | `AmortizationRow` in `src/engine/types.ts` (`month`, `date`, `dueDate`, `ratePa`, `instalment`, `interest`, `principal`, `drawn`, `refinanced`, `prepaid`, `prepaymentFee`, `endBalance`); identity `end = prev − principal − prepaid + drawn + refinanced` (ADR 0273 §3, ADR 0130)                                                                        |
 | Projection            | `src/engine/yearGrid.ts` `yearSlice` (sums a year's rows); `src/engine/projections.ts` `buildYearRow`; `ProjectionYear.draws`                                                                                                                                                                                                                              |
 | KPIs / IRR cash flows | `src/engine/kpis.ts` `leveredCashFlows`, `principalRepaidInHorizon`; `src/engine/ownerCash.ts` `acquisitionOutflows`, `refinanceCash` (cash outside the projection rows)                                                                                                                                                                                   |
 | Term and maturity     | `src/engine/loanTerm.ts` `termMonths` (ADR 0008), `scheduleMonths`; `src/engine/loanChecks.ts` `impliedMaturity` / `maturityMismatch` (ADR 0029); `currentBalance` (closed-form FV; deleted from the engine by ADR 0235, now test-only in `src/engine/__tests__/support/closedForm.ts`)                                                                    |
@@ -40,22 +40,22 @@ stay byte-identical. That is the first test of each feature.
 
 ## 1. Penalty-free prepayment at fixation end
 
-**Built** (ADR 0109, ADR 0116; SPEC §4.4). One-off prepayments, with an effect of
+**Built** (ADR 0273; SPEC §4.4). One-off prepayments, with an effect of
 `lowerInstalment` or `shortenTerm` and an optional entered fee, are data on a loan block, on
 plain and development loans, together with maturity changes (recasts). The user story ("at my
 next fixation end I want to repay 500,000 Kč…") is answered per property by the KPIs and the
 interest saved. Where the build differs from the original design:
 
-- No `kind` field: a prepayment is not tagged as fixation-end or allowance (ADR 0109 §1).
+- No `kind` field: a prepayment is not tagged as fixation-end or allowance (ADR 0273 §1).
 - Stored by migration v9, not v7.
 - `EVENT_BEFORE_START` (shared with recasts), not `PREPAYMENT_BEFORE_START`; an event after
   the schedule's end is `EVENT_AFTER_SCHEDULE_END`.
 - A prepayment before a development loan's completion is allowed, not rejected: during
-  interest-only both effects lower the payment (ADR 0109 §5).
-- The `shortenTerm` example (b) is replaced by ADR 0179's hand-checked case (it sizes the
+  interest-only both effects lower the payment (ADR 0273 §3).
+- The `shortenTerm` example (b) is replaced by the hand-checked case of ADR 0273 §3 (it sizes the
   shorter term at the next payment's rate).
 - Prepayments are owner cash outside net cash flow and DSCR; cumulative cash flow and the IRR
-  subtract them with their fees (ADR 0109 §11).
+  subtract them with their fees (ADR 0273 §10).
 - Not built: the scenario rule "repay X at the next fixation end" (`prepayAtRefix` on
   Assumptions). Scenarios change only Assumptions and a prepayment belongs to one loan, so
   the what-if waits for per-property scenario overrides (#158).
@@ -178,7 +178,7 @@ balance — make it an option only if a statement shows it).
 
 ## 5. Recommended order
 
-1. **Prepayment at fixation end.** Built (ADR 0109, ADR 0116).
+1. **Prepayment at fixation end.** Built (ADR 0273).
 2. **Annual allowance (S).** Validation and windows on top of feature 1.
 3. **Per-loan payment day (M).** Calendar-only change; needed before feature 4 is exact.
 4. **First partial-month interest (M, or S after 3).** Only affects future loans and tranches;

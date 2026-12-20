@@ -21,7 +21,7 @@ apply to human and AI-assisted changes alike.
    husky git hooks.
 4. `pnpm tauri dev` runs the app. It opens the real database in
    `~/Library/Application Support/com.bures.realestate-tracker/`: if you keep real data there,
-   **export a backup first** (Settings → Backup & Restore). There is no separate development database (ADR 0012).
+   **export a backup first** (Settings → Backup & Restore). There is no separate development database.
 
 For UI work without touching the real database, `pnpm ux:capture` renders every screen in
 a plain browser against an in-memory, synthetic seed (sql.js, frozen clock) and runs an axe
