@@ -83,23 +83,51 @@ describe("the as-of marker (ADR 0286)", () => {
     expect(line?.getAttribute("stroke")).toBe("var(--ink-soft)");
     expect(line?.getAttribute("stroke-width")).toBe("1");
     expect(line?.getAttribute("stroke-dasharray")).toBeNull();
-    expect(container.querySelector(".asof-marker text")?.textContent).toBe(
-      "2030",
-    );
+    const label = container.querySelector(".asof-marker text");
+    expect(label?.textContent).toBe("2030");
+    // A halo in the card's colour keeps the year legible over a bar or a line.
+    expect(label?.getAttribute("paint-order")).toBe("stroke");
+    expect(label?.getAttribute("stroke")).toBe("var(--surface)");
+    expect(label?.getAttribute("stroke-width")).toBe("3");
   });
 
-  it("the legend names it with the As-of picker's label and a solid line", () => {
+  it.each([
+    [2027, "start", 1],
+    [2031, "end", -1],
+  ] as const)(
+    "at %i the label is anchored %s, on that side of the line",
+    (year, anchor, side) => {
+      const { container } = card(year);
+      const x1 = Number(
+        container.querySelector(".asof-marker line")?.getAttribute("x1"),
+      );
+      const label = container.querySelector(".asof-marker text");
+      expect(label?.getAttribute("text-anchor")).toBe(anchor);
+      expect(Math.sign(Number(label?.getAttribute("x")) - x1)).toBe(side);
+    },
+  );
+
+  it("the legend names it with the As-of picker's label and a vertical solid line", () => {
     const { container } = card(2030);
-    expect(legendText(container)).toContain(en.common.asOfLabel);
-    const entry = [...container.querySelectorAll(".legend > span")].find(
+    const entries = [...container.querySelectorAll(".legend > span")];
+    const entry = entries.find(
       (s) => s.textContent?.trim() === en.common.asOfLabel,
     );
-    const swatch = entry?.querySelector("svg line");
-    expect(swatch?.getAttribute("stroke")).toBe("var(--ink-soft)");
-    expect(swatch?.getAttribute("stroke-dasharray")).toBeNull();
+    const lines = entry?.querySelectorAll("svg line") ?? [];
+    expect(lines).toHaveLength(1);
+    const swatch = lines[0]!;
+    expect(swatch.getAttribute("stroke")).toBe("var(--ink-soft)");
+    expect(swatch.getAttribute("stroke-dasharray")).toBeNull();
+    // Vertical, like the line it names, not a series' horizontal key.
+    expect(swatch.getAttribute("x1")).toBe(swatch.getAttribute("x2"));
+    expect(entry?.querySelector("path")).toBeNull();
+    const seriesSwatch = entries[0]!.querySelector("svg line")!;
+    expect(seriesSwatch.getAttribute("y1")).toBe(
+      seriesSwatch.getAttribute("y2"),
+    );
   });
 
-  it("a one-series chart shows the legend while the line is drawn", () => {
+  it("a one-series bar chart's legend is the As-of entry alone (green and red bars)", () => {
     const { container } = render(
       <ChartCard
         title="Net cash flow"
@@ -110,7 +138,26 @@ describe("the as-of marker (ADR 0286)", () => {
         asOfYear={2030}
       />,
     );
-    expect(legendText(container)).toContain(en.common.asOfLabel);
+    const entries = [...container.querySelectorAll(".legend > span")].map((s) =>
+      s.textContent?.trim(),
+    );
+    expect(entries).toEqual([en.common.asOfLabel]);
+  });
+
+  it("a one-series line chart keeps its key beside the As-of entry", () => {
+    const { container } = render(
+      <ChartCard
+        title="LTV"
+        kind="pct"
+        rows={rows}
+        series={series.slice(0, 1)}
+        asOfYear={2030}
+      />,
+    );
+    const entries = [...container.querySelectorAll(".legend > span")].map((s) =>
+      s.textContent?.trim(),
+    );
+    expect(entries).toEqual(["Value", en.common.asOfLabel]);
   });
 
   it("without a marker year: no line and no legend entry", () => {

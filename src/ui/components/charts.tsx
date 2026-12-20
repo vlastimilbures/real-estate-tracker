@@ -123,6 +123,10 @@ function asOfLine(year: number, rows: readonly Record<string, unknown>[]) {
           y={(viewBox?.y ?? 0) + ASOF_LABEL_DROP}
           textAnchor={left ? "end" : "start"}
           fill={MARKER_COLOR}
+          // A halo in the card's colour keeps the year legible over a bar or a line.
+          paintOrder="stroke"
+          stroke="var(--surface)"
+          strokeWidth={3}
         >
           {year}
         </text>
@@ -134,6 +138,29 @@ function asOfLine(year: number, rows: readonly Record<string, unknown>[]) {
 const ASOF_LABEL_GAP = 7;
 /** The label's baseline under the plot's top edge. */
 const ASOF_LABEL_DROP = 10;
+
+/** The as-of marker's key (ADR 0286 §4): one vertical solid line, like the marker
+ *  itself, so it reads neither as a series nor as a dashed reset marker. */
+function AsOfSwatch() {
+  return (
+    <svg
+      className="series-swatch"
+      width={16}
+      height={10}
+      aria-hidden="true"
+      focusable="false"
+    >
+      <line
+        x1={8}
+        y1={0}
+        x2={8}
+        y2={10}
+        stroke={MARKER_COLOR}
+        strokeWidth={1.5}
+      />
+    </svg>
+  );
+}
 
 /** The key's shape: a line, or a bar series' square. */
 type SwatchShape = "line" | "square";
@@ -255,8 +282,7 @@ export function ChartCard({
   const [asTable, setAsTable] = useState(false);
   // Markers are drawn on a line chart only (ADR 0210).
   const marked = shape.type === "lines" && (shape.markers?.length ?? 0) > 0;
-  const showLegend =
-    legend ?? (series.length > 1 || marked || asOfYear !== undefined);
+  const keyed = legend ?? (series.length > 1 || marked);
   // A signed chart plots its first series only (SignedBody).
   const plotted = shape.type === "signed" ? series.slice(0, 1) : series;
   const axes = chartAxes(
@@ -309,9 +335,9 @@ export function ChartCard({
           </ResponsiveContainer>
         </SurfaceLabel.Provider>
       )}
-      {showLegend && !asTable && (
+      {(keyed || asOfYear !== undefined) && !asTable && (
         <ChartLegend
-          series={series}
+          series={legendSeries(shape, series, keyed)}
           swatch={swatchOf(shape)}
           marked={marked}
           asOf={asOfYear !== undefined}
@@ -319,6 +345,17 @@ export function ChartCard({
       )}
     </div>
   );
+}
+
+/** The series a legend keys. The as-of marker adds a legend to a one-series chart
+ *  (ADR 0286 §4); a signed chart's bars are green and red, so a one-colour key would
+ *  misname them and it shows the As-of entry alone. */
+function legendSeries(
+  shape: ChartShape,
+  series: readonly SeriesDef[],
+  keyed: boolean,
+): readonly SeriesDef[] {
+  return keyed || shape.type !== "signed" ? series : [];
 }
 
 /** The card's legend: the series, then the reset markers (ADR 0210) and the as-of
@@ -349,7 +386,7 @@ function ChartLegend({
       )}
       {asOf && (
         <span>
-          <SeriesSwatch color={MARKER_COLOR} /> {t.common.asOfLabel}
+          <AsOfSwatch /> {t.common.asOfLabel}
         </span>
       )}
     </div>

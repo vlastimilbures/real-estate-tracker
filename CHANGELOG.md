@@ -17,7 +17,8 @@ engine without the form, and remove it when the last part lands.
 
 - With **As of** set past the first projection year, every chart on the **Dashboard** and
   on **Property detail** marks that year with a thin solid line labelled with the calendar
-  year, and the legend names it "As of". Today, and a date in the first year, draw no line.
+  year, and the legend names it "As of". There is no line while the as-of date, today
+  included, is in the first projection year.
   The dashed rate-reset markers stay as they are; tooltips and chart tables do not change
   (ADR 0286, #779).
 - **Record editors mark the row being edited**: a petrol-washed row with a petrol edge,

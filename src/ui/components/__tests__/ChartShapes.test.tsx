@@ -447,3 +447,38 @@ describe("the bar swatch", () => {
     expect(svg.getAttribute("aria-hidden")).toBe("true");
   });
 });
+
+// ADR 0286 §6: the as-of marker leaves the tooltip as it is.
+describe("the tooltip with an as-of marker (ADR 0286)", () => {
+  const rows = [2026, 2027, 2028].map((calendarYear, year) => ({
+    year,
+    calendarYear,
+    value: 5_000_000 + year * 100_000,
+    debt: 3_000_000 - year * 100_000,
+  }));
+  const series = [
+    { key: "value", name: "Value", color: "red" },
+    { key: "debt", name: "Debt", color: "blue" },
+  ];
+  const tip = (asOfYear: number | undefined) => {
+    render(
+      <ChartCard
+        title="Value"
+        kind="czk"
+        rows={rows}
+        series={series}
+        asOfYear={asOfYear}
+      />,
+    );
+    return hover([
+      { dataKey: "debt", value: 2_900_000 },
+      { dataKey: "value", value: 5_100_000 },
+    ]).innerHTML;
+  };
+
+  it("lists the same rows with and without it", () => {
+    const without = tip(undefined);
+    expect(without).toContain("Value");
+    expect(tip(2027)).toBe(without);
+  });
+});

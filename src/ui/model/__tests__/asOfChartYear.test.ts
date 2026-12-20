@@ -11,8 +11,14 @@ const basisAt = (asOf: Date, isToday = false) =>
   asOfView({ baseDate, asOf }, isToday);
 
 describe("asOfChartYear (ADR 0286)", () => {
-  it("is none today", () => {
+  it("is none while the as-of date, today included, is in year 0", () => {
     expect(asOfChartYear(basisAt(baseDate, true))).toBeUndefined();
+  });
+
+  it("is base year + 1 for Today once today rounds to Y1, as the KPI band reads it (ADR 0150 §2)", () => {
+    const basis = basisAt(isoDate("2027-01-07"), true);
+    expect(asOfChartYear(basis)).toBe(2027);
+    expect(basisCaption(en, basis)).toContain("2027");
   });
 
   it("is none for a date in year 0 (records in force on that date)", () => {
