@@ -338,7 +338,7 @@ describe("ci.yml runs every gate (read only; #459 owns the workflow)", () => {
       s["continue-on-error"] = true;
     });
     expect(ciProblems(step)).toEqual([
-      "a step in frontend-checks has continue-on-error",
+      "a step in frontend-static has continue-on-error",
     ]);
     const job = structuredClone(ci);
     job.jobs.rust["continue-on-error"] = true;

@@ -22,12 +22,13 @@ concurrency:
 
 jobs:
   # ── Frontend: TypeScript, lint, formatting, unit tests ────────────────────
-  # Three parallel jobs; the required check "Frontend (…)" below passes only if all three
+  # Four parallel jobs: the static checks and the build, the tests with coverage, and the
+  # tests in two time zones. The required check "Frontend (…)" below passes only if all four
   # pass.
   # The aggregates run unless the run is cancelled: a skipped required check would count as
   # passed, so a failed job must fail them, not skip them.
-  frontend-checks:
-    name: Frontend checks and coverage
+  frontend-static:
+    name: Frontend static checks and build
     if: github.event_name == 'push' || !github.event.pull_request.draft
     runs-on: ubuntu-latest
 
@@ -73,16 +74,6 @@ jobs:
       - name: Audit production dependencies
         run: pnpm audit --prod --audit-level=high
 
-      # Full suite, parity tests included, + per-folder coverage ratchet (floors in
-      # coverage-floors.json).
-      - name: Test with coverage thresholds
-        run: pnpm test:coverage
-
-      # Fails only on a broken floor or a floor whose glob matches nothing; the nightly run
-      # lists the floors to raise (scripts/check-coverage-ratchet.mjs, #499).
-      - name: Coverage floors hold
-        run: pnpm coverage:ratchet
-
       # Only the production build exercises Rolldown chunking, `?url` asset imports and the
       # dead-code elimination that keeps the E2E-only sql.js (src/e2e/browserSql.ts) out of
       # the app bundle; otherwise a break shows up only at release time (#161).
@@ -98,6 +89,28 @@ jobs:
             echo "::error::sql.js reached dist/assets; src/e2e/browserSql.ts is for E2E only"
           fi
           [[ $status == 1 ]]
+
+  # The longest frontend job, so it runs beside the static checks, not after them.
+  frontend-tests:
+    name: Frontend tests and coverage
+    if: github.event_name == 'push' || !github.event.pull_request.draft
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up pnpm, Node and dependencies
+        uses: ./.github/actions/setup
+
+      # Full suite, parity tests included, + per-folder coverage ratchet (floors in
+      # coverage-floors.json).
+      - name: Test with coverage thresholds
+        run: pnpm test:coverage
+
+      # Fails only on a broken floor or a floor whose glob matches nothing; the nightly run
+      # lists the floors to raise (scripts/check-coverage-ratchet.mjs, #499).
+      - name: Coverage floors hold
+        run: pnpm coverage:ratchet
 
   # One job per zone, so the two run in parallel (#459). Dates are UTC by convention; a
   # non-UTC zone catches local-time leaks.
@@ -138,7 +151,11 @@ jobs:
 
   frontend:
     name: Frontend (typecheck · lint · format · test)
-    needs: [frontend-checks, frontend-tz-negative, frontend-tz-positive]
+    needs:
+      - frontend-static
+      - frontend-tests
+      - frontend-tz-negative
+      - frontend-tz-positive
     if: >-
       !cancelled() &&
       (github.event_name == 'push' || !github.event.pull_request.draft)
@@ -146,7 +163,8 @@ jobs:
     steps:
       - name: The frontend jobs passed
         run: |
-          [[ "${{ needs.frontend-checks.result }}" == success ]]
+          [[ "${{ needs.frontend-static.result }}" == success ]]
+          [[ "${{ needs.frontend-tests.result }}" == success ]]
           [[ "${{ needs.frontend-tz-negative.result }}" == success ]]
           [[ "${{ needs.frontend-tz-positive.result }}" == success ]]
 
