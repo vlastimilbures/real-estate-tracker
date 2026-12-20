@@ -17,9 +17,8 @@
 .chart-grid-wrap {
   container-type: inline-size;
 }
-/* The Dashboard's projection (ADR 0218 §2): one heading, then six charts two per row,
-   one per row below a 640 px container; never an empty cell. The base rule outranks the
-   920 px window rule, so the container alone decides. */
+/* Two charts per row, one per row below a 640 px container; never an empty cell: the
+   Dashboard's projection (ADR 0218 §2) and Property detail's two charts (ADR 0281 §3). */
 .chart-grid.pairs {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
@@ -170,13 +169,4 @@ table.chart-table tbody th.sticky-col {
   margin-top: var(--s1);
   padding-top: var(--s1);
   border-top: 1px solid var(--hairline);
-}
-
-/* Matches only from the 900 px minimum window to 920 px: there it puts a chart grid in one
-   column; the form grids' half of the rule is in forms.css. Removing it is a visible change
-   that needs an ADR (ADR 0001), so it stays until one is accepted. */
-@media (max-width: 920px) {
-  .chart-grid {
-    grid-template-columns: 1fr;
-  }
 }

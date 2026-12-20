@@ -1,8 +1,16 @@
 /* ============ Form fields: grid, label, inputs, suffix, errors ============ */
+/* Two columns, one below 480 px of the grid's own width (ADR 0281 §3): the grid is its own
+   container, so its fields span the row there. */
 .form-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--s4) var(--s5);
+  container-type: inline-size;
+}
+@container (max-width: 479px) {
+  .form-grid > * {
+    grid-column: 1 / -1;
+  }
 }
 .field {
   display: flex;
@@ -32,8 +40,7 @@
 .field .field-row .input-wrap {
   flex: 1; /* input grows; the inline action button stays compact */
 }
-.field input:not([type="checkbox"]),
-.field select {
+.field input:not([type="checkbox"]) {
   width: 100%;
   font-family: inherit;
   font-size: var(--fs-14);
@@ -43,6 +50,34 @@
   border-radius: var(--r-sm);
   background: var(--surface);
   color: var(--ink);
+}
+/* Drawn like the inputs, with one chevron in --ink-soft (ADR 0281 §2). */
+.field select {
+  appearance: none;
+  width: 100%;
+  font-family: inherit;
+  font-size: var(--fs-14);
+  font-feature-settings: var(--num);
+  padding: var(--s2) var(--s3);
+  padding-right: 32px;
+  border: 1px solid var(--hairline-strong);
+  border-radius: var(--r-sm);
+  background-color: var(--surface);
+  background-image: var(--select-chevron);
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  color: var(--ink);
+}
+/* A numeric control's width by its field's kind; the label keeps the column
+   (ADR 0281 §4, fieldWidth). */
+.field[data-width="money"] .input-wrap {
+  max-width: 220px;
+}
+.field[data-width="short"] .input-wrap {
+  max-width: 140px;
+}
+.field[data-width="date"] .date-input {
+  max-width: 180px;
 }
 .field textarea {
   width: 100%;
@@ -400,15 +435,6 @@
   display: flex;
   flex-direction: column;
   gap: var(--s4);
-}
-
-/* Matches only from the 900 px minimum window to 920 px: there it puts the form grids in
-   one column; the chart grid's half of the rule is in charts.css. Removing it is a visible
-   change that needs an ADR (ADR 0001), so it stays until one is accepted. */
-@media (max-width: 920px) {
-  .form-grid {
-    grid-template-columns: 1fr;
-  }
 }
 
 /* Checkbox field row (e.g. garage Yes). */

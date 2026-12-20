@@ -5,6 +5,7 @@ import { FolderOpen } from "lucide-react";
 import { Field, TextInput } from "../components/fields";
 import { DateInput } from "../components/DateInput";
 import type { FieldSpec } from "../model/formParse";
+import { fieldWidth } from "../model/fieldWidth";
 import { useT } from "../hooks/useT";
 import type { AssumptionsForm } from "../hooks/useAssumptionsForm";
 import { KEEP, useFocusAfterBusy } from "../hooks/useBusyFocus";
@@ -45,6 +46,7 @@ export function AssumptionsPanel({
       required
       error={errors[spec.name]}
       help={spec.help}
+      width={fieldWidth(spec.kind)}
     >
       {spec.kind === "date" ? (
         <DateInput

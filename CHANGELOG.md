@@ -49,6 +49,12 @@ engine without the form, and remove it when the last part lands.
   net-cash-flow bars are a calmer green and red (text keeps its colours); on Scenario
   compare Base is a thicker line drawn on top, so a scenario along it no longer hides it
   (ADR 0280, #773). No figure changes.
+- Forms follow the theme and their own width (ADR 0281, #771): checkboxes and other native
+  controls take the petrol accent and, in dark, a dark box; the select is drawn like the
+  inputs with one chevron; form fields go to one column only when the form itself is
+  narrower than 480 px, so the Add property dialog keeps two columns at the minimum
+  window; Property detail's two charts follow the Dashboard's chart rule; amounts, rates,
+  years and dates no longer stretch across the column. No figure changes.
 
 ### Fixed
 

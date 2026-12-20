@@ -1,0 +1,100 @@
+// ADR 0281: the forms style round. Themed native controls (color-scheme and accent-color
+// per theme, a select drawn like the inputs) and no window-width rule left for the form
+// and chart grids: they follow their own width.
+import { readdirSync, readFileSync } from "node:fs";
+import { basename, join } from "node:path";
+import { describe, it, expect } from "vitest";
+
+// Every stylesheet under src/ui, in a fixed order, comments stripped (as contrast.test.ts).
+function cssFiles(dir: string): string[] {
+  return readdirSync(dir, { withFileTypes: true })
+    .flatMap((e) => {
+      const p = join(dir, e.name);
+      if (e.isDirectory()) return cssFiles(p);
+      return e.name.endsWith(".css") ? [p] : [];
+    })
+    .sort();
+}
+const files = cssFiles(join(__dirname, "..", ".."));
+const sheets = files.map((f) => ({
+  file: basename(f),
+  css: readFileSync(f, "utf8").replace(/\/\*[\s\S]*?\*\//g, ""),
+}));
+
+type Rule = { file: string; selector: string; decls: string[] };
+
+/** Every innermost rule (inside an @media or @container too), its declarations in order. */
+const rules: Rule[] = sheets.flatMap(({ file, css }) =>
+  [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => ({
+    file,
+    selector: m[1]!.trim().replace(/\s+/g, " "),
+    decls: m[2]!
+      .split(/;(?![^(]*\))/)
+      .map((d) => d.trim().replace(/\s*:\s*/, ": "))
+      .filter(Boolean),
+  })),
+);
+
+function only(file: string, selector: string): Rule {
+  const found = rules.filter((r) => r.file === file && r.selector === selector);
+  expect(found).toHaveLength(1);
+  return found[0]!;
+}
+const value = (r: Rule, prop: string) =>
+  r.decls.find((d) => d.startsWith(`${prop}: `))?.slice(prop.length + 2);
+
+describe("forms style round (ADR 0281)", () => {
+  it("leaves no 920 px window rule in src/ui (item 3)", () => {
+    const left = sheets.filter(({ css }) =>
+      /@media\s*\(\s*max-width:\s*920px\s*\)/.test(css),
+    );
+    expect(left.map((s) => s.file)).toEqual([]);
+  });
+
+  it("sets color-scheme and accent-color per theme in the tokens (item 1)", () => {
+    const root = only("tokens.css", ":root");
+    expect(value(root, "color-scheme")).toBe("light");
+    expect(value(root, "accent-color")).toBe("var(--accent)");
+    expect(
+      value(only("tokens.css", '[data-theme="dark"]'), "color-scheme"),
+    ).toBe("dark");
+  });
+
+  it("holds a chevron per theme, stroked in that theme's --ink-soft (item 2)", () => {
+    const chevron = (r: Rule) => value(r, "--select-chevron") ?? "";
+    expect(chevron(only("tokens.css", ":root"))).toContain("6b6862");
+    expect(chevron(only("tokens.css", '[data-theme="dark"]'))).toContain(
+      "a8a49b",
+    );
+  });
+
+  it("draws the select like the inputs, with the token chevron (item 2)", () => {
+    const select = only("forms.css", ".field select");
+    expect(value(select, "appearance")).toBe("none");
+    expect(value(select, "padding-right")).toBe("32px");
+    expect(value(select, "background-image")).toBe("var(--select-chevron)");
+    expect(value(select, "background-position")).toBe("right 10px center");
+  });
+
+  it("puts a form grid in one column below 480 px of its own width (item 3)", () => {
+    expect(value(only("forms.css", ".form-grid"), "container-type")).toBe(
+      "inline-size",
+    );
+    const css = sheets.find((s) => s.file === "forms.css")!.css;
+    expect(css).toMatch(
+      /@container\s*\(max-width:\s*479px\)\s*\{\s*\.form-grid > \*\s*\{\s*grid-column:\s*1 \/ -1;?\s*\}/,
+    );
+  });
+
+  it("caps numeric controls by field kind (item 4)", () => {
+    const cap = (w: string) =>
+      rules.find(
+        (r) =>
+          r.file === "forms.css" &&
+          r.selector.startsWith(`.field[data-width="${w}"]`),
+      );
+    expect(value(cap("money")!, "max-width")).toBe("220px");
+    expect(value(cap("short")!, "max-width")).toBe("140px");
+    expect(value(cap("date")!, "max-width")).toBe("180px");
+  });
+});

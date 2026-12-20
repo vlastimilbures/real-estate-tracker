@@ -57,6 +57,7 @@ export function LevelOverrideFields({
           label={overrideLabel(t, key)}
           error={errors[key]}
           help={t.scenarios.baseValue(fmtPct(assumptions[key]))}
+          width="short"
         >
           <TextInput
             value={values[key]}
@@ -100,7 +101,12 @@ export function ShockPairFields({
   const t = useT();
   return (
     <>
-      <Field label={deltaLabel} error={deltaError} help={deltaHelp}>
+      <Field
+        label={deltaLabel}
+        error={deltaError}
+        help={deltaHelp}
+        width="short"
+      >
         <TextInput
           value={deltaValue}
           onChange={onDeltaChange}
@@ -113,6 +119,7 @@ export function ShockPairFields({
         label={t.scenarios.forYears}
         error={yearsError}
         help={t.scenarios.defaultYears(defaultShockYears)}
+        width="short"
       >
         <TextInput
           value={yearsValue}
@@ -150,6 +157,7 @@ export function ValueCrashFields({
         label={t.scenarios.fieldValueCrash}
         error={pctError}
         help={t.scenarios.permanentCorrection}
+        width="short"
       >
         <TextInput
           value={pctValue}
@@ -163,6 +171,7 @@ export function ValueCrashFields({
         label={t.scenarios.atYear}
         error={yearError}
         help={t.scenarios.zeroIsStart(fmtDate(baseDate))}
+        width="short"
       >
         <TextInput
           value={yearValue}
