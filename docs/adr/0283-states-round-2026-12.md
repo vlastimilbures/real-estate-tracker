@@ -61,6 +61,12 @@ existing action; the action itself is unchanged.
    assistive technology announces the text without the character.
 3. **The card fits the window.** The card is at most the window's height less its padding;
    its body scrolls and its actions stay visible at its foot (the confirm at 900 × 600).
+   In the confirm only the file, its counts and its out-of-range table scroll: the
+   overwrite warning sits outside the scrolling body, directly above Cancel and Restore
+   now, so it is always in view with them (in Settings too, where nothing scrolls). The
+   scrolling body keeps 4 px inside its edge so a focus ring is not clipped. On the screen
+   after a restore, the screen-reader `h1` is the main landmark's first child, outside the
+   alert.
 4. **The same card serves every startup screen**: a database from a newer app (`00c`), a
    failed read-back, and the screen after a restore done here (`00e`), whose `h1` stays
    for screen readers only and whose primary "Continue" is its last action.
@@ -72,8 +78,10 @@ existing action; the action itself is unchanged.
    and "Import CSV", while the portfolio has no property. It runs the store's `loadSample`
    exactly as Settings ▸ Backup & Restore does (ADR 0112): the same busy text, the same
    toast on success, the same failure notice, and it waits while whole-database work runs
-   (ADR 0154). Focus after a failure returns to the button; after a success the page title
-   takes it (ADR 0248 §3). The three places share one hook, `useLoadSample`. It reuses the
+   (ADR 0154). Focus after a failure returns to the button; after a success, which
+   removes the empty state and the button with it, the page title takes the focus the
+   button had (ADR 0248 §3). The actions wrap as whole buttons, centred, when the window is
+   too narrow for one row (Russian at 900 px). The three places share one hook, `useLoadSample`. It reuses the
    existing button text; no new copy.
 
 ## Consequences

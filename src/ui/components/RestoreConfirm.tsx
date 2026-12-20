@@ -120,11 +120,12 @@ export function RestoreConfirm({
             <IssueTable issues={pending.warnings} warning />
           </div>
         )}
-        <p className="error-text restore-warning">
-          <AlertTriangle size={16} strokeWidth={1.75} aria-hidden="true" />
-          {t.backup.restoreWarning}
-        </p>
       </div>
+      {/* Outside the scrolling body: always in view with the buttons (ADR 0283 item 3). */}
+      <p className="error-text restore-warning">
+        <AlertTriangle size={16} strokeWidth={1.75} aria-hidden="true" />
+        {t.backup.restoreWarning}
+      </p>
       <div className="row row-s3 restore-confirm-actions">
         <Button id={cancelId} onClick={onCancel} disabled={restoring}>
           {t.common.cancel}

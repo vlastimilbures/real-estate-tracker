@@ -142,9 +142,17 @@ type Failure = ReturnType<typeof backupFailure>;
 
 /** The one card every startup screen is (ADR 0283): centred in the window, the alert,
  *  its text left-aligned in a body that scrolls above the actions. */
-function BootCard({ children }: { children: ReactNode }) {
+function BootCard({
+  title,
+  children,
+}: {
+  /** A title for screen readers only, before the alert. */
+  title?: ReactNode;
+  children: ReactNode;
+}) {
   return (
     <main className="boot-screen">
+      {title}
       <div className="error-screen" role="alert">
         {children}
       </div>
@@ -168,8 +176,7 @@ function RestoredAtStartupScreen({
 }) {
   const t = useT();
   return (
-    <BootCard>
-      <h1 className="sr-only">{APP_NAME}</h1>
+    <BootCard title={<h1 className="sr-only">{APP_NAME}</h1>}>
       <div className="error-screen-body">
         <p>{t.backup.restored(file)}</p>
         {revealFailed && <p className="error-text">{t.boot.revealFailed}</p>}

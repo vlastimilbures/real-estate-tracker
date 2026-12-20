@@ -71,7 +71,13 @@ describe("the startup card (ADR 0283 items 1–4)", () => {
       ".error-screen .restore-confirm-body",
     ])
       expect(decls(body)).toEqual(
-        expect.arrayContaining(["overflow-y: auto", "min-height: 0"]),
+        expect.arrayContaining([
+          "overflow-y: auto",
+          "min-height: 0",
+          // The focus ring: a 2 px outline 2 px outside the control.
+          "padding: 4px",
+          "margin: -4px",
+        ]),
       );
     for (const actions of [
       ".error-screen-actions",
@@ -97,6 +103,15 @@ describe("the startup card (ADR 0283 items 1–4)", () => {
     );
   });
 
+  it("a disabled Restore now keeps its dimmed look on hover", () => {
+    expect(
+      rules.some((r) => r.selector === ".restore-confirm .btn.danger:hover"),
+    ).toBe(false);
+    expect(
+      decls(".restore-confirm .btn.danger:not(:disabled):hover"),
+    ).toContain("opacity: 0.9");
+  });
+
   it("Restore now is a filled danger button", () => {
     expect(decls(".restore-confirm .btn.danger")).toEqual(
       expect.arrayContaining([
@@ -105,6 +120,15 @@ describe("the startup card (ADR 0283 items 1–4)", () => {
         "color: var(--on-accent)",
       ]),
     );
+  });
+});
+
+describe("the empty states' actions (ADR 0283 item 6)", () => {
+  it("wrap as whole buttons, centred, at a narrow window", () => {
+    expect(decls(".empty .row")).toEqual(
+      expect.arrayContaining(["flex-wrap: wrap", "justify-content: center"]),
+    );
+    expect(decls(".empty .row .btn")).toContain("white-space: nowrap");
   });
 });
 

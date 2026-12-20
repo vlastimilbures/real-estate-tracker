@@ -77,6 +77,24 @@ describe.each([
     expect(screen.getByText(en.sample.loaded)).toBeTruthy();
   });
 
+  it("after a keyboard load, focus goes to the page title (ADR 0248 §3)", async () => {
+    const loadSample = vi.fn(() => {
+      usePortfolioStore.setState({
+        portfolio,
+        sample: { active: true, dismissed: false },
+      });
+      return Promise.resolve(success(undefined));
+    });
+    act(() => usePortfolioStore.setState({ loadSample }));
+    show(page);
+    loadButton().focus();
+    await userEvent.keyboard("{Enter}");
+    expect(loadSample).toHaveBeenCalledOnce();
+    expect(document.activeElement).toBe(
+      document.querySelector(".topbar .page-title"),
+    );
+  });
+
   it("shows the same refusal as Settings", async () => {
     const loadSample = vi.fn(() =>
       Promise.resolve(failure(new SampleNotEmptyError())),

@@ -81,7 +81,11 @@ describe("the startup error card (ADR 0283 items 1, 4)", () => {
     await userEvent.click(button(en.boot.restoreBackup));
     await userEvent.click(button(en.backup.restoreNow));
     expect(card().classList).toContain("error-screen");
-    expect(screen.getByRole("heading", { level: 1 }).className).toBe("sr-only");
+    // The screen-reader title is the main landmark's first child, outside the alert.
+    const h1 = screen.getByRole("heading", { level: 1 });
+    expect(h1.className).toBe("sr-only");
+    expect(card().contains(h1)).toBe(false);
+    expect(screen.getByRole("main").firstElementChild).toBe(h1);
     expect(part(".error-screen-body").textContent).toMatch(
       /portfolio-before-restore-.*\.json/,
     );
@@ -116,6 +120,14 @@ describe("the confirm step in the card (ADR 0283 items 2, 3)", () => {
       "btn",
       "danger",
     ]);
+  });
+
+  it("keeps the overwrite warning in the footer, right above the buttons", async () => {
+    render(<BootFailure />);
+    await userEvent.click(button(en.boot.restoreBackup));
+    const warning = part(".restore-warning");
+    expect(warning.closest(".restore-confirm-body")).toBeNull();
+    expect(warning.nextElementSibling).toBe(part(".restore-confirm-actions"));
   });
 
   it("marks the overwrite warning with an icon, not a character", async () => {
