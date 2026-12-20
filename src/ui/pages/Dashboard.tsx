@@ -6,7 +6,7 @@ import { PropertySelect } from "../components/PropertySelect";
 import { AsOfPicker } from "../components/AsOfPicker";
 import { Button } from "../components/Button";
 import { EmptyState } from "../components/layout";
-import { FolderOpen, Plus, Upload } from "lucide-react";
+import { ChevronRight, FolderOpen, Plus, Upload } from "lucide-react";
 import { dashboardView } from "../model/dashboardView";
 import { KpiStrip, ProjectionCharts, KpiListPanel } from "./DashboardPanels";
 import { FinancingPanel } from "./DashboardFinancing";
@@ -19,9 +19,11 @@ import { useDashboardFilter } from "../hooks/useDashboardFilter";
 import { useRenderTiming } from "../hooks/useRenderTiming";
 import { SampleBanner } from "../components/SampleBanner";
 import { PortfolioStateNotice } from "../components/PortfolioStateNotice";
+import { LoadSampleButton } from "../components/LoadSampleButton";
 import { portfolioState } from "../model/portfolioState";
 
-/** First steps for an empty portfolio, each linking to its page; no wizard (ADR 0094). */
+/** First steps for an empty portfolio, each linking to its page; no wizard (ADR 0094).
+ *  Each is a button that reads as a link (ADR 0283 item 5). */
 function GettingStarted() {
   const t = useT();
   const openSettings = useUiStore((s) => s.openSettings);
@@ -40,9 +42,10 @@ function GettingStarted() {
       <ol>
         {steps.map((s) => (
           <li key={s.label}>
-            <Button size="sm" variant="ghost" onClick={s.go}>
+            <button type="button" className="step-link" onClick={s.go}>
               {s.label}
-            </Button>
+              <ChevronRight size={14} strokeWidth={1.75} aria-hidden="true" />
+            </button>
           </li>
         ))}
       </ol>
@@ -96,6 +99,7 @@ export function Dashboard() {
               <Button icon={Upload} onClick={() => navigate("import")}>
                 {t.common.importCsv}
               </Button>
+              <LoadSampleButton />
             </div>
           }
         >

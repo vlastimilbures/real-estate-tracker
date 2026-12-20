@@ -1,6 +1,8 @@
 // The confirm step of a restore: what the chosen backup holds, its out-of-range values,
-// and Cancel / Restore. Shared by Settings → Backup and the startup error screen.
+// and Cancel / Restore. Shared by Settings → Backup and the startup error screen, where
+// its body and actions take the card's (ADR 0283 item 2).
 import { Fragment, useId } from "react";
+import { AlertTriangle } from "lucide-react";
 import { Button } from "./Button";
 import { TableWrap } from "./layout";
 import {
@@ -109,16 +111,21 @@ export function RestoreConfirm({
   );
   return (
     <div className="restore-confirm">
-      <p className="restore-gap">{t.backup.restoreFrom(pending.file)}</p>
-      <Summary summary={pending.summary} />
-      {pending.warnings.length > 0 && (
-        <div className="mb-s4">
-          <p>{t.backup.warnOutOfRange(pending.warnings.length)}</p>
-          <IssueTable issues={pending.warnings} warning />
-        </div>
-      )}
-      <p className="error-text restore-gap">{t.backup.restoreWarning}</p>
-      <div className="row row-s3">
+      <div className="restore-confirm-body">
+        <p className="restore-gap">{t.backup.restoreFrom(pending.file)}</p>
+        <Summary summary={pending.summary} />
+        {pending.warnings.length > 0 && (
+          <div className="mb-s4">
+            <p>{t.backup.warnOutOfRange(pending.warnings.length)}</p>
+            <IssueTable issues={pending.warnings} warning />
+          </div>
+        )}
+        <p className="error-text restore-warning">
+          <AlertTriangle size={16} strokeWidth={1.75} aria-hidden="true" />
+          {t.backup.restoreWarning}
+        </p>
+      </div>
+      <div className="row row-s3 restore-confirm-actions">
         <Button id={cancelId} onClick={onCancel} disabled={restoring}>
           {t.common.cancel}
         </Button>

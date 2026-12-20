@@ -66,11 +66,12 @@ describe("between a startup restore and Continue", () => {
       screen.getByRole("alert").textContent ?? "",
     )?.[0];
     expect(named).toBeDefined();
+    // The primary Continue is the card's last action (ADR 0283 item 4).
     expect(document.body.textContent).toBe(
       APP_NAME +
         en.backup.restored(named!) +
-        en.boot.continue +
-        en.boot.showDataFolder,
+        en.boot.showDataFolder +
+        en.boot.continue,
     );
   });
 });

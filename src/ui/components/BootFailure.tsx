@@ -4,6 +4,7 @@
 // it failed, and the data folder for every one. A save whose read-back failed stops here
 // too, saying the change was saved (ADR 0228).
 import { useState, type ReactNode } from "react";
+import { AlertTriangle } from "lucide-react";
 import {
   usePortfolioStore,
   type Status,
@@ -139,6 +140,18 @@ function StopText({
 type RestoreFlow = ReturnType<typeof useRestoreFlow>;
 type Failure = ReturnType<typeof backupFailure>;
 
+/** The one card every startup screen is (ADR 0283): centred in the window, the alert,
+ *  its text left-aligned in a body that scrolls above the actions. */
+function BootCard({ children }: { children: ReactNode }) {
+  return (
+    <main className="boot-screen">
+      <div className="error-screen" role="alert">
+        {children}
+      </div>
+    </main>
+  );
+}
+
 /** After a restore whose data loaded the failure no longer applies: name the safety
  *  copy, then go on into the app. The page's main landmark with an h1 (ADR 0157); the
  *  screen has no title line, so its h1 is for screen readers only. */
@@ -155,24 +168,35 @@ function RestoredAtStartupScreen({
 }) {
   const t = useT();
   return (
-    <main>
+    <BootCard>
       <h1 className="sr-only">{APP_NAME}</h1>
-      <div className="error-screen" role="alert">
+      <div className="error-screen-body">
         <p>{t.backup.restored(file)}</p>
         {revealFailed && <p className="error-text">{t.boot.revealFailed}</p>}
-        <div className="row row-s3">
-          <Button variant="primary" onClick={onContinue}>
-            {t.boot.continue}
-          </Button>
-          {folderButton}
-        </div>
       </div>
-    </main>
+      <div className="row row-s3 error-screen-actions">
+        {folderButton}
+        <Button variant="primary" onClick={onContinue}>
+          {t.boot.continue}
+        </Button>
+      </div>
+    </BootCard>
+  );
+}
+
+/** A failed pick or restore: its text, and a refused file's records. */
+function FailureText({ failure }: { failure: Failure }) {
+  return (
+    <div>
+      <p className="error-text">{failure.text}</p>
+      {failure.issues.length > 0 && <IssueTable issues={failure.issues} />}
+    </div>
   );
 }
 
 /** What stopped the app and what can help (ADR 0153); the page's main landmark, its h1
- *  the eyebrow (ADR 0157). */
+ *  the card's title (ADR 0157). The confirm step of a restore takes the body's and the
+ *  actions' place (ADR 0283 item 2); a failed pick or restore shows above either. */
 function StartupErrorScreen({
   status,
   revealFailed,
@@ -192,46 +216,49 @@ function StartupErrorScreen({
   const notice = useUiStore((s) => s.notice);
   const startupError = status.kind === "startupFailed" ? status.startup : null;
   const view = bootView(startupError?.code ?? null, READ_FAILURES);
+  const title = (
+    <h1 className="error-screen-title">
+      <AlertTriangle size={20} strokeWidth={1.75} aria-hidden="true" />
+      {t.app.dbErrorEyebrow}
+    </h1>
+  );
+  if (restore.pending)
+    return (
+      <BootCard>
+        {title}
+        {failure && <FailureText failure={failure} />}
+        <RestoreConfirm
+          pending={restore.pending}
+          restoring={restore.restoring}
+          onCancel={restore.cancel}
+          onConfirm={() => void restore.confirm()}
+        />
+      </BootCard>
+    );
   return (
-    <main>
-      <div className="error-screen" role="alert">
-        <h1 className="eyebrow">{t.app.dbErrorEyebrow}</h1>
+    <BootCard>
+      {title}
+      <div className="error-screen-body">
         <StopText status={status} notice={notice} records={view.records} />
         {view.retry && <p>{t.app.bootRetryHint}</p>}
         <small>{t.dataErrors.logHint}</small>
         {revealFailed && <p className="error-text">{t.boot.revealFailed}</p>}
-        {failure && (
-          <div>
-            <p className="error-text">{failure.text}</p>
-            {failure.issues.length > 0 && (
-              <IssueTable issues={failure.issues} />
-            )}
-          </div>
+        {failure && <FailureText failure={failure} />}
+      </div>
+      <div className="row row-s3 error-screen-actions">
+        {folderButton}
+        {view.retry && (
+          <Button variant="primary" onClick={onRetry}>
+            {t.app.tryAgain}
+          </Button>
         )}
-        {restore.pending ? (
-          <RestoreConfirm
-            pending={restore.pending}
-            restoring={restore.restoring}
-            onCancel={restore.cancel}
-            onConfirm={() => void restore.confirm()}
-          />
-        ) : (
-          <div className="row row-s3">
-            {view.retry && (
-              <Button variant="primary" onClick={onRetry}>
-                {t.app.tryAgain}
-              </Button>
-            )}
-            {view.restore && (
-              <Button variant="primary" onClick={() => void restore.choose()}>
-                {t.boot.restoreBackup}
-              </Button>
-            )}
-            {folderButton}
-          </div>
+        {view.restore && (
+          <Button variant="primary" onClick={() => void restore.choose()}>
+            {t.boot.restoreBackup}
+          </Button>
         )}
       </div>
-    </main>
+    </BootCard>
   );
 }
 

@@ -159,3 +159,16 @@ describe.each([
     expect(ratio(colour, hovered)).toBeGreaterThanOrEqual(GRAPHIC);
   });
 });
+
+// ADR 0283 item 2: the restore confirm's filled danger button keeps its label at AA.
+describe.each([
+  ["light", light],
+  ["dark", dark],
+] as const)("filled danger button, %s (ADR 0283)", (_n, theme) => {
+  it("the label on the fill", () => {
+    const t = (name: string) => token(theme, name);
+    expect(
+      ratio(t(ruleColour(".restore-confirm .btn.danger")), t("--negative")),
+    ).toBeGreaterThanOrEqual(AA);
+  });
+});

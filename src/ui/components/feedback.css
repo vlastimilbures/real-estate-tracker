@@ -72,8 +72,9 @@
   border-color: var(--hairline-strong);
 }
 
+/* A 360 px column centred under the empty state; each step a link (ADR 0283 item 5). */
 .getting-started {
-  max-width: 420px;
+  max-width: 360px;
   margin: var(--s5) auto 0;
   text-align: left;
 }
@@ -91,6 +92,23 @@
 
 .getting-started li + li {
   margin-top: var(--s1);
+}
+
+.getting-started .step-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s1);
+  padding: var(--s1) 0;
+  border: none;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  font-size: var(--fs-14);
+  cursor: pointer;
+}
+
+.getting-started .step-link:hover {
+  text-decoration: underline;
 }
 
 /* ============ Error banner, error boundary, loading and error screens ============ */
@@ -130,37 +148,83 @@
   gap: var(--s3);
   color: var(--ink-soft);
 }
-/* Grows past the window when a restore's confirm step is open (ADR 0153), and scrolls
-   with the page instead of clipping its top. */
-.error-screen {
+/* The startup screens (ADR 0153): one card centred in the window (ADR 0283). The card is
+   never taller than the window: its body scrolls and its actions stay at its foot. */
+.boot-screen {
+  height: 100vh;
   display: flex;
   align-items: center;
   justify-content: center;
-  flex-direction: column;
-  gap: var(--s3);
-  color: var(--ink-soft);
-  height: auto;
-  min-height: 100vh;
   padding: var(--s6) var(--s5);
   box-sizing: border-box;
+}
+.error-screen {
+  width: min(560px, 100%);
+  max-height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s4);
+  padding: var(--s5);
+  box-sizing: border-box;
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-tile);
+  color: var(--ink-soft);
+}
+.error-screen-title {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  flex: none;
+  margin: 0;
+  font-size: var(--fs-18);
+  color: var(--ink);
+}
+.error-screen-title svg {
+  flex: none;
+  color: var(--negative);
+}
+/* The scrolling parts keep 3 px inside their edge, so a focus ring is not clipped. */
+.error-screen-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+  min-height: 0;
+  overflow-y: auto;
+  padding: 3px;
+  margin: -3px;
+}
+.error-screen .restore-confirm-body {
+  min-height: 0;
+  overflow-y: auto;
+  padding: 3px;
+  margin: -3px;
+}
+.error-screen-actions,
+.error-screen .restore-confirm-actions {
+  flex: none;
+  justify-content: flex-end;
 }
 .error-screen code {
   background: var(--paper-2);
   padding: var(--s2) var(--s3);
   border-radius: var(--r-sm);
   font-size: var(--fs-12);
-  max-width: 540px;
 }
 .error-screen p {
-  max-width: 540px;
   margin: 0;
-  text-align: center;
   color: var(--ink);
 }
+/* A failure line and the overwrite warning keep their colour (ADR 0283 item 1). */
+.error-screen .error-text {
+  color: var(--negative);
+}
 .error-screen-details {
-  max-width: 640px;
-  max-height: 40vh;
-  overflow-y: auto;
+  padding: var(--s3);
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-sm);
+  background: var(--paper-2);
 }
 .error-screen-details ul {
   margin: var(--s2) 0 0;
@@ -170,9 +234,17 @@
   flex-direction: column;
   gap: var(--s1);
 }
-/* The restore confirm (RestoreConfirm.tsx), in Settings → Backup and on the error screen
-   above. Two classes, so they beat `.error-screen p` (0,1,1) there, as the inline styles
-   they replace did; each sets only its own longhand. */
+/* The restore confirm (RestoreConfirm.tsx), in Settings → Backup and in the startup card,
+   where it takes the place of the card's body and actions (ADR 0283). Two classes, so
+   they beat `.error-screen p` (0,1,1) there; each sets only its own longhand. */
+.restore-confirm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s4);
+}
+.error-screen > .restore-confirm {
+  min-height: 0;
+}
 .restore-confirm .restore-gap {
   margin-bottom: var(--s4);
 }
@@ -181,6 +253,25 @@
 }
 .restore-confirm .restore-older {
   color: var(--ink-soft);
+}
+.restore-confirm .restore-warning {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s2);
+}
+.restore-warning svg {
+  flex: none;
+  margin-top: 1px;
+}
+/* Restore now: the decisive action, filled (ADR 0283 item 2). */
+.restore-confirm .btn.danger {
+  background: var(--negative);
+  border-color: var(--negative);
+  color: var(--on-accent);
+}
+.restore-confirm .btn.danger:hover {
+  background: var(--negative);
+  opacity: 0.9;
 }
 
 /* ============ Modal ============ */
