@@ -19,8 +19,8 @@ ADR 0171 and ADR 0244; `pnpm depcruise`); the rule names below are its own.
 - **`src/data/`**: SQLite access behind one interface, `Sql` (`src/data/sql.ts`):
   repositories, migrations, seed, backup, the load (`loadState.ts`) and the mappers
   (`mappers.ts`, with shape guards in `guards.ts`) that turn rows into engine inputs. It
-  never imports state or ui (`data-no-upper-layers`, `data-no-ui-lib`); old migration steps
-  are frozen (`migrations-frozen`).
+  never imports state, ui, import or React (`data-no-upper-layers`, `data-no-ui-lib`); old
+  migration steps are frozen (`migrations-frozen`).
 - **`src/import/`**: CSV parse (`csv.ts`) and the pure import plan (`plan.ts`) on top of
   data; `csvImport.ts` reads and writes (`import-layer`).
 - **`src/platform/`**: the only place that calls Tauri (`tauri-api-in-platform`): the typed
@@ -33,6 +33,11 @@ ADR 0171 and ADR 0244; `pnpm depcruise`); the rule names below are its own.
 - **`src/ui/model/`**: pure shaping of engine output for charts, tables and texts
   (`ui-model-pure`). **`src/ui/`** renders; it reaches data, import and platform only
   through `src/state` (`ui-no-data`). State and UI may import _types_ from any layer.
+- **`src/lib/`**: decimal setup, shared input rules, day helpers and display formatting;
+  it imports no app layer and no Tauri (`lib-no-app-layers`, `lib-no-tauri`).
+- **`src/i18n/`**: the typed dictionaries, a leaf that imports only engine types; each
+  dictionary loads on demand through `src/i18n/index.ts` (`i18n-leaf`, `i18n-engine-types-only`,
+  `i18n-dictionaries-lazy`).
 
 The Rust shell (`src-tauri/src/`) owns every write, every file dialog and every file the app
 writes; its commands are listed once in `command_list.rs` and typed for the webview in
@@ -55,7 +60,8 @@ writes; its commands are listed once in `command_list.rs` and typed for the webv
      `migrations/baseline.ts`), then steps 9 onwards (`migrations/steps.ts`).
    - An existing database with pending steps first gets a verified copy,
      `pre-migration-v<from>-to-v<to>-<stamp>.sqlite` (`safetyCopy` → `db_backup`,
-     `src-tauri/src/db.rs`); without it nothing is migrated (`MIGRATION_BACKUP_FAILED`).
+     `src-tauri/src/db.rs`); without it nothing is migrated (`MIGRATION_BACKUP_FAILED`). What a user does with those
+     copies: [docs/data-safety.md](data-safety.md).
    - Each step commits in one transaction with its `schema_migrations` row. A failed step
      throws `MIGRATION_FAILED` with `upgrade: { from, reached, stoppedAt, backupPath }`, so
      the screen can say how far it got (ADR 0153).
@@ -74,8 +80,9 @@ writes; its commands are listed once in `command_list.rs` and typed for the webv
 7. **Compute.** Pages call `useEngine`, `useProjections`, `usePropertyEngineResult` and
    `useScenarioComparison` (`src/state/useEngine.ts`). `getEngineModel`
    (`src/state/engineModel.ts`) keeps one model per loaded `portfolio` and `assumptions`
-   object and builds each view on first read, so the engine reruns only after a reload
-   replaced them. The as-of date is the picked date or today, never before `baseDate`
+   object. It builds each view on first read and keeps it per as-of date, filter and
+   scenario set (up to 16 entries each), so unchanged data is not recomputed; a reload that
+   replaces them starts a new model. The as-of date is the picked date or today, never before `baseDate`
    (`engineAsOf`, ADR 0019).
 
 Any throw in steps 2–5 sets `status: startupFailed` with `toWriteError(e)` and
@@ -85,7 +92,7 @@ Any throw in steps 2–5 sets `status: startupFailed` with `toWriteError(e)` and
 ## 3. The write path
 
 ```text
-form / page ──store action──▶ write queue ──▶ op(sql) ──▶ tauriSql ──▶ db_execute / db_transaction (Rust)
+form / page ──store action──▶ write queue ──▶ op(sql) ──▶ execute / transaction ──▶ db_execute / db_transaction (Rust)
                                                  │
                                                  └─▶ markChanged ─▶ reloadAfter ─▶ refresh ─▶ new portfolio ─▶ engine recompute
 ```
@@ -104,8 +111,10 @@ form / page ──store action──▶ write queue ──▶ op(sql) ──▶ 
   `MutationResult`; `exclusive` rethrows for callers with their own typed errors; and
   `replaceData` is `exclusive` for whole-database replacements (restore, load or clear
   sample).
-- **Into SQLite.** `tauriSql` sends a single statement to `db_execute` (ADR 0270) and a
-  multi-statement write to `db_transaction` (ADR 0014). Both run in Rust on the SQL plugin's
+- **Into SQLite.** The caller picks the call: `run` (`src/data/repositories.ts`) sends one
+  statement through `Sql.execute` and several through `Sql.transaction`; migrations, the
+  first-run seed, import and restore write through `transaction`. In the app, `tauriSql` maps `execute`
+  to `db_execute` (ADR 0270) and `transaction` to `db_transaction` (ADR 0014). Both run in Rust on the SQL plugin's
   own pool (`src-tauri/src/db.rs`, `execute_one`, `run_atomic`): all statements commit or
   none does. The plugin itself is granted only load and select. `execute` refuses
   `BEGIN`/`COMMIT` text, because each plugin call may use another pooled connection.
@@ -132,21 +141,24 @@ refuse an oversized one, then parses and checks it completely before the confirm
 `write_app_backup`; temp file, read back, rename: ADR 0052, ADR 0064, ADR 0175), then
 replaces everything in one transaction. From the startup screen, restore is allowed only
 after a read failure (`restoreAtStartupAction` in `wholeDb.ts`, ADR 0153, ADR 0231). Where
-the files live: [docs/release.md#where-the-app-keeps-data](release.md#where-the-app-keeps-data).
+the files live and how a user restores: [docs/data-safety.md](data-safety.md).
 
 ## 4. Errors and logging
 
-| Error                                                     | Raised by                                               | Carries                                                                                                                                                                                                                                      |
-| --------------------------------------------------------- | ------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `AppError` → `{ code, detail }`                           | every Rust command (`src-tauri/src/error.rs`)           | a stable code; a constraint failure also sends `constraint` (table and columns, never values). ADR 0270                                                                                                                                      |
-| `CommandError`                                            | `call` in `src/platform/commands.ts` (`toCommandError`) | `code` from `COMMAND_ERROR_CODES` (`src/platform/commandError.ts`, tested against `error.rs`), `detail`, `constraint`                                                                                                                        |
-| `DataError`                                               | data layer (`src/data/errors.ts`)                       | `DataErrorCode`: `DB_INTEGRITY`, `DB_NEWER`, `DB_TOO_OLD`, `MIGRATION_BACKUP_FAILED`, `MIGRATION_FAILED`, `ROW_INVALID`, `ROW_MISSING`, `SCENARIO_INVALID`; `details` name tables, ids and columns; `upgrade` and `failedCommand` (ADR 0271) |
-| `EngineInputError`, `RangeRuleError`, `ScenarioRuleError` | engine rules and pre-write checks                       | the broken rules, for the form's fields (ADR 0141)                                                                                                                                                                                           |
+| Error                                                     | Raised by                                               | Carries                                                                                                                                                                                                                                                                                                                                                                              |
+| --------------------------------------------------------- | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `AppError` → `{ code, detail }`                           | every Rust command (`src-tauri/src/error.rs`)           | a stable code; a constraint failure also sends `constraint` (its kind, with table and columns or the CHECK name; never values). ADR 0270                                                                                                                                                                                                                                             |
+| `CommandError`                                            | `call` in `src/platform/commands.ts` (`toCommandError`) | `code` from `COMMAND_ERROR_CODES` (`src/platform/commandError.ts`, tested against `error.rs`), `detail`, `constraint`                                                                                                                                                                                                                                                                |
+| `DataError`                                               | data layer (`src/data/errors.ts`)                       | `DataErrorCode`: `DB_INTEGRITY`, `DB_NEWER`, `DB_TOO_OLD`, `MIGRATION_BACKUP_FAILED`, `MIGRATION_FAILED`, `ROW_INVALID`, `ROW_MISSING`, `SCENARIO_INVALID`. `details`: table, id and column for the row codes; the versions for `DB_NEWER`; the check's lines for `DB_INTEGRITY`; the driver's or Rust's text for `MIGRATION_*`. `upgrade` (ADR 0153) and `failedCommand` (ADR 0271) |
+| `EngineInputError`, `RangeRuleError`, `ScenarioRuleError` | engine rules and pre-write checks                       | the broken rules, for the form's fields (ADR 0141)                                                                                                                                                                                                                                                                                                                                   |
 
 - **To the UI.** `toWriteError` (`src/state/writeError.ts`) folds any of these into a
   `WriteError`: `input`, `constraint`, `data` or `other`. The UI translates it with
-  `describeWriteError` (`src/ui/model/writeError.ts`); raw SQLite text is never the
-  message. Store actions never reject: they resolve with a `Result`.
+  `describeWriteError` (`src/ui/model/writeError.ts`): a constraint failure is named by
+  its table and columns or its CHECK name, never by SQLite's text; only an unclassified
+  (`other`) failure shows its underlying text. Edit and whole-database actions never
+  reject: they resolve with a `Result` (`refresh` does rethrow, to its callers in the
+  store).
 - **Startup screen.** `BootFailure` (`src/ui/components/BootFailure.tsx`) shows a
   `startupFailed` or `readBackFailed` status. `bootView` (`src/ui/model/bootFailure.ts`)
   decides what it offers: Try again only where a retry can succeed, Restore only for a read

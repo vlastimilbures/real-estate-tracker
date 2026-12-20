@@ -11,7 +11,7 @@ The [table below](#who-owns-what) says what each document covers.
   [data safety](data-safety.md), [CSV import](csv-import.md),
   [CHANGELOG](../CHANGELOG.md), [security policy](../SECURITY.md).
 - **Contributing:** [CONTRIBUTING](../CONTRIBUTING.md), [SPEC](../SPEC.md),
-  [ADRs](adr/README.md), [wording decisions](decisions/wording.md),
+  [architecture](architecture.md), [ADRs](adr/README.md), [wording decisions](decisions/wording.md),
   [design notes](design/czech-mortgage-extensions.md), [roadmap](roadmap.md),
   [UX capture](../ux-capture/README.md).
 - **AI agents:** [AGENTS.md](../AGENTS.md), [CLAUDE.md](../CLAUDE.md),
@@ -35,6 +35,7 @@ The [table below](#who-owns-what) says what each document covers.
 | [Design notes](design/czech-mortgage-extensions.md)        | Designs for features not built yet                                  |
 | [Review records](reviews/)                                 | Past reviews (append-only history)                                  |
 | [CONTRIBUTING](../CONTRIBUTING.md)                         | Setup, checks, commit style, decision process                       |
+| [Architecture](architecture.md)                            | How the app works end to end: layers, startup, write path, errors   |
 | [Release guide](release.md)                                | Releasing, signing, Gatekeeper, security posture                    |
 | [SECURITY](../SECURITY.md)                                 | Vulnerability reporting                                             |
 | [CLAUDE.md](../CLAUDE.md), [AGENTS.md](../AGENTS.md)       | Rules and entry points for AI agents (CLAUDE.md is owner-only)      |
