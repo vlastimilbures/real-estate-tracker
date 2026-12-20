@@ -589,8 +589,9 @@ debt, committed debt) for every property; when every loan retires within the hor
   loan's initial principal, which is cash in (§4.5). Each projection year carries
   `cashToOwner` (year 0 = 0); a property's row carries its own share, and the portfolio
   row is Σ netCF_t − the portfolio's cashOutside_t. The projection grid and its Excel
-  export (Projections page and property page) show it as "Cash to owner" after "Net CF",
-  so Σ of the portfolio column is the tile.
+  export (Projections page and property page) show it as "Cash to owner". The Excel export
+  always shows it after Net CF; the grid shows it there only when some year prints
+  differently from Net CF (ADR 0288). Σ of the portfolio column is the tile.
   **Real** cumulative cash to owner = Σ_{t=1..N} cashToOwner_t / CPI_t:
   each year is deflated by its own index, as in the real IRR (ADR 0087). The Dashboard and
   Scenario compare show the multiple and the cumulative cash to owner of the lens; Σ principal

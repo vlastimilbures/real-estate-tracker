@@ -91,8 +91,8 @@ export async function expectPropertyTopBar(ux: Ux) {
 
 /** The year-by-year grid (ADR 0211, 0288): no Period column, 31 rows in under 1,000 px,
  *  and at 1280 px wide every column up to and including DSCR fully in view. Russian's
- *  longer headers leave DSCR 7–37 px short, so there twelve figure columns stay the floor
- *  (ADR 0288 §5). */
+ *  longer headers leave DSCR cut off (ADR 0288 Consequences), so there twelve figure
+ *  columns stay the floor (ADR 0288 §5). */
 export async function expectProjectionGrid(ux: Ux) {
   const m = await ux.page
     .locator(".table-wrap:has(table.data.compact)")

@@ -30,8 +30,9 @@ engine without the form, and remove it when the last part lands.
 - The year-by-year grid on Projections and Property detail shows **every column up to
   DSCR** in a 1280 × 800 window: **Cash to owner** shows only when it differs from Net CF
   in some year (a prepayment, a purchase or own cash), and **NOI** is no longer green, only
-  red in parentheses when negative. The Excel export keeps every column. The app now
-  **opens at 1280 × 800** (ADR 0288, #770).
+  red in parentheses when negative; a negative Refinanced (a refinance that pays debt
+  down) is now also in parentheses. The Excel export keeps every column. A new install
+  **opens at 1280 × 800**; an existing one keeps its saved window size (ADR 0288, #770).
 
 ### Fixed
 

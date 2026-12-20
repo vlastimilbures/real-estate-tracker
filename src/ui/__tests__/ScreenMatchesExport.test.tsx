@@ -103,14 +103,22 @@ function shownColumns<R>(
   rows: R[],
 ): XlsxColumn<R>[] {
   const heads = [...table.tHead!.rows[0]!.cells].map((c) => c.textContent);
-  if (heads.includes(en.projGrid.cashToOwner)) return columns;
   const col = (h: string) => columns.find((c) => c.header === h)!;
   const [cash, net] = [col(en.projGrid.cashToOwner), col(en.projGrid.netCf)];
+  const written = (c: XlsxColumn<R>, r: R) =>
+    cellValue(cellKind(c, r), c.value(r));
+  if (heads.includes(en.projGrid.cashToOwner)) {
+    expect(
+      rows.some((r) => written(cash, r) !== written(net, r)),
+      "Cash to owner shown only where some year differs from Net CF",
+    ).toBe(true);
+    return columns;
+  }
   rows.forEach((r, i) => {
     expect(
-      cellValue(cellKind(cash, r), cash.value(r)),
+      written(cash, r),
       `row ${i}: Cash to owner left out only where it repeats Net CF`,
-    ).toBe(cellValue(cellKind(net, r), net.value(r)));
+    ).toBe(written(net, r));
   });
   return columns.filter((c) => c !== cash);
 }
