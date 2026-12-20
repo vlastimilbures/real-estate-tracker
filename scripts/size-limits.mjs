@@ -1,6 +1,7 @@
 // Function length and complexity limits (#456), one source for eslint.config.js and
 // scripts/check-size-baseline.mjs. Functions over a limit today are listed in
-// function-size-baseline.json (CONTRIBUTING.md "Function size and complexity").
+// function-size-baseline.json (CONTRIBUTING.md "Function size and complexity"; mechanics:
+// docs/dev/tooling.md).
 // Lines skip blanks and comments; tests are out of scope.
 
 export const SIZE_RULES = ["max-lines-per-function", "complexity"];

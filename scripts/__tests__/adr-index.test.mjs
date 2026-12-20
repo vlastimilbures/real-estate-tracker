@@ -49,14 +49,16 @@ describe("parseAdr", () => {
     expect(a.errors).toEqual([]);
   });
 
-  // UX review 2026-11 overnight run: the owner delegated acceptance; the status says so.
-  it("accepts a delegated acceptance that awaits owner review", () => {
+  // One spelling for a delegated acceptance: the dated night-run form below.
+  it("refuses the undated delegated form", () => {
+    const status = "Accepted (delegated, owner review pending)";
     const a = parse("0198", "x", "X", [
-      "- Status: Accepted (delegated, owner review pending)",
+      `- Status: ${status}`,
       "- Date: 2026-11-15",
     ]);
-    expect(a.status).toBe("Accepted (delegated, owner review pending)");
-    expect(a.errors).toEqual([]);
+    expect(a.errors).toEqual([
+      `0198-x.md: Status "${status}" is not Proposed, Accepted, Accepted (owner-delegated, night run YYYY-MM-DD; owner review pending), Rejected or Superseded by NNNN`,
+    ]);
   });
 
   // Night run 2026-11-16 (#443): the owner delegated a run's decisions; the status names the run.
@@ -84,7 +86,7 @@ describe("parseAdr", () => {
         "- Date: 2026-11-16",
       ]);
       expect(a.errors).toEqual([
-        `0239-x.md: Status "${status}" is not Proposed, Accepted, Accepted (delegated, owner review pending), Accepted (owner-delegated, night run YYYY-MM-DD; owner review pending), Rejected or Superseded by NNNN`,
+        `0239-x.md: Status "${status}" is not Proposed, Accepted, Accepted (owner-delegated, night run YYYY-MM-DD; owner review pending), Rejected or Superseded by NNNN`,
       ]);
     }
   });
@@ -261,7 +263,7 @@ describe("parseAdr", () => {
     );
     expect(a.errors).toEqual([
       '0005-x.md: the heading must be "# 0005. Title"',
-      '0005-x.md: Status "Done" is not Proposed, Accepted, Accepted (delegated, owner review pending), Accepted (owner-delegated, night run YYYY-MM-DD; owner review pending), Rejected or Superseded by NNNN',
+      '0005-x.md: Status "Done" is not Proposed, Accepted, Accepted (owner-delegated, night run YYYY-MM-DD; owner review pending), Rejected or Superseded by NNNN',
       "0005-x.md: no Date line",
     ]);
   });
