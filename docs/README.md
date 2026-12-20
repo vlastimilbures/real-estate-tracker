@@ -5,39 +5,18 @@ owner, so a change has one obvious place to be described.
 
 ## By audience
 
-**Using the app**
+The [table below](#who-owns-what) says what each document covers.
 
-- [README](../README.md): what the app is, install, first steps, privacy in brief.
-- [Model assumptions & limitations](model-limitations.md): what the figures mean and what
-  the model leaves out.
-- [Data safety & recovery](data-safety.md): where the data lives, backup, restore, recovery
-  after a failed upgrade.
-- [CSV import](csv-import.md): columns, examples, matching and all-or-nothing rules.
-- [CHANGELOG](../CHANGELOG.md): what changed in each release.
-- [Security policy](../SECURITY.md): how to report a vulnerability.
-
-**Contributing**
-
-- [CONTRIBUTING](../CONTRIBUTING.md): setup, checks, commit style, decision process.
-- [SPEC](../SPEC.md): current behaviour, domain model, formulas, screens.
-- [ADRs](adr/README.md): why each decision was made.
-- [Wording decisions](decisions/wording.md): approved copy-only changes to dictionary text.
-- [Design notes](design/czech-mortgage-extensions.md): Czech mortgage features designed but
-  not built.
-- [Roadmap](roadmap.md): planned work and the engineering backlog.
-- [UX capture](../ux-capture/README.md): the screenshot and axe harness.
-
-**AI agents**
-
-- [AGENTS.md](../AGENTS.md): the read order for any agent.
-- [CLAUDE.md](../CLAUDE.md): engineering rules, binding for every agent.
-- [Engine parity targets](../.claude/rules/engine-parity.md): the sample portfolio and the
-  numbers the engine must reproduce.
-
-**Maintainer**
-
-- [Releasing the macOS app](release.md): build, sign, Gatekeeper, security posture.
-- [Review records](reviews/): past external reviews, kept as history.
+- **Using the app:** [README](../README.md), [model limitations](model-limitations.md),
+  [data safety](data-safety.md), [CSV import](csv-import.md),
+  [CHANGELOG](../CHANGELOG.md), [security policy](../SECURITY.md).
+- **Contributing:** [CONTRIBUTING](../CONTRIBUTING.md), [SPEC](../SPEC.md),
+  [ADRs](adr/README.md), [wording decisions](decisions/wording.md),
+  [design notes](design/czech-mortgage-extensions.md), [roadmap](roadmap.md),
+  [UX capture](../ux-capture/README.md).
+- **AI agents:** [AGENTS.md](../AGENTS.md), [CLAUDE.md](../CLAUDE.md),
+  [engine parity targets](../.claude/rules/engine-parity.md).
+- **Maintainer:** [release guide](release.md), [review records](reviews/).
 
 ## Who owns what
 

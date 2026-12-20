@@ -82,7 +82,7 @@ CI also runs:
 
 The release (`scripts/release-macos.sh`) runs `pnpm check:release`.
 
-It is also done only when the [docs impact checklist](docs/README.md#docs-impact-checklist)
+A change is also done only when the [docs impact checklist](docs/README.md#docs-impact-checklist)
 passes; which document owns what is in the [documentation map](docs/README.md#who-owns-what).
 
 - **Git hooks** (husky + lint-staged): on commit, staged files are formatted (`.mjs`, `.cjs`

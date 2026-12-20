@@ -113,8 +113,9 @@ GitHub release. The step list is `src/data/migrations/`: the version 8 baseline
   `ATTACH DATABASE` to any path the user can write, through those commands and the
   plugin's `select`. That is accepted because no remote content can run in it. The app's
   `execute` wrapper refuses transaction control, a tripwire against mistakes, not a
-  security guard (ADR 0175 §7). An `ATTACH` deny was considered and not chosen
-  (ADR 0175); the [roadmap](roadmap.md) keeps it as hardening for a future sqlx upgrade.
+  security guard (ADR 0175 §7). An `ATTACH` deny, with the remaining reads moved off the
+  plugin, is deferred until a sqlx upgrade is forced (ADR 0175 left it out of scope); the
+  [roadmap](roadmap.md#security-and-platform) tracks it.
 
 ### Manual check: an outside request is blocked
 

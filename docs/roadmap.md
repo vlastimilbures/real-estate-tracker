@@ -9,12 +9,14 @@ history.
 
 ## Past reviews
 
-Closed, every work issue included; each closed issue links the ADR or PR that resolved it.
-Labels: [`review-2026-10`](https://github.com/vlastimilbures/real-estate-tracker/issues?q=label%3Areview-2026-10),
-[`review-2026-10-code`](https://github.com/vlastimilbures/real-estate-tracker/issues?q=label%3Areview-2026-10-code),
-[`code-review-2026-11`](https://github.com/vlastimilbures/real-estate-tracker/issues?q=label%3Acode-review-2026-11),
-[`ux-review-2026-11`](https://github.com/vlastimilbures/real-estate-tracker/issues?q=label%3Aux-review-2026-11);
-the records are in [`docs/reviews/`](reviews/).
+Every issue from these reviews is closed, and each links the ADR or PR that resolved it:
+[`review-2026-10`](https://github.com/vlastimilbures/real-estate-tracker/issues?q=label%3Areview-2026-10) and
+[`review-2026-10-code`](https://github.com/vlastimilbures/real-estate-tracker/issues?q=label%3Areview-2026-10-code)
+(records in [`docs/reviews/`](reviews/)),
+[`code-review-2026-11`](https://github.com/vlastimilbures/real-estate-tracker/issues?q=label%3Acode-review-2026-11)
+(tracking [#435](https://github.com/vlastimilbures/real-estate-tracker/issues/435)) and
+[`ux-review-2026-11`](https://github.com/vlastimilbures/real-estate-tracker/issues?q=label%3Aux-review-2026-11)
+(tracking [#392](https://github.com/vlastimilbures/real-estate-tracker/issues/392), owner decisions in [#415](https://github.com/vlastimilbures/real-estate-tracker/issues/415)).
 
 ## Feature ideas (no issue yet)
 
@@ -53,7 +55,8 @@ the records are in [`docs/reviews/`](reviews/).
 - **Auto-convert Czech-Excel CSV files** (semicolon, decimal comma, Windows-1250). Today such
   files are rejected with a message that names the fix (ADR 0049).
 - **Read-only history view.** Figures before the Projection start; today the As-of picker
-  starts at the Projection start and earlier dates are reached by moving it (ADR 0019).
+  starts at the Projection start, and earlier dates need an earlier Projection start in
+  Settings → Assumptions (ADR 0019).
 - **Native-speaker review of the Russian translation.** All three languages are complete and
   type-checked; the Russian domain terms have not been reviewed by a native speaker.
 
@@ -64,7 +67,7 @@ product's positioning changes.
 
 - **Actual-vs-plan tracking.** Needs a transaction ledger and reconciliation.
 - **Multiple portfolios or entities.**
-- **Cloud sync, accounts, bank connections, a mobile app, tax filing or advice.**
+- **Cloud sync, sharing, accounts, bank connections, a mobile app, tax filing or advice.**
 
 ## Security and platform
 
@@ -73,9 +76,10 @@ product's positioning changes.
 - **Encryption at rest.** The database, backups and log are private to your user but not
   encrypted; FileVault protects the disk as a whole (see
   [data safety](data-safety.md#where-your-data-lives)).
-- **`ATTACH` deny.** The webview can run `ATTACH DATABASE` through the app's SQL commands;
-  that is accepted because no remote content runs in it, and a deny was not chosen
-  (ADR 0175). Reconsider with a future sqlx upgrade
+- **`ATTACH` deny.** The webview can run `ATTACH DATABASE` through the app's SQL commands and
+  the plugin's `select`; that is accepted because no remote content runs in it (ADR 0064). A
+  deny, together with moving the remaining reads off the plugin, is deferred until a sqlx
+  upgrade is forced; ADR 0175 left it out of scope
   ([security posture](release.md#security-posture)).
 
 ## Code health

@@ -339,24 +339,12 @@ flowchart LR
 The [documentation map](docs/README.md) lists every document by audience and which topic
 each one owns.
 
-| Document                                                         | Contents                                                            |
-| ---------------------------------------------------------------- | ------------------------------------------------------------------- |
-| [SPEC.md](SPEC.md)                                               | Product and engine specification: domain model, formulas, screens   |
-| [docs/adr/](docs/adr/README.md)                                  | Architecture decision records                                       |
-| [docs/model-limitations.md](docs/model-limitations.md)           | What the figures mean and what the model leaves out                 |
-| [docs/data-safety.md](docs/data-safety.md)                       | Data locations, backup, restore and recovery after a failed upgrade |
-| [docs/csv-import.md](docs/csv-import.md)                         | CSV import: columns, examples, matching and all-or-nothing rules    |
-| [docs/roadmap.md](docs/roadmap.md)                               | Planned work and engineering backlog                                |
-| [docs/release.md](docs/release.md)                               | Building, signing, Gatekeeper, security posture                     |
-| [docs/design/](docs/design/czech-mortgage-extensions.md)         | Designs for features not built yet                                  |
-| [docs/decisions/wording.md](docs/decisions/wording.md)           | Approved copy-only wording changes                                  |
-| [docs/reviews/](docs/reviews)                                    | Records of past reviews                                             |
-| [CONTRIBUTING.md](CONTRIBUTING.md)                               | Setup, checks, commit style, decision process                       |
-| [CHANGELOG.md](CHANGELOG.md)                                     | User-visible changes per release                                    |
-| [SECURITY.md](SECURITY.md)                                       | How to report a vulnerability                                       |
-| [CLAUDE.md](CLAUDE.md), [AGENTS.md](AGENTS.md)                   | Engineering rules and the read order for AI agents                  |
-| [.claude/rules/engine-parity.md](.claude/rules/engine-parity.md) | Parity targets, sample portfolio, target change log                 |
-| [ux-capture/README.md](ux-capture/README.md)                     | Screenshot and axe harness                                          |
+| Document                                               | Contents                                                            |
+| ------------------------------------------------------ | ------------------------------------------------------------------- |
+| [docs/model-limitations.md](docs/model-limitations.md) | What the figures mean and what the model leaves out                 |
+| [docs/data-safety.md](docs/data-safety.md)             | Data locations, backup, restore and recovery after a failed upgrade |
+| [docs/csv-import.md](docs/csv-import.md)               | CSV import: columns, examples, matching and all-or-nothing rules    |
+| [CONTRIBUTING.md](CONTRIBUTING.md)                     | Setup, checks, commit style, decision process                       |
 
 ## License
 
