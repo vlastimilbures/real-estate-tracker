@@ -1,3 +1,6 @@
+> Archived review record, kept as history and not maintained. For the current docs, see the
+> [documentation map](../README.md).
+
 # Real Estate Tracker — 2026-10 Code Review
 
 > **Triage note (2026-10-04).** Review only; no application code was changed. Outcome, tracked under the

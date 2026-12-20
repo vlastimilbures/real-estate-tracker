@@ -1,3 +1,6 @@
+> Archived review record, kept as history and not maintained. For the current docs, see the
+> [documentation map](../README.md).
+
 # Real Estate Tracker — Pre-release Product and Documentation Review
 
 > **Triage note (2026-10-03).** External review, kept verbatim below as the source record. Every
