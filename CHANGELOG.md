@@ -18,6 +18,8 @@ engine without the form, and remove it when the last part lands.
 - Inside the engine, a property's projection year after its loan is repaid no longer carries
   a mortgage rate: the year's rate now needs a month with a payment, as documented. No
   screen, export or figure changes (ADR 0279, #731).
+- A CSV file over the 2 MB import limit is refused on its size, before the app reads it
+  into memory; the refusal and its text are unchanged (ADR 0053, #747).
 
 ### Security
 

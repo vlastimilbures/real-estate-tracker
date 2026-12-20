@@ -14,7 +14,13 @@ import userEvent from "@testing-library/user-event";
 import { Import } from "../Import";
 import { renderWithPortfolio } from "../../../__tests__/support/world";
 import { usePortfolioStore } from "../../../state/portfolioStore";
-import { valuationsTemplate } from "../../../state/csv";
+import {
+  CSV_MAX_BYTES,
+  parseProperties,
+  valuationsTemplate,
+} from "../../../state/csv";
+import { csvErrorText } from "../../model/importMessages";
+import { EMPTY } from "../../../lib/format";
 import { en } from "../../../i18n/en";
 import { cs } from "../../../i18n/cs";
 import { ru } from "../../../i18n/ru";
@@ -165,6 +171,59 @@ describe("a file's errors sit under its row (ADR 0212 §4)", () => {
         name: p.errorsTableName(p.valuationsTitle, 1),
       }),
     ).toBeTruthy();
+  });
+});
+
+describe("an oversize file is refused before it is read (ADR 0053)", () => {
+  /** A one-byte file that claims `size`, with its read spied on. */
+  const claiming = (size: number) => {
+    const f = new File(["x"], "big.csv", { type: "text/csv" });
+    Object.defineProperty(f, "size", { value: size });
+    return { f, read: vi.spyOn(f, "arrayBuffer") };
+  };
+
+  it("over the limit: today's refusal, and the file is never read", async () => {
+    const { container } = renderWithPortfolio(<Import />, { route: "import" });
+    const { f, read } = claiming(CSV_MAX_BYTES + 1);
+    const inputs = container.querySelectorAll('input[type="file"]');
+    await userEvent.upload(inputs[0] as HTMLInputElement, f);
+    const row = rowOf(p.propertiesTitle);
+    await waitFor(() =>
+      expect(within(row).getByText(p.errorsBadge(1))).toBeTruthy(),
+    );
+    expect(read).not.toHaveBeenCalled();
+    // The same refusal the parser gives a file of that many bytes.
+    const parsed = parseProperties(new Uint8Array(CSV_MAX_BYTES + 1));
+    expect(parsed.errors).toHaveLength(1);
+    const cells = Array.from(
+      row.querySelectorAll("tbody td"),
+      (td) => td.textContent,
+    );
+    expect(cells).toEqual([
+      p.wholeFile,
+      EMPTY,
+      csvErrorText(en, parsed.errors[0]!.error),
+    ]);
+    expect(cells[2]).toBe(p.errFileTooLarge(2));
+  });
+
+  it("dropped over the limit: refused, and the file is never read", async () => {
+    renderWithPortfolio(<Import />, { route: "import" });
+    const { f, read } = claiming(CSV_MAX_BYTES + 1);
+    const row = rowOf(p.propertiesTitle);
+    fireEvent.drop(row, { dataTransfer: { files: [f] } });
+    await waitFor(() =>
+      expect(within(row).getByText(p.errFileTooLarge(2))).toBeTruthy(),
+    );
+    expect(read).not.toHaveBeenCalled();
+  });
+
+  it("at the limit: the file is read", async () => {
+    const { container } = renderWithPortfolio(<Import />, { route: "import" });
+    const { f, read } = claiming(CSV_MAX_BYTES);
+    const inputs = container.querySelectorAll('input[type="file"]');
+    await userEvent.upload(inputs[0] as HTMLInputElement, f);
+    await waitFor(() => expect(read).toHaveBeenCalledTimes(1));
   });
 });
 

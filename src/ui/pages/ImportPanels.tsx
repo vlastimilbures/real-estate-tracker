@@ -5,7 +5,7 @@ import { Button } from "../components/Button";
 import { Panel, TableWrap } from "../components/layout";
 import { Badge } from "../components/status";
 import { HelpText } from "../components/HelpText";
-import type { CsvImportProblem } from "../../state/csv";
+import { CSV_MAX_BYTES, type CsvImportProblem } from "../../state/csv";
 import { logFailure } from "../../state/diagnostics";
 import { saveFile } from "../../state/platform";
 import { toSaveFailed } from "../../state/actionError";
@@ -119,7 +119,8 @@ export interface ImportFileType {
   file: string;
   templateFn: () => string;
   fileState: FileState<unknown> | null;
-  onFile: (name: string, bytes: Uint8Array) => void;
+  /** `bytes` is null for a file over the size limit, which is not read. */
+  onFile: (name: string, bytes: Uint8Array | null) => void;
 }
 
 /** The file types as rows of one panel, each its own drop target (ADR 0212). */
@@ -180,7 +181,11 @@ function ImportFileRow({ type }: { type: ImportFileType }) {
 
   const acceptFile = useCallback(
     async (f: File) => {
-      onFile(f.name, new Uint8Array(await f.arrayBuffer()));
+      // An oversize file is refused on its size, before it is read (ADR 0053).
+      onFile(
+        f.name,
+        f.size > CSV_MAX_BYTES ? null : new Uint8Array(await f.arrayBuffer()),
+      );
     },
     [onFile],
   );
