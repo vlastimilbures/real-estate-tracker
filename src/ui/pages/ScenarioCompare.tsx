@@ -208,6 +208,7 @@ function CompareCharts({
           series={series}
           legend
           height={SMALL_CHART_HEIGHT}
+          yearStep={10}
         />
         <ChartCard
           title={t.scenarios.chartNetCashFlow}
@@ -217,6 +218,7 @@ function CompareCharts({
           series={series}
           legend
           height={SMALL_CHART_HEIGHT}
+          yearStep={10}
         />
         <ChartCard
           title={t.scenarios.chartLtv}
@@ -226,6 +228,7 @@ function CompareCharts({
           series={series}
           legend
           height={SMALL_CHART_HEIGHT}
+          yearStep={10}
         />
       </div>
     </div>
