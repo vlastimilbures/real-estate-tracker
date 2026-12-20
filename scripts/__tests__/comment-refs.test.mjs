@@ -382,3 +382,32 @@ describe("files git ignores", () => {
     }
   });
 });
+
+describe("ids listed in a Decisions line", () => {
+  const SUPERSEDED = new Map([["0049", "0226"]]);
+  const cites = (text, path = "SPEC.md") =>
+    problemsIn(text, path, ADRS, OPEN, SUPERSEDED).map((p) => [
+      p.line,
+      p.message,
+    ]);
+
+  it("refuses a listed id with no file, on the line it sits", () => {
+    expect(cites("Text.\n\nDecisions: ADR 0017, 0226,\n0999.")).toEqual([
+      [4, "ADR 0999 has no file in docs/adr"],
+    ]);
+  });
+
+  it("refuses a listed id that is superseded", () => {
+    expect(cites("   Decisions: ADR 0017 and 0049.")).toEqual([
+      [1, "ADR 0049 is superseded by ADR 0226: cite the current record"],
+    ]);
+  });
+
+  it("accepts a list of current ADRs", () => {
+    expect(cites("Decisions: ADR 0017, 0226 and 0017.")).toEqual([]);
+  });
+
+  it("reads lists only in a Decisions line", () => {
+    expect(cites("Between ADR 0017, 0999 rows and 1900, 0049 Kč.")).toEqual([]);
+  });
+});
