@@ -6,9 +6,12 @@ import { describe, it, expect, afterAll, beforeAll } from "vitest";
 import { render } from "@testing-library/react";
 import type { ReactElement } from "react";
 import { ChartCard } from "../charts";
-import { stubResizeObserver } from "../../../__tests__/support/dom";
+import {
+  stubChartBox,
+  stubResizeObserver,
+} from "../../../__tests__/support/dom";
 
-const realRect = HTMLElement.prototype.getBoundingClientRect;
+let restoreBox: () => void;
 /** The card's width, in px. Every label measures 28 px, about a year's width in the app;
  *  one width for all, as Recharts caches a label's size by its text. */
 let card = 600;
@@ -16,7 +19,13 @@ const realMatchMedia = window.matchMedia;
 beforeAll(() => {
   // Recharts draws nothing without a measured box; jsdom has none.
   stubResizeObserver();
-  // Recharts measures each label in a span.
+  restoreBox = stubChartBox();
+  // The shared stub, with the card's width as set by each test, and each label measured
+  // in its span.
+  Object.defineProperty(HTMLElement.prototype, "clientWidth", {
+    configurable: true,
+    get: () => card,
+  });
   HTMLElement.prototype.getBoundingClientRect = function (this: HTMLElement) {
     const [width, height] = this.tagName === "SPAN" ? [28, 10] : [card, 196];
     return {
@@ -35,7 +44,7 @@ beforeAll(() => {
   })) as unknown as typeof window.matchMedia;
 });
 afterAll(() => {
-  HTMLElement.prototype.getBoundingClientRect = realRect;
+  restoreBox();
   window.matchMedia = realMatchMedia;
 });
 
