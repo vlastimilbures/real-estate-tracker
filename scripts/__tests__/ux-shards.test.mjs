@@ -1,5 +1,5 @@
 // The CI axe shards (ci.yml `axe-shard`) run every capture test exactly once: for each
-// sharded ux:capture step, as gates.mjs holds it (ciDrift keeps it equal to ci.yml), the
+// sharded ux:capture step, as gates.mjs holds it (gates.test.mjs checks ci.yml runs that line), the
 // tests Playwright lists for shards 1..N are the whole run's tests, none twice and no
 // shard empty. `playwright test --list` loads the specs only: no browser, no web server.
 import { execFile } from "node:child_process";

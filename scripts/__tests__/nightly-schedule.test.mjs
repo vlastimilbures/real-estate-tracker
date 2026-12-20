@@ -1,17 +1,11 @@
 // nightly.yml's two schedules (ADR 0249): the weekly cron string also appears in the
 // `changed` step and in the property job's `if:`, which compare it with
 // github.event.schedule. A copy that drifts would skip mutation or run the property job
-// twice, so all three must match. Read only, with the workflow reader of gates.mjs.
-import { readFileSync } from "node:fs";
+// twice, so all three must match. Read only, with the `yaml` library.
 import { describe, expect, it } from "vitest";
-import { yamlTree } from "../gates.mjs";
+import { readWorkflow } from "./support/workflow.mjs";
 
-const nightly = yamlTree(
-  readFileSync(
-    new URL("../../.github/workflows/nightly.yml", import.meta.url),
-    "utf8",
-  ),
-);
+const nightly = readWorkflow("nightly.yml");
 const crons = nightly.on.schedule.map((s) => s.cron);
 const [daily, weekly] = crons;
 
