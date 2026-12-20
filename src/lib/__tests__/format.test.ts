@@ -228,6 +228,13 @@ describe("fmtCzkAxisTick", () => {
     const millions = pickCzkAxisUnit([1_200_000_000]);
     expect(fmtCzkAxisTick(1_200_000_000, millions)).toBe("1\u00A0200\u00A0M");
   });
+
+  // ADR 0280 §3: zero is the same on every axis, in every language.
+  it("zero reads 0, with no decimals and no unit", () => {
+    expect(fmtCzkAxisTick(0, pickCzkAxisUnit([1_500_000]))).toBe("0");
+    expect(fmtCzkAxisTick(0, pickCzkAxisUnit([850_000], "тыс."))).toBe("0");
+    expect(fmtCzkAxisTick(-0, pickCzkAxisUnit([500]))).toBe("0");
+  });
 });
 
 describe("thousands axis unit per language (UX-034)", () => {
@@ -413,8 +420,10 @@ const AXIS_RANGES: [number[], string, string][] = [
 // prettier-ignore
 const AXIS_TICKS: string[][] = [
   // value, then per unit (divisor/dp): fmtCzkAxisValue, fmtCzkAxisTick — 1000000/0 value, tick, 1/0 value, tick, 1000/1 value, tick, 1000/0 value, tick, 1000000/1 value, tick
-  ["0", "0", "0\u00a0M", "0", "0", "0,0", "0,0\u00a0tis.", "0", "0\u00a0tis.", "0,0", "0,0\u00a0M"],
-  ["-0", "0", "0\u00a0M", "0", "0", "0,0", "0,0\u00a0tis.", "0", "0\u00a0tis.", "0,0", "0,0\u00a0M"],
+  // A zero tick reads "0" in every unit, with no decimals and no suffix (ADR 0280 §3); a
+  // value that only rounds to zero (0.0004) keeps its unit's form.
+  ["0", "0", "0", "0", "0", "0,0", "0", "0", "0", "0,0", "0"],
+  ["-0", "0", "0", "0", "0", "0,0", "0", "0", "0", "0,0", "0"],
   ["0.0004", "0", "0\u00a0M", "0", "0", "0,0", "0,0\u00a0tis.", "0", "0\u00a0tis.", "0,0", "0,0\u00a0M"],
   ["-0.0004", "0", "0\u00a0M", "0", "0", "0,0", "0,0\u00a0tis.", "0", "0\u00a0tis.", "0,0", "0,0\u00a0M"],
   ["0.5", "0", "0\u00a0M", "1", "1", "0,0", "0,0\u00a0tis.", "0", "0\u00a0tis.", "0,0", "0,0\u00a0M"],

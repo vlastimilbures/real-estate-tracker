@@ -1,7 +1,8 @@
 // Recharts wrappers themed to the design tokens. They plot plain numbers: engine
-// Decimals become numbers in ui/model/chartData.ts, the chart boundary. A CZK axis counts
-// in the unit its values call for (pickCzkAxisUnit: M Kč, thousands of Kč with the
-// interface language's word for thousands, or Kč); a percent axis in whole percent.
+// Decimals become numbers in ui/model/chartData.ts, the chart boundary. The card picks
+// both axes' ticks (ui/model/chartTicks.ts, ADR 0280): a CZK axis counts in the unit its
+// top tick calls for (M Kč, thousands of Kč with the interface language's word for
+// thousands, or Kč); a percent axis in whole percent.
 import {
   ResponsiveContainer,
   LineChart,
@@ -28,11 +29,11 @@ import {
   fmtCzk,
   fmtCzkAxisTick,
   fmtPct,
-  pickCzkAxisUnit,
   type CzkAxisUnit,
   EMPTY,
 } from "../../lib/format";
 import { SERIES } from "../model/chartSeries";
+import { chartAxes } from "../model/chartTicks";
 import {
   tipValue,
   tableValue,
@@ -49,22 +50,6 @@ import { TableWrap } from "./layout";
 import { Pct } from "./rates";
 import { useT } from "../hooks/useT";
 import { usePrefersReducedMotion } from "../hooks/usePrefersReducedMotion";
-
-/** Compute axis unit from rows by inspecting the values at the given numeric keys. */
-function czkUnitFromRows(
-  rows: readonly Record<string, unknown>[],
-  keys: readonly string[],
-  thousands: string,
-): CzkAxisUnit {
-  const values: number[] = [];
-  for (const row of rows) {
-    for (const k of keys) {
-      const v = row[k];
-      if (typeof v === "number") values.push(v);
-    }
-  }
-  return pickCzkAxisUnit(values, thousands);
-}
 
 // CSS-var strings resolve inside SVG, so the grid and tick colours track the active
 // theme. Recharts 3.11+ writes a tick's fill as an inline style (its `#666` default when
@@ -179,9 +164,9 @@ function subtitleOf(
 
 /** A chart card: title, subtitle, the chart and a legend built from `series` (by default
  *  only for two or more series). The Table toggle swaps the chart for a table of the same
- *  rows, the keyboard and screen-reader way to read the values; not saved. For
- *  `kind: "czk"` the axis unit is taken once from the rows' values (e.g. "M Kč"): it
- *  leads the subtitle and scales the ticks. */
+ *  rows, the keyboard and screen-reader way to read the values; not saved. The axes'
+ *  ticks are picked once from the plotted values (ADR 0280); for `kind: "czk"` the top
+ *  tick's unit (e.g. "M Kč") leads the subtitle and scales the ticks. */
 export function ChartCard({
   title,
   sub,
@@ -191,6 +176,7 @@ export function ChartCard({
   series,
   legend,
   height = CHART_HEIGHT,
+  yearStep = 5,
 }: {
   title: string;
   sub?: string | undefined;
@@ -203,21 +189,27 @@ export function ChartCard({
   /** Plot (and table) height in px: the Dashboard's charts (ADR 0218) and Scenario
    *  compare's (ADR 0216). */
   height?: number | undefined;
+  /** Years between X ticks: 5, or 10 on Scenario compare's narrow cards (ADR 0280). */
+  yearStep?: 5 | 10 | undefined;
 }) {
   const t = useT();
   const [asTable, setAsTable] = useState(false);
   // Markers are drawn on a line chart only (ADR 0210).
   const marked = shape.type === "lines" && (shape.markers?.length ?? 0) > 0;
   const showLegend = legend ?? (series.length > 1 || marked);
-  const unit =
-    kind === "czk"
-      ? czkUnitFromRows(
-          rows,
-          series.map((s) => s.key),
-          t.common.thousandsShort,
-        )
-      : undefined;
-  const resolvedSub = subtitleOf(sub, unit, asTable);
+  // A signed chart plots its first series only (SignedBody).
+  const plotted = shape.type === "signed" ? series.slice(0, 1) : series;
+  const axes = chartAxes(
+    rows,
+    plotted.map((s) => s.key),
+    {
+      kind,
+      stacked: shape.type === "stacked",
+      yearStep,
+      thousands: t.common.thousandsShort,
+    },
+  );
+  const resolvedSub = subtitleOf(sub, axes.unit, asTable);
   return (
     <div className="chart-card">
       <div className="chart-head">
@@ -251,7 +243,7 @@ export function ChartCard({
               shape={shape}
               rows={rows}
               series={series}
-              unit={unit}
+              axes={axes}
             />
           </ResponsiveContainer>
         </SurfaceLabel.Provider>
@@ -417,7 +409,8 @@ export function Tip({
   );
 }
 
-const pctAxis = (v: number) => fmtPct(v, 0);
+/** A percent tick: whole percent (the steps are whole points), zero as "0" (ADR 0280). */
+const pctAxis = (v: number) => (v === 0 ? "0" : fmtPct(v, 0));
 
 // `key` is a string (not `keyof ChartRow`) so callers can overlay arbitrary series —
 // e.g. one line per scenario keyed `s0`,`s1`,… on a merged row (Scenarios compare view).
@@ -466,25 +459,29 @@ function tipFor(
   );
 }
 
-/** The chart inside a card: one grid and axis frame for every shape. A percent chart's
- *  axis starts at 0 and its tooltip keeps a null LTV, read as n/a (ADR 0133). */
+/** The chart inside a card: one grid and axis frame for every shape, on the card's ticks
+ *  (ADR 0280). The first and last years stay, moved inside the plot when they would
+ *  overhang it; `minTickGap` drops a year between them only on a very narrow card. A
+ *  percent chart's axis starts at 0 and its tooltip keeps a null LTV, read as n/a
+ *  (ADR 0133). */
 function ChartBody({
   kind,
   shape,
   rows,
   series,
-  unit,
+  axes,
 }: {
   kind: "czk" | "pct";
   shape: ChartShape;
   rows: readonly Record<string, unknown>[];
   series: readonly SeriesDef[];
-  /** The card's CZK axis unit; none for a percent chart. */
-  unit: CzkAxisUnit | undefined;
+  /** The ticks; a CZK chart's unit, none for a percent chart. */
+  axes: { y: number[]; x: number[]; unit: CzkAxisUnit | undefined };
 }) {
   // Reduce motion: no entry animation.
   const animate = !usePrefersReducedMotion();
   const surface = useSurfaceProps();
+  const { unit } = axes;
   const pct = kind === "pct";
   const tick = unit ? (v: number) => fmtCzkAxisTick(v, unit) : pctAxis;
   const body: BodyProps = {
@@ -494,13 +491,21 @@ function ChartBody({
     animate,
     frame: [
       <CartesianGrid key="grid" stroke={GRID} vertical={false} />,
-      <XAxis key="x" dataKey="calendarYear" {...AXIS} minTickGap={28} />,
+      <XAxis
+        key="x"
+        dataKey="calendarYear"
+        {...AXIS}
+        ticks={axes.x}
+        interval="preserveStartEnd"
+        minTickGap={2}
+      />,
       <YAxis
         key="y"
         {...AXIS}
+        ticks={axes.y}
+        domain={[axes.y[0] ?? 0, axes.y.at(-1) ?? 0]}
         tickFormatter={tick}
         width="auto"
-        {...(pct && { domain: [0, "auto"] })}
       />,
     ],
   };

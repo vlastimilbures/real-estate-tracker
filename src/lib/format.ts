@@ -178,8 +178,10 @@ export function noBreak(text: string): string {
 }
 
 /** Format a value for a chart Y-axis tick, appending a compact unit suffix (e.g. "120 M").
- *  Non-breaking spaces throughout, so a tick never wraps (ADR 0114). */
+ *  Non-breaking spaces throughout, so a tick never wraps (ADR 0114). Zero reads "0", with
+ *  no decimals and no unit (ADR 0280). */
 export function fmtCzkAxisTick(value: Numeric, unit: CzkAxisUnit): string {
+  if (D(value).isZero()) return "0";
   const num = fmtCzkAxisValue(value, unit);
   const tick = unit.shortLabel ? `${num} ${unit.shortLabel}` : num;
   return noBreak(tick);
