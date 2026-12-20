@@ -170,7 +170,9 @@ describe("bandLegend (ADR 0205 §2)", () => {
       {
         label: en.properties.colDscr,
         items: [
-          { bands: ["good", "warn"], word: d.badgeCoversDebt },
+          // One entry per band (ADR 0289 §2).
+          { bands: ["good"], word: d.badgeCoversDebt },
+          { bands: ["warn"], word: d.badgeThinCover },
           { bands: ["bad"], word: d.badgeShortfall },
         ],
       },

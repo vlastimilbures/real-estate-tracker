@@ -39,6 +39,10 @@ engine without the form, and remove it when the last part lands.
   announces a radio group with the checked option. From page load, 12 Tab stops come
   before the page's first control instead of 17; the focus ring sits inside the control.
   Nothing else looks different (ADR 0291, #782).
+- **DSCR has a word for each band:** between 1,0 and 1,2 it reads **Thin cover** beside the
+  amber triangle instead of "Covers debt", on the Dashboard and Property detail tiles and in
+  the Properties list, whose legend now lists three DSCR entries. The Properties list's
+  flow headers name their basis: **Net cash flow /yr** and **NOI /yr** (ADR 0289, #775).
 - On **Scenarios**, the Δ vs Base view prints a zero difference (`0,0 M Kč`, `0,00x`,
   `0,0 pp`, `0y`) in a fainter ink than a real one; the text is unchanged. With **Base
   alone**, the key figures are a compact table at most 560 px wide instead of one column

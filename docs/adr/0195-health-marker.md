@@ -10,7 +10,9 @@
   still used by the Properties table until #379)
 - Amended by: [0200](0200-dashboard-kpi-strip.md) (§3: the Dashboard LTV and DSCR tiles
   show the marker and word only),
-  [0215](0215-property-detail-top.md) (§3: so do Property detail's)
+  [0215](0215-property-detail-top.md) (§3: so do Property detail's),
+  [0289](0289-dscr-thin-cover-and-flow-basis-headers.md) (§1: DSCR has a word for each
+  band)
 
 ## Context
 

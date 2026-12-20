@@ -30,6 +30,8 @@ import { setClock } from "../../../__tests__/support/clock";
 import { success } from "../../../__tests__/support/result";
 import { usePropertiesTable } from "../../hooks/usePropertiesTable";
 import { en } from "../../../i18n/en";
+import { cs } from "../../../i18n/cs";
+import { ru } from "../../../i18n/ru";
 
 // Properties table: the delete confirmation sits outside the scrolling table so it is
 // never clipped, and the actions column stays pinned (UX-019).
@@ -174,6 +176,23 @@ describe("Properties", () => {
       ]);
     });
 
+    it("names the flow basis in the two flow headers (ADR 0289 §3)", () => {
+      show();
+      const headers = screen
+        .getAllByRole("columnheader")
+        .map((th) => th.textContent);
+      expect(headers).toContain("Net cash flow /yr");
+      expect(headers).toContain("NOI /yr");
+      expect([cs.properties.colNetCashFlow, cs.properties.colNoi]).toEqual([
+        "Čistý cash flow /rok",
+        "NOI /rok",
+      ]);
+      expect([ru.properties.colNetCashFlow, ru.properties.colNoi]).toEqual([
+        "Чистый денежный поток /год",
+        "NOI /год",
+      ]);
+    });
+
     it("row actions keep their names as icon-only buttons (ADR 0199)", () => {
       show();
       for (const label of [en.common.edit, en.common.delete]) {
@@ -288,6 +307,7 @@ describe("Properties", () => {
         en.dashboard.badgeModerate,
         en.dashboard.badgeHigh,
         en.dashboard.badgeCoversDebt,
+        en.dashboard.badgeThinCover,
         en.dashboard.badgeShortfall,
       ])
         expect(legend.textContent).toContain(w);

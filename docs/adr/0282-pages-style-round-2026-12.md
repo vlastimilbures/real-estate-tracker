@@ -14,7 +14,8 @@
   picker's row when it fits), [0205](0205-properties-list-fits.md) §3 (the undrawn note
   stays on one line, item 8)
 - Related: [0272](0272-current-rule-likelihood-ui-rounds.md) §3 (a style round shares one
-  record), [0215](0215-property-detail-top.md) §3 (Property detail's tiles and as-of
+  record), [0289](0289-dscr-thin-cover-and-flow-basis-headers.md) (the same issue's DSCR
+  word and flow headers), [0215](0215-property-detail-top.md) §3 (Property detail's tiles and as-of
   picker), [0097](0097-compare-delta-view.md) and [0178](0178-display-follows-rounded-value.md)
   (the Δ vs Base view; its zero follows the printed text, item 6),
   [0216](0216-scenario-compare-layout.md) (the key-figures table, item 7),

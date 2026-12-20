@@ -99,7 +99,8 @@ export function bandLegend(
     {
       label: t.properties.colDscr,
       items: [
-        { bands: ["good", "warn"], word: d.badgeCoversDebt },
+        { bands: ["good"], word: d.badgeCoversDebt },
+        { bands: ["warn"], word: d.badgeThinCover },
         { bands: ["bad"], word: d.badgeShortfall },
       ],
     },

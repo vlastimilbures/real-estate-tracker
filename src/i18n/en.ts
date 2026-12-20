@@ -361,6 +361,7 @@ export const en = {
     badgeHigh: "High",
     portfolioDscr: "Portfolio DSCR",
     badgeCoversDebt: "Covers debt",
+    badgeThinCover: "Thin cover",
     badgeShortfall: "Shortfall",
     netYieldCap: "Net yield (cap rate)",
     stripAssetsDebt: (assets: string, debt: string) =>
@@ -572,8 +573,8 @@ export const en = {
     colDebt: "Debt",
     colEquity: "Equity",
     colLtv: "LTV",
-    colNoi: "NOI",
-    colNetCashFlow: "Net cash flow",
+    colNoi: "NOI /yr",
+    colNetCashFlow: "Net cash flow /yr",
     colDscr: "DSCR",
     badgePending: "Pending",
     notOwnedCell: "not owned yet",

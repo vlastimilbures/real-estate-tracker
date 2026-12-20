@@ -88,7 +88,7 @@ part of it and the ADRs that amend it.
 
 <!-- prettier-ignore-start -->
 
-Areas: [CI](#ci) (2) · [Charts](#charts) (2) · [Data check](#data-check) (10) · [Engine](#engine) (1) · [Layout](#layout) (12) · [Loans](#loans) (6) · [Logging](#logging) (2) · [Process](#process) (3) · [Projections](#projections) (2) · [Records](#records) (1) · [Shell](#shell) (2) · [UI](#ui) (5) · [Other](#other) (205) · [Superseded records](#superseded-records) (17)
+Areas: [CI](#ci) (2) · [Charts](#charts) (2) · [Data check](#data-check) (10) · [Engine](#engine) (1) · [Health marker](#health-marker) (2) · [Layout](#layout) (12) · [Loans](#loans) (6) · [Logging](#logging) (2) · [Process](#process) (3) · [Projections](#projections) (2) · [Records](#records) (1) · [Shell](#shell) (2) · [UI](#ui) (5) · [Other](#other) (204) · [Superseded records](#superseded-records) (17)
 
 ### CI
 
@@ -125,6 +125,13 @@ Areas: [CI](#ci) (2) · [Charts](#charts) (2) · [Data check](#data-check) (10) 
 | --- | --- | --- | --- |
 | [0279](0279-year-rate-needs-a-payment.md) | A projection year's rate needs a month with a payment | projection-year rate | Accepted (owner-delegated, night run 2026-12-20; owner review pending) |
 
+### Health marker
+
+| ADR | Title | Topic | Status |
+| --- | --- | --- | --- |
+| [0195](0195-health-marker.md) | Health marker: colour and shape after the figure instead of a pill |  | Accepted · amended by 0200, 0215, 0289 |
+| [0289](0289-dscr-thin-cover-and-flow-basis-headers.md) | DSCR has a word for each band; the Properties flow headers name their basis | DSCR words | Accepted (owner-delegated, night run 2026-12-20; owner review pending) |
+
 ### Layout
 
 | ADR | Title | Topic | Status |
@@ -133,7 +140,7 @@ Areas: [CI](#ci) (2) · [Charts](#charts) (2) · [Data check](#data-check) (10) 
 | [0158](0158-layouts-hold-in-czech-and-russian.md) | Layouts hold in Czech and Russian at the minimum window |  | Accepted · partly superseded by 0274 · amended by 0189, 0205 |
 | [0198](0198-asof-hint-own-row.md) | As-of hint: its own row of the filter bar |  | Accepted · amended by 0218, 0282 |
 | [0203](0203-one-disclosure.md) | One disclosure: a quiet chevron button |  | Accepted · partly superseded by 0274 |
-| [0205](0205-properties-list-fits.md) | Properties list: plain figures, a health marker and a totals row |  | Accepted · amended by 0282 |
+| [0205](0205-properties-list-fits.md) | Properties list: plain figures, a health marker and a totals row |  | Accepted · amended by 0282, 0289 |
 | [0215](0215-property-detail-top.md) | Property detail: a breadcrumb and the Dashboard's tile strip |  | Accepted · partly superseded by 0274 · amended by 0222 |
 | [0222](0222-kpi-band.md) | KPI band: one surface, captioned groups |  | Accepted · amended by 0282 |
 | [0223](0223-data-check-blocks.md) | Data check: counts in the head, two blocks of rows, last on both pages |  | Accepted · partly superseded by 0274, 0275 |
@@ -346,7 +353,6 @@ Areas: [CI](#ci) (2) · [Charts](#charts) (2) · [Data check](#data-check) (10) 
 | [0192](0192-startup-waits-for-fonts.md) | Start-up waits for the bundled fonts |  | Accepted |
 | [0193](0193-save-errors-panic-marker.md) | Save errors without English; a cut panic message is marked |  | Accepted |
 | [0194](0194-banners-once-purchases-column.md) | Kept app banners announce once; a Purchases column in the projections |  | Accepted · amended by 0228 |
-| [0195](0195-health-marker.md) | Health marker: colour and shape after the figure instead of a pill |  | Accepted · amended by 0200, 0215 |
 | [0196](0196-sqlite-3-54-patched-sqlx-sqlite.md) | Bundled SQLite 3.54 through a vendored sqlx-sqlite patch (RUSTSEC-2026-0459) |  | Accepted |
 | [0197](0197-select-trigger-name-includes-value.md) | A single-select dropdown's accessible name includes the value it shows |  | Accepted |
 | [0199](0199-icon-only-row-actions.md) | Row actions: one icon-only style on every list |  | Accepted · amended by 0207 |
