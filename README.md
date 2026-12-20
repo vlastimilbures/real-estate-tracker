@@ -211,20 +211,10 @@ real** terms. Everything runs and stays on your Mac.
   runs in the app's own Rust commands. The plugin's read is not a read-only guarantee (see
   [Security posture](docs/release.md#security-posture)). File dialogs open in Rust, so the
   webview never passes a file path.
-- **Your data stays on your Mac:**
-
-  | What                           | Location                                                              |
-  | ------------------------------ | --------------------------------------------------------------------- |
-  | Database                       | `~/Library/Application Support/com.bures.realestate-tracker/`         |
-  | Automatic backups              | `~/Library/Application Support/com.bures.realestate-tracker/backups/` |
-  | Error log (rotating, 5 × 1 MB) | `~/Library/Logs/com.bures.realestate-tracker/app.log`                 |
-
-  These folders are readable only by your user (`0700`), and the data, backup and log
-  files are `0600`. A log file the app starts mid-session (rotation) is `0644` inside the
-  `0700` folder until the next start, and on the very first launch the app folder and
-  database keep default permissions until the second start (`~/Library` is already
-  private to your user). Nothing is encrypted beyond FileVault.
-  How to back up and recover: [Data safety & recovery](docs/data-safety.md).
+- **Your data stays on your Mac**, in `~/Library/Application Support/com.bures.realestate-tracker/`
+  (the log in `~/Library/Logs/`), readable only by your user and not encrypted beyond
+  FileVault. Every location, the file modes and how to back up and recover:
+  [Data safety & recovery](docs/data-safety.md#where-your-data-lives).
 
 Found a vulnerability? Please report it privately — see [SECURITY.md](SECURITY.md).
 
@@ -342,22 +332,31 @@ flowchart LR
 | [`src/platform/`](src/platform)                 | Wrappers around the app's Tauri commands                                                                                |
 | [`src-tauri/`](src-tauri)                       | Rust shell: DB writes and transactions, error codes, backups, file dialogs, atomic writes, menu, navigation guard, logs |
 | [`ux-capture/`](ux-capture)                     | Screenshot + axe harness for every screen                                                                               |
-| [`docs/`](docs)                                 | Architecture decision records, release guide, design notes, roadmap                                                     |
+| [`docs/`](docs)                                 | User docs, decision records, release guide, design notes, roadmap; map in `docs/README.md`                              |
 
 ## Documentation
 
-| Document                                               | Contents                                                          |
-| ------------------------------------------------------ | ----------------------------------------------------------------- |
-| [SPEC.md](SPEC.md)                                     | Product and engine specification: domain model, formulas, screens |
-| [docs/adr/](docs/adr/README.md)                        | Architecture decision records                                     |
-| [docs/model-limitations.md](docs/model-limitations.md) | What the figures mean and what the model leaves out               |
-| [docs/data-safety.md](docs/data-safety.md)             | Backup, restore and recovery after a failed upgrade               |
-| [docs/csv-import.md](docs/csv-import.md)               | CSV import: columns, examples, matching and all-or-nothing rules  |
-| [docs/roadmap.md](docs/roadmap.md)                     | Planned work and engineering backlog                              |
-| [docs/release.md](docs/release.md)                     | Building, signing, Gatekeeper, data locations                     |
-| [CONTRIBUTING.md](CONTRIBUTING.md)                     | Setup, checks, commit style, decision process                     |
-| [CHANGELOG.md](CHANGELOG.md)                           | User-visible changes per release                                  |
-| [CLAUDE.md](CLAUDE.md)                                 | Engineering rules, also used for AI-assisted work                 |
+The [documentation map](docs/README.md) lists every document by audience and which topic
+each one owns.
+
+| Document                                                         | Contents                                                            |
+| ---------------------------------------------------------------- | ------------------------------------------------------------------- |
+| [SPEC.md](SPEC.md)                                               | Product and engine specification: domain model, formulas, screens   |
+| [docs/adr/](docs/adr/README.md)                                  | Architecture decision records                                       |
+| [docs/model-limitations.md](docs/model-limitations.md)           | What the figures mean and what the model leaves out                 |
+| [docs/data-safety.md](docs/data-safety.md)                       | Data locations, backup, restore and recovery after a failed upgrade |
+| [docs/csv-import.md](docs/csv-import.md)                         | CSV import: columns, examples, matching and all-or-nothing rules    |
+| [docs/roadmap.md](docs/roadmap.md)                               | Planned work and engineering backlog                                |
+| [docs/release.md](docs/release.md)                               | Building, signing, Gatekeeper, security posture                     |
+| [docs/design/](docs/design/czech-mortgage-extensions.md)         | Designs for features not built yet                                  |
+| [docs/decisions/wording.md](docs/decisions/wording.md)           | Approved copy-only wording changes                                  |
+| [docs/reviews/](docs/reviews)                                    | Records of past reviews                                             |
+| [CONTRIBUTING.md](CONTRIBUTING.md)                               | Setup, checks, commit style, decision process                       |
+| [CHANGELOG.md](CHANGELOG.md)                                     | User-visible changes per release                                    |
+| [SECURITY.md](SECURITY.md)                                       | How to report a vulnerability                                       |
+| [CLAUDE.md](CLAUDE.md), [AGENTS.md](AGENTS.md)                   | Engineering rules and the read order for AI agents                  |
+| [.claude/rules/engine-parity.md](.claude/rules/engine-parity.md) | Parity targets, sample portfolio, target change log                 |
+| [ux-capture/README.md](ux-capture/README.md)                     | Screenshot and axe harness                                          |
 
 ## License
 

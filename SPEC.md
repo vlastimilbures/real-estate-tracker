@@ -1029,8 +1029,7 @@ Multiple portfolios, sharing, cloud sync, FX/multi-currency, transaction-level c
 tax modelling, mobile. Keep the engine and data model clean enough to add these later without
 rewrites.
 
-Czech mortgage features flagged but **not modelled** (ADR 0004), with design notes and a
-build order in `docs/design/czech-mortgage-extensions.md`: the annual penalty-free
-prepayment allowance, the loan's payment day, and first partial-month interest. One-off
-prepayments and recasts are modelled (ADR 0273). Also backlog: auto-converting Czech-Excel CSV files (ADR 0049), a read-only history
-view before the Projection start (ADR 0019), App Sandbox (ADR 0063).
+Czech mortgage features flagged but **not modelled** (ADR 0004) have design notes and a
+build order in `docs/design/czech-mortgage-extensions.md`. One-off prepayments and recasts
+are modelled (ADR 0273). The backlog of planned and considered work is in
+[`docs/roadmap.md`](docs/roadmap.md).

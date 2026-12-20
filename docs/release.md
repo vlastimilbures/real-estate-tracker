@@ -20,12 +20,8 @@ target is missing.
 4. **Changelog** — move the `Unreleased` notes in `CHANGELOG.md` under the new version and
    date, and leave an empty `Release blockers` list ("None.") at the top of the new
    `Unreleased`.
-5. **Docs impact** — if formulas, presets, limits, data formats or UI text changed since the
-   last release, check that the documents below still describe the app: SPEC, the Guide
-   strings (`src/i18n`), README, [`docs/model-limitations.md`](model-limitations.md),
-   [`docs/data-safety.md`](data-safety.md), [`docs/csv-import.md`](csv-import.md) and the
-   [roadmap](roadmap.md). Update them in this
-   release, not later.
+5. **Docs impact** — run the [docs impact checklist](README.md#docs-impact-checklist) over
+   everything since the last release, and update the documents in this release, not later.
 6. **Build, sign, verify** — merge the release commit (steps 2, 4 and 5) to `main` through a
    pull request and wait until CI on `main` passes. Then, on an up-to-date `main`, run
    `scripts/release-macos.sh`. It refuses uncommitted changes, so the build is the commit you
@@ -74,17 +70,7 @@ The script never launches the app and never touches the database.
 
 ### Who owns what
 
-Each document has one job, so a change has one obvious place to be described:
-
-| Document                                                                                              | Owns                                                       |
-| ----------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
-| [README](../README.md)                                                                                | Discovery and onboarding: what it is, install, first steps |
-| [SPEC](../SPEC.md)                                                                                    | Current behaviour: domain model, formulas, screens         |
-| Guide (`src/i18n`, in the app)                                                                        | In-app explanations of terms and figures                   |
-| [CHANGELOG](../CHANGELOG.md)                                                                          | What changed in each release                               |
-| [Model limitations](model-limitations.md), [data safety](data-safety.md), [CSV import](csv-import.md) | User docs: limits, data safety, CSV format                 |
-| [Roadmap](roadmap.md)                                                                                 | Planned work                                               |
-| [ADRs](adr/README.md)                                                                                 | Why a decision was made                                    |
+Moved to the [documentation map](README.md#who-owns-what).
 
 ## Gatekeeper on another Mac
 
@@ -100,30 +86,16 @@ On the Mac that built it, the app opens normally (no quarantine attribute).
 
 ## Where the app keeps data
 
-| What                                    | Location                                                                        |
-| --------------------------------------- | ------------------------------------------------------------------------------- |
-| Database (`portfolio.db` + `-wal/-shm`) | `~/Library/Application Support/com.bures.realestate-tracker/`                   |
-| Pre-migration and pre-restore backups   | `~/Library/Application Support/com.bures.realestate-tracker/backups/`           |
-| Window size/position                    | `~/Library/Application Support/com.bures.realestate-tracker/.window-state.json` |
-| Error log (rotating, 5 × 1 MB)          | `~/Library/Logs/com.bures.realestate-tracker/app.log`                           |
+The locations, file modes and WAL notes are in
+[Data safety: where your data lives](data-safety.md#where-your-data-lives); encryption at
+rest is on the [roadmap](roadmap.md).
 
-Which databases a release upgrades: every database at version 8 or later, that is, last
-opened with 1.4.0 or later (ADR 0230). An older one is refused unchanged with a message to
-open it once with 1.5.0 first, so keep the 1.5.0 dmg on its GitHub release. The step list is
-`src/data/migrations/`: the version 8 baseline (`baseline.ts`), then one step per later
-version (`steps.ts`).
-
-The database runs in WAL mode: committed data can sit in `portfolio.db-wal` until a checkpoint.
-To back it up, use **Settings → Backup & Restore → Export backup** (a consistent JSON copy) or
-quit the app first and copy `portfolio.db` together with its `-wal` and `-shm` files. Copying
-`portfolio.db` alone while the app runs can miss recent changes. Pre-migration copies are made
-with `VACUUM INTO` and are always consistent.
-
-The app folder is `0700` and every file in it and in `backups/` is `0600`: the app sets these
-modes at every start and writes its backups `0600` (ADR 0080), so only your user can read them.
-The log folder is `0700` and its files `0600` from each start (ADR 0147); a log file rotated
-in mid-session is `0644` inside the `0700` folder until the next start. **Encryption at rest
-is not provided** (backlog): FileVault protects the disk as a whole.
+**Migration support.** A release upgrades every database at version 8 or later, that is,
+last opened with 1.4.0 or later (ADR 0230; the user-facing text is in
+[Which databases upgrade](data-safety.md#before-upgrading)). An older one is refused
+unchanged with a message to open it once with 1.5.0 first, so keep the 1.5.0 dmg on its
+GitHub release. The step list is `src/data/migrations/`: the version 8 baseline
+(`baseline.ts`), then one step per later version (`steps.ts`).
 
 ## Security posture
 
@@ -141,8 +113,8 @@ is not provided** (backlog): FileVault protects the disk as a whole.
   `ATTACH DATABASE` to any path the user can write, through those commands and the
   plugin's `select`. That is accepted because no remote content can run in it. The app's
   `execute` wrapper refuses transaction control, a tripwire against mistakes, not a
-  security guard (ADR 0175 §7). One Rust SQL path with an `ATTACH` deny waits for a
-  forced sqlx upgrade (#171).
+  security guard (ADR 0175 §7). An `ATTACH` deny was considered and not chosen
+  (ADR 0175); the [roadmap](roadmap.md) keeps it as hardening for a future sqlx upgrade.
 
 ### Manual check: an outside request is blocked
 

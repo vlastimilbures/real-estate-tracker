@@ -82,11 +82,8 @@ CI also runs:
 
 The release (`scripts/release-macos.sh`) runs `pnpm check:release`.
 
-It is also done only when the **docs impact** is checked: if the change touches formulas,
-presets, limits, data formats or UI text, SPEC, the Guide strings, README, the user docs
-(`docs/model-limitations.md`, `docs/data-safety.md`, `docs/csv-import.md`) and the roadmap
-still describe it. Which document owns what is listed in
-[docs/release.md](docs/release.md#who-owns-what).
+It is also done only when the [docs impact checklist](docs/README.md#docs-impact-checklist)
+passes; which document owns what is in the [documentation map](docs/README.md#who-owns-what).
 
 - **Git hooks** (husky + lint-staged): on commit, staged files are formatted (`.mjs`, `.cjs`
   and `.html` included), linted (`.mjs` and `.cjs` included, not `.html`; `.css` with

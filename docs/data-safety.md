@@ -9,15 +9,27 @@ restore goes wrong. For what the figures mean, see
 - **On your Mac only.** The app works offline. It has no account, no cloud copy and no
   analytics, so no copy of your data exists anywhere else. If you lose the Mac and have no
   backup, you lose the data.
-- **One folder.** The database is `portfolio.db` in
-  `~/Library/Application Support/com.bures.realestate-tracker/`, next to its
-  `portfolio.db-wal` and `portfolio.db-shm` files. Automatic backups are in the `backups/`
-  folder inside it. The full list of locations is in
-  [Where the app keeps data](release.md#where-the-app-keeps-data).
-- **Private to your user, not encrypted.** Only your macOS user can read these files. The app
-  does not encrypt them; turn on FileVault to encrypt the disk. On the very first launch the
-  folder and database are created with default permissions and made private at the next
-  launch; `~/Library` is already private to your user, so this exposes nothing.
+- **One folder.** Everything but the log is in one app folder:
+
+  | What                                    | Location                                                                        |
+  | --------------------------------------- | ------------------------------------------------------------------------------- |
+  | Database (`portfolio.db` + `-wal/-shm`) | `~/Library/Application Support/com.bures.realestate-tracker/`                   |
+  | Pre-migration and pre-restore backups   | `~/Library/Application Support/com.bures.realestate-tracker/backups/`           |
+  | Window size/position                    | `~/Library/Application Support/com.bures.realestate-tracker/.window-state.json` |
+  | Error log (rotating, 5 × 1 MB)          | `~/Library/Logs/com.bures.realestate-tracker/app.log`                           |
+
+- **WAL mode.** Committed data can sit in `portfolio.db-wal` until a checkpoint, so copying
+  `portfolio.db` alone while the app runs can miss recent changes. Export a backup, or quit
+  the app first and copy all three files (see [Back up](#back-up)). Pre-migration copies are
+  made with `VACUUM INTO` and are always consistent.
+- **Private to your user, not encrypted.** The app folder and its `backups/` are `0700` and
+  every file in them `0600`: the app sets these modes at every start and writes its backups
+  `0600` (ADR 0080). The log folder is `0700` and its files `0600` from each start
+  (ADR 0147); a log file rotated in mid-session is `0644` inside the `0700` folder until the
+  next start. On the very first launch the folder and database are created with default
+  permissions and made private at the next launch; `~/Library` is already private to your
+  user, so this exposes nothing. The app does not encrypt the files; turn on FileVault to
+  encrypt the disk.
 
 To open the folder, in Finder choose **Go → Go to Folder…** (⇧⌘G) and paste the path.
 

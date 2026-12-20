@@ -1,4 +1,4 @@
-# Roadmap & known limitations
+# Roadmap
 
 What is not done yet, in plain language. Ideas and bugs are welcome as
 [GitHub issues](https://github.com/vlastimilbures/real-estate-tracker/issues). The retired
@@ -7,27 +7,14 @@ comments of the app and the Rust shell, or in the other living docs;
 `scripts/check-comment-refs.mjs` enforces it. They remain in tests and in the ADRs' own
 history.
 
-## Done: the 2026-10 reviews
+## Past reviews
 
-Every issue from the 2026-10 pre-release review
-([record](reviews/2026-10-gpt-pre-release-review.md), label
-[`review-2026-10`](https://github.com/vlastimilbures/real-estate-tracker/issues?q=label%3Areview-2026-10),
-#11–#38) and the 2026-10 code review
-([record](reviews/2026-10-claude-code-review.md), label
+Closed, every work issue included; each closed issue links the ADR or PR that resolved it.
+Labels: [`review-2026-10`](https://github.com/vlastimilbures/real-estate-tracker/issues?q=label%3Areview-2026-10),
 [`review-2026-10-code`](https://github.com/vlastimilbures/real-estate-tracker/issues?q=label%3Areview-2026-10-code),
-#101–#178) is closed; each closed issue links the ADR or PR that resolved it. New work is
-tracked as [GitHub issues](https://github.com/vlastimilbures/real-estate-tracker/issues).
-
-## Done: the 2026-11 reviews
-
-The code review (architecture, maintainability, edge-case realism), tracked in
-[#435](https://github.com/vlastimilbures/real-estate-tracker/issues/435) (label
-[`code-review-2026-11`](https://github.com/vlastimilbures/real-estate-tracker/issues?q=label%3Acode-review-2026-11)),
-and the UX/UI review, tracked in
-[#392](https://github.com/vlastimilbures/real-estate-tracker/issues/392) with the owner's
-decisions in [#415](https://github.com/vlastimilbures/real-estate-tracker/issues/415) (label
-[`ux-review-2026-11`](https://github.com/vlastimilbures/real-estate-tracker/issues?q=label%3Aux-review-2026-11)),
-are closed, every work issue included.
+[`code-review-2026-11`](https://github.com/vlastimilbures/real-estate-tracker/issues?q=label%3Acode-review-2026-11),
+[`ux-review-2026-11`](https://github.com/vlastimilbures/real-estate-tracker/issues?q=label%3Aux-review-2026-11);
+the records are in [`docs/reviews/`](reviews/).
 
 ## Feature ideas (no issue yet)
 
@@ -65,6 +52,8 @@ are closed, every work issue included.
   larger portfolios.
 - **Auto-convert Czech-Excel CSV files** (semicolon, decimal comma, Windows-1250). Today such
   files are rejected with a message that names the fix (ADR 0049).
+- **Read-only history view.** Figures before the Projection start; today the As-of picker
+  starts at the Projection start and earlier dates are reached by moving it (ADR 0019).
 - **Native-speaker review of the Russian translation.** All three languages are complete and
   type-checked; the Russian domain terms have not been reviewed by a native speaker.
 
@@ -77,16 +66,23 @@ product's positioning changes.
 - **Multiple portfolios or entities.**
 - **Cloud sync, accounts, bank connections, a mobile app, tax filing or advice.**
 
-## Known limitations
+## Security and platform
 
-- **Several development loans on one property.** One development loan per property
-  (optionally refinanced into a plain loan) is the supported case. (ADR 0098)
-- **Month-end base dates.** The engine counts payments and grid months on loan due dates, so
-  results are correct, but two date helpers remain whose semantics differ at month ends; new
-  code should use `lastGridMonthOnOrBefore`.
+- **App Sandbox.** The app ships with the hardened runtime only; sandboxing would move the
+  data folder into a container, with a one-time data move (ADR 0063).
+- **Encryption at rest.** The database, backups and log are private to your user but not
+  encrypted; FileVault protects the disk as a whole (see
+  [data safety](data-safety.md#where-your-data-lives)).
+- **`ATTACH` deny.** The webview can run `ATTACH DATABASE` through the app's SQL commands;
+  that is accepted because no remote content runs in it, and a deny was not chosen
+  (ADR 0175). Reconsider with a future sqlx upgrade
+  ([security posture](release.md#security-posture)).
 
 ## Code health
 
+- **Month-end base dates.** The engine counts payments and grid months on loan due dates, so
+  results are correct, but two date helpers remain whose semantics differ at month ends; new
+  code should use `lastGridMonthOnOrBefore`.
 - **Mutation score.** The engine scores ~98.7 % under Stryker (the weekly run breaks below 98 %).
   The surviving mutants are equivalent (no observable difference), defaults no caller can
   reach, or the text of engine error messages, which the UI never shows.
