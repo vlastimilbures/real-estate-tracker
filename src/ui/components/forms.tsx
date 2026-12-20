@@ -3,6 +3,7 @@
 // more than text fields (the mortgage form) renders RecordFormView with its own parts.
 import { Fragment, type ReactNode } from "react";
 import type { FieldSpec, FormSpec } from "../model/formParse";
+import { fieldWidth } from "../model/fieldWidth";
 import { Button } from "./Button";
 import { DateInput } from "./DateInput";
 import { Field, TextInput } from "./fields";
@@ -148,6 +149,7 @@ function SpecField({
       required={!spec.optional}
       error={form.errors[spec.name]}
       help={spec.help}
+      width={fieldWidth(spec.kind)}
     >
       {action ? (
         <div className="field-row">

@@ -2,6 +2,7 @@
 import { useId, type ReactNode } from "react";
 import { FieldContext, useFieldControlProps } from "./fieldContext";
 import { cx } from "../../lib/cx";
+import type { FieldWidth } from "../model/fieldWidth";
 
 export function Field({
   id: idProp,
@@ -10,6 +11,7 @@ export function Field({
   help,
   required = false,
   invalid = false,
+  width,
   children,
 }: {
   /** The control's id, when something else must focus it (an error summary link). */
@@ -21,6 +23,8 @@ export function Field({
   required?: boolean | undefined;
   /** Marks the control invalid without an error of its own, e.g. a whole row (ADR 0189). */
   invalid?: boolean | undefined;
+  /** Caps a numeric control's width by its field's kind (ADR 0281 §4, fieldWidth). */
+  width?: FieldWidth | undefined;
   children: ReactNode;
 }) {
   const autoId = useId();
@@ -28,7 +32,10 @@ export function Field({
   const noteId = `${id}-note`;
   const note = error ?? help;
   return (
-    <div className={cx("field", (error || invalid) && "invalid")}>
+    <div
+      className={cx("field", (error || invalid) && "invalid")}
+      data-width={width}
+    >
       {/* The "*" is CSS generated content with empty alt text: seen, not read
           (the control is aria-required instead). */}
       <label htmlFor={id} className={required ? "required" : undefined}>

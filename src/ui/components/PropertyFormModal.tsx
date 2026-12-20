@@ -6,6 +6,7 @@ import {
   type PropertyEdit,
 } from "../../state/portfolioStore";
 import { dateDraft, moneyDraft, percentDraft } from "../model/formParse";
+import { fieldWidth } from "../model/fieldWidth";
 import {
   parsePropertyForm,
   propertyFields,
@@ -71,6 +72,7 @@ function PropertyTextField({
       required={"required" in spec ? spec.required : undefined}
       error={error}
       help={"help" in spec ? spec.help : undefined}
+      width={fieldWidth("kind" in spec ? spec.kind : undefined)}
     >
       {"kind" in spec && spec.kind === "date" ? (
         <DateInput value={value} onChange={onChange} />

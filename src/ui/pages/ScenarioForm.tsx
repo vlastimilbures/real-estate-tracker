@@ -6,7 +6,6 @@ import { useId, useState } from "react";
 import { Button } from "../components/Button";
 import { Modal } from "../components/Modal";
 import { Field, TextInput } from "../components/fields";
-import { fmtDate } from "../../lib/format";
 import { isDirty } from "../model/dirty";
 import {
   parseScenarioDraft,
@@ -19,6 +18,7 @@ import {
   FieldGroup,
   LevelOverrideFields,
   ShockPairFields,
+  ValueCrashFields,
 } from "./ScenarioFormFields";
 import type { Assumptions, Scenario } from "../../engine";
 import type { WriteError } from "../../state/writeError";
@@ -154,31 +154,15 @@ export function ScenarioForm({
           legend={t.scenarios.groupCrash}
           help={t.scenarios.groupCrashHelp}
         >
-          <Field
-            label={t.scenarios.fieldValueCrash}
-            error={errors.valueShockPct}
-            help={t.scenarios.permanentCorrection}
-          >
-            <TextInput
-              value={draft.valueShockPct}
-              onChange={(v) => set("valueShockPct", v)}
-              suffix="%"
-              inputMode="decimal"
-              placeholder={t.scenarios.none}
-            />
-          </Field>
-          <Field
-            label={t.scenarios.atYear}
-            error={errors.valueShockYear}
-            help={t.scenarios.zeroIsStart(fmtDate(assumptions.baseDate))}
-          >
-            <TextInput
-              value={draft.valueShockYear}
-              onChange={(v) => set("valueShockYear", v)}
-              inputMode="numeric"
-              placeholder="0"
-            />
-          </Field>
+          <ValueCrashFields
+            baseDate={assumptions.baseDate}
+            pctValue={draft.valueShockPct}
+            pctError={errors.valueShockPct}
+            onPctChange={(v) => set("valueShockPct", v)}
+            yearValue={draft.valueShockYear}
+            yearError={errors.valueShockYear}
+            onYearChange={(v) => set("valueShockYear", v)}
+          />
         </FieldGroup>
         {formError && (
           <p className="error-text" role="alert">

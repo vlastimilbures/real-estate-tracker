@@ -1,6 +1,10 @@
 /* Design tokens — "private wealth report" palette (refined-minimalism).
    Warm stone paper, ink text, one petrol accent + brass hairlines. */
 :root {
+  /* native controls (checkboxes, scrollbars, popups) follow the theme (ADR 0281 §1) */
+  color-scheme: light;
+  accent-color: var(--accent);
+
   /* surfaces & ink */
   --paper: #f5f3ee;
   --paper-2: #efece4;
@@ -44,6 +48,9 @@
   --scrim: rgba(28, 27, 25, 0.45); /* modal backdrop */
   --chip-bg: #f1ead9; /* sand chip background */
   --on-accent: #f4f1ea; /* ink on a filled accent surface */
+  /* The select's chevron, stroked in --ink-soft: a data URI cannot read a variable
+     (ADR 0281 §2). */
+  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='%236b6862' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 
   /* typography */
   --font-display: "Fraunces Variable", "Fraunces", Georgia, serif;
@@ -113,6 +120,8 @@
    reads these variables, so only this block changes between modes. The petrol accent
    is lightened so it stays legible on dark surfaces, and chart series are brightened. */
 [data-theme="dark"] {
+  color-scheme: dark;
+
   /* surfaces & ink */
   --paper: #16181a;
   --paper-2: #1b1e20;
@@ -160,6 +169,7 @@
   --scrim: rgba(0, 0, 0, 0.6);
   --chip-bg: #2a2f33;
   --on-accent: #16181a;
+  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='%23a8a49b' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 
   --shadow-tile: 0 1px 2px rgba(0, 0, 0, 0.3), 0 6px 20px rgba(0, 0, 0, 0.35);
   --shadow-pop: 0 8px 30px rgba(0, 0, 0, 0.5);

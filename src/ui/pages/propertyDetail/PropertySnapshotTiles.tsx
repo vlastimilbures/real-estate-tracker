@@ -56,23 +56,25 @@ export function PropertySnapshotTiles({
         <SnapshotTiles s={s} basis={basis} />
       )}
 
-      <div className="chart-grid">
-        <ChartCard
-          title={t.propertyDetail.chartValueVsDebtVsEquity}
-          sub={t.propertyDetail.subMKcMode(modeWord)}
-          kind="czk"
-          rows={chartRows}
-          series={series}
-          shape={{ type: "lines", markers, markerHeading }}
-        />
-        <ChartCard
-          title={t.propertyDetail.chartNetCashFlowByYear}
-          sub={t.propertyDetail.subMKcMode(modeWord)}
-          kind="czk"
-          rows={chartRows}
-          shape={{ type: "signed" }}
-          series={cashFlowSeries}
-        />
+      <div className="chart-grid-wrap">
+        <div className="chart-grid pairs">
+          <ChartCard
+            title={t.propertyDetail.chartValueVsDebtVsEquity}
+            sub={t.propertyDetail.subMKcMode(modeWord)}
+            kind="czk"
+            rows={chartRows}
+            series={series}
+            shape={{ type: "lines", markers, markerHeading }}
+          />
+          <ChartCard
+            title={t.propertyDetail.chartNetCashFlowByYear}
+            sub={t.propertyDetail.subMKcMode(modeWord)}
+            kind="czk"
+            rows={chartRows}
+            shape={{ type: "signed" }}
+            series={cashFlowSeries}
+          />
+        </div>
       </div>
     </>
   );

@@ -2,7 +2,7 @@
 // presentation — no logic beyond what ScenarioForm.tsx already computed.
 import { useId, type ReactNode } from "react";
 import { Field, TextInput } from "../components/fields";
-import { fmtPct } from "../../lib/format";
+import { fmtDate, fmtPct } from "../../lib/format";
 import {
   OVERRIDE_KEYS,
   overrideLabel,
@@ -57,6 +57,7 @@ export function LevelOverrideFields({
           label={overrideLabel(t, key)}
           error={errors[key]}
           help={t.scenarios.baseValue(fmtPct(assumptions[key]))}
+          width="short"
         >
           <TextInput
             value={values[key]}
@@ -100,7 +101,12 @@ export function ShockPairFields({
   const t = useT();
   return (
     <>
-      <Field label={deltaLabel} error={deltaError} help={deltaHelp}>
+      <Field
+        label={deltaLabel}
+        error={deltaError}
+        help={deltaHelp}
+        width="short"
+      >
         <TextInput
           value={deltaValue}
           onChange={onDeltaChange}
@@ -113,12 +119,65 @@ export function ShockPairFields({
         label={t.scenarios.forYears}
         error={yearsError}
         help={t.scenarios.defaultYears(defaultShockYears)}
+        width="short"
       >
         <TextInput
           value={yearsValue}
           onChange={onYearsChange}
           inputMode="numeric"
           placeholder={String(defaultShockYears)}
+        />
+      </Field>
+    </>
+  );
+}
+
+/** The permanent value crash: its size and the projection year it hits. */
+export function ValueCrashFields({
+  baseDate,
+  pctValue,
+  pctError,
+  onPctChange,
+  yearValue,
+  yearError,
+  onYearChange,
+}: {
+  baseDate: Assumptions["baseDate"];
+  pctValue: string;
+  pctError: string | undefined;
+  onPctChange: (v: string) => void;
+  yearValue: string;
+  yearError: string | undefined;
+  onYearChange: (v: string) => void;
+}) {
+  const t = useT();
+  return (
+    <>
+      <Field
+        label={t.scenarios.fieldValueCrash}
+        error={pctError}
+        help={t.scenarios.permanentCorrection}
+        width="short"
+      >
+        <TextInput
+          value={pctValue}
+          onChange={onPctChange}
+          suffix="%"
+          inputMode="decimal"
+          placeholder={t.scenarios.none}
+        />
+      </Field>
+      <Field
+        label={t.scenarios.atYear}
+        error={yearError}
+        help={t.scenarios.zeroIsStart(fmtDate(baseDate))}
+        width="short"
+      >
+        <TextInput
+          value={yearValue}
+          onChange={onYearChange}
+          inputMode="numeric"
+          placeholder="0"
         />
       </Field>
     </>
