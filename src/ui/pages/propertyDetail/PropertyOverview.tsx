@@ -45,6 +45,7 @@ export function PropertyOverview({
         purchaseDate={purchaseDate}
         markers={body.markers}
         markerHeading={body.markerHeading}
+        asOfYear={body.asOfYear}
       />
       {/* Right after the charts: the loan's next reset and payoff (ADR 0224 §1). */}
       {body.outlook && <LoanSummary outlook={body.outlook} />}

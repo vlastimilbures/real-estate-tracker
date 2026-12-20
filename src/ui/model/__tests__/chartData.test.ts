@@ -6,6 +6,7 @@ import { portfolio, assumptions } from "../../../engine/__tests__/support/seed";
 import { portfolioProjection } from "../../../engine";
 import { projectionSeries } from "../projection";
 import {
+  asOfLabelSide,
   lineDrawOrder,
   seriesTipItems,
   tableValue,
@@ -143,5 +144,24 @@ describe("seriesTipItems", () => {
       ["Base", "red", undefined],
       ["Rates +2pp", "blue", "6 3"],
     ]);
+  });
+});
+
+// ADR 0286: the as-of marker's year sits right of its line in the first half of the
+// years and left of it after, so the label stays inside the plot.
+describe("asOfLabelSide (ADR 0286)", () => {
+  const rows = [2026, 2031, 2041, 2056].map((calendarYear) => ({
+    calendarYear,
+  }));
+  it.each([
+    [2027, "right"],
+    [2041, "right"],
+    [2042, "left"],
+    [2056, "left"],
+  ] as const)("%i: %s", (year, side) => {
+    expect(asOfLabelSide(year, rows)).toBe(side);
+  });
+  it("no rows: right", () => {
+    expect(asOfLabelSide(2031, [])).toBe("right");
   });
 });

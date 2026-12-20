@@ -105,9 +105,9 @@ const CHART_HEIGHT = 220;
 
 /** The projection: six charts, two per row, under one heading that names the horizon
  *  and the lens once (ADR 0218 §2). The value chart leads and keeps the fixation-end
- *  markers (ADR 0210). */
+ *  markers (ADR 0210); every chart marks the as-of year (ADR 0286). */
 export function ProjectionCharts({ view }: { view: ProjectionChartsView }) {
-  const { mode, rows, eqChange, markers = [], horizonYears } = view;
+  const { mode, rows, eqChange, markers = [], asOfYear, horizonYears } = view;
   const t = useT();
   const d = t.dashboard;
   const {
@@ -133,6 +133,7 @@ export function ProjectionCharts({ view }: { view: ProjectionChartsView }) {
           rows={rows}
           series={valueSeries}
           height={CHART_HEIGHT}
+          asOfYear={asOfYear}
           shape={{
             type: "lines",
             markers,
@@ -147,6 +148,7 @@ export function ProjectionCharts({ view }: { view: ProjectionChartsView }) {
           shape={{ type: "signed" }}
           series={cashFlowSeries}
           height={CHART_HEIGHT}
+          asOfYear={asOfYear}
         />
         <ChartCard
           title={d.chartEquityChange}
@@ -156,6 +158,7 @@ export function ProjectionCharts({ view }: { view: ProjectionChartsView }) {
           shape={{ type: "stacked", totalLabel: d.seriesNetEquityChange }}
           series={equitySeries}
           height={CHART_HEIGHT}
+          asOfYear={asOfYear}
         />
         <ChartCard
           title={d.chartNoiVsDebtService}
@@ -163,6 +166,7 @@ export function ProjectionCharts({ view }: { view: ProjectionChartsView }) {
           rows={rows}
           series={noiSeries}
           height={CHART_HEIGHT}
+          asOfYear={asOfYear}
         />
         <ChartCard
           title={d.chartRentGrossVsEffective}
@@ -170,6 +174,7 @@ export function ProjectionCharts({ view }: { view: ProjectionChartsView }) {
           rows={rows}
           series={rentSeries}
           height={CHART_HEIGHT}
+          asOfYear={asOfYear}
         />
         <ChartCard
           title={d.chartLoanToValue}
@@ -178,6 +183,7 @@ export function ProjectionCharts({ view }: { view: ProjectionChartsView }) {
           rows={rows}
           series={ltvSeries}
           height={CHART_HEIGHT}
+          asOfYear={asOfYear}
         />
       </div>
     </section>

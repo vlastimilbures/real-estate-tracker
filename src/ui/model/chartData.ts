@@ -172,3 +172,14 @@ export function tableYear(
 export function tooltipTotal(values: readonly number[]): number {
   return values.reduce((sum, v) => sum + v, 0);
 }
+
+/** Which side of the as-of marker's line its year label sits (ADR 0286): right of it in
+ *  the first half of the plotted years, left of it after, so it stays inside the plot. */
+export function asOfLabelSide(
+  year: number,
+  rows: readonly { calendarYear?: unknown }[],
+): "left" | "right" {
+  const first = Number(rows[0]?.calendarYear);
+  const last = Number(rows.at(-1)?.calendarYear);
+  return year > (first + last) / 2 ? "left" : "right";
+}

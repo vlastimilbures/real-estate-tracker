@@ -13,6 +13,7 @@ import {
   type EquityChangeRow,
 } from "./chartData";
 import {
+  asOfChartYear,
   asOfHint,
   asOfView,
   dashboardSubtitle,
@@ -50,6 +51,8 @@ export interface ProjectionChartsView {
   eqChange: EquityChangeRow[];
   /** Upcoming fixation ends of the filtered properties (ADR 0210). */
   markers?: readonly ResetMarker[] | undefined;
+  /** The as-of year every chart marks, none in year 0 (ADR 0286). */
+  asOfYear?: number | undefined;
   horizonYears: number;
 }
 
@@ -138,6 +141,7 @@ export function dashboardView(
         rows,
         new Map(engine.portfolio.properties.map((p) => [p.id, p.name])),
       ),
+      asOfYear: asOfChartYear(basis),
       horizonYears,
     },
     kpiList: {
