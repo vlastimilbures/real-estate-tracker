@@ -15,6 +15,13 @@ engine without the form, and remove it when the last part lands.
 
 ### Changed
 
+- **Record editors mark the row being edited**: a petrol-washed row with a petrol edge,
+  and while adding, the form is headed by its Add text. The loan's prepayment and
+  maturity-change lists show their **column labels once** in a wide window and lose their
+  border box for a section heading; the maturity-change select shows its longest option
+  whole at the minimum window. "Calc" reads **Calculate**, the holding-costs form saves
+  with **Save changes**, the Assumptions **error summary sits above the first panel**, and
+  Clear sample in Settings ▸ Backup & Restore is a normal-size button (ADR 0281, #774).
 - On **Scenarios**, the Δ vs Base view prints a zero difference (`0,0 M Kč`, `0,00x`,
   `0,0 pp`, `0y`) in a fainter ink than a real one; the text is unchanged. With **Base
   alone**, the key figures are a compact table at most 560 px wide instead of one column
