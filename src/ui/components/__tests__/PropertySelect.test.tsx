@@ -5,7 +5,7 @@
 // stop, arrows, Home/End, Space and Enter), and Escape puts focus back on the trigger.
 import { StrictMode } from "react";
 import { describe, it, expect, vi } from "vitest";
-import { act, render, screen } from "@testing-library/react";
+import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { PropertySelect } from "../PropertySelect";
 import { useUiStore } from "../../../state/uiStore";
@@ -256,5 +256,134 @@ describe("PropertySelect pills, single mode (ADR 0242 §3, #439)", () => {
       const pill = screen.getByRole("button", { name: o.label });
       expect(pill.getAttribute("title")).toBe(o.label);
     }
+  });
+});
+
+// Up to five options the selector is a row of pills; past five a dropdown. What each
+// shows, what a pick sends, and the test ids the page tests and the capture find it by.
+describe("PropertySelect pills and dropdown roots", () => {
+  const options = (n: number) => OPTIONS.slice(0, n);
+  const pressed = (ids: string[]) =>
+    ids.map((id) => screen.getByTestId(id).getAttribute("aria-pressed"));
+
+  it("multi pills: All, then a pill per option, the selected ones pressed", () => {
+    render(
+      <PropertySelect
+        mode="multi"
+        options={options(2)}
+        allLabel="All"
+        selected={["p1"]}
+        onChange={vi.fn()}
+        testId="dashboard-filter"
+      />,
+    );
+    const group = screen.getByRole("group", { name: "All" });
+    expect(group.getAttribute("data-testid")).toBe("dashboard-filter");
+    const pills = ["all", "p0", "p1"].map((id) => `dashboard-filter-${id}`);
+    expect(pills.map((id) => screen.getByTestId(id).textContent)).toEqual([
+      "All",
+      "Byt 0",
+      "Byt 1",
+    ]);
+    expect(pressed(pills)).toEqual(["false", "false", "true"]);
+  });
+
+  it("multi pills: with nothing selected, All is the pressed pill", () => {
+    render(
+      <PropertySelect
+        mode="multi"
+        options={options(1)}
+        allLabel="All"
+        selected={[]}
+        onChange={vi.fn()}
+        testId="filter"
+      />,
+    );
+    expect(pressed(["filter-all", "filter-p0"])).toEqual(["true", "false"]);
+  });
+
+  it("adds an option, removes it again, and All clears the selection", async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    render(
+      <PropertySelect
+        mode="multi"
+        options={options(3)}
+        allLabel="All"
+        selected={["p0"]}
+        onChange={onChange}
+        testId="dashboard-filter"
+      />,
+    );
+    await user.click(screen.getByTestId("dashboard-filter-p2"));
+    await user.click(screen.getByTestId("dashboard-filter-p0"));
+    await user.click(screen.getByTestId("dashboard-filter-all"));
+    expect(onChange.mock.calls).toEqual([[["p0", "p2"]], [[]], [[]]]);
+  });
+
+  it("single pills: a group named by its label, the selected pill pressed", () => {
+    render(
+      <PropertySelect
+        mode="single"
+        options={options(2)}
+        selected="p0"
+        onChange={vi.fn()}
+        ariaLabel="Entity"
+        testId="entity"
+      />,
+    );
+    const group = screen.getByRole("group", { name: "Entity" });
+    expect(group.getAttribute("data-testid")).toBe("entity");
+    const pills = within(group).getAllByRole("button");
+    expect(pills.map((b) => b.textContent)).toEqual(["Byt 0", "Byt 1"]);
+    expect(pills.map((b) => b.getAttribute("aria-pressed"))).toEqual([
+      "true",
+      "false",
+    ]);
+  });
+
+  it("single pills: sends the picked option", async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    render(
+      <PropertySelect
+        mode="single"
+        options={options(2)}
+        selected="p0"
+        onChange={onChange}
+      />,
+    );
+    await user.click(screen.getByRole("button", { name: "Byt 1" }));
+    expect(onChange.mock.calls).toEqual([["p1"]]);
+  });
+
+  it("multi dropdown: the root and the trigger carry the test ids", () => {
+    multi(["p1", "p2"]);
+    const t = screen.getByTestId("dashboard-filter-trigger");
+    expect(t.parentElement?.getAttribute("data-testid")).toBe(
+      "dashboard-filter",
+    );
+    expect(t.textContent).toBe(en.common.nSelected(2));
+    expect(t.getAttribute("aria-haspopup")).toBe("listbox");
+    expect(t.getAttribute("aria-expanded")).toBe("false");
+  });
+
+  it("multi dropdown: toggles in the open list and keeps it open", async () => {
+    const user = userEvent.setup();
+    const onChange = multi(["p1"]);
+    await user.click(screen.getByTestId("dashboard-filter-trigger"));
+    await user.click(option("Byt 3"));
+    await user.click(option("Byt 1"));
+    await user.click(option("All"));
+    expect(onChange.mock.calls).toEqual([[["p1", "p3"]], [[]], [[]]]);
+    expect(screen.getByRole("listbox")).toBeTruthy();
+  });
+
+  it("single dropdown: the root carries the test id; the trigger has none", () => {
+    single("p3");
+    const t = trigger();
+    expect(t.parentElement?.getAttribute("data-testid")).toBe("entity");
+    expect(t.hasAttribute("data-testid")).toBe(false);
+    expect(t.getAttribute("aria-haspopup")).toBe("listbox");
   });
 });

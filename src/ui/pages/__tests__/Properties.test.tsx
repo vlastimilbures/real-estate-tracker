@@ -3,7 +3,7 @@
 // Properties table: the delete confirmation sits outside the scrolling table so it is
 // never clipped, and the actions column stays pinned (UX-019).
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { act, screen, within } from "@testing-library/react";
+import { act, fireEvent, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Properties } from "../Properties";
 import {
@@ -26,6 +26,7 @@ import type { Decimal } from "../../../lib/money";
 import { renderWithPortfolio } from "../../../__tests__/support/world";
 import { setClock } from "../../../__tests__/support/clock";
 import { success } from "../../../__tests__/support/result";
+import { usePropertiesTable } from "../../hooks/usePropertiesTable";
 
 beforeEach(() => setClock("2026-10-01"));
 
@@ -120,6 +121,16 @@ describe("Properties keyboard drill-in (UX-022)", () => {
     await userEvent.keyboard("{Enter}");
     expect(useUiStore.getState().route).toBe("property");
     expect(useUiStore.getState().selectedPropertyId).toBe(first.id);
+  });
+
+  it("the name opens the property once, not again by the row", () => {
+    const open = vi.fn();
+    act(() => useUiStore.setState({ openProperty: open }));
+    renderWithPortfolio(<Properties />, { route: "properties" });
+    act(() =>
+      fireEvent.click(screen.getByRole("button", { name: "Byt Lipova" })),
+    );
+    expect(open.mock.calls).toEqual([["lipova"]]);
   });
 
   it("Space on the name opens it too", async () => {
@@ -367,5 +378,145 @@ describe("Properties list fits (ADR 0205)", () => {
       holdingCosts: own(portfolio.holdingCosts),
     });
     expect(screen.queryByRole("rowheader")).toBeNull();
+  });
+});
+
+// Every row's figures and the totals row as the page shows them, on the sample and on a
+// portfolio with a pending purchase, a development loan and an inactive property.
+describe("the Properties table's cells", () => {
+  /** Each body and totals row's cell texts, without the actions column. */
+  const cellsOf = (p: Portfolio) => {
+    const { container } = show(p);
+    const table = container.querySelector("table")!;
+    return [...table.querySelectorAll("tbody tr, tfoot tr")].map((tr) =>
+      [...tr.children].slice(0, -1).map((c) => c.textContent),
+    );
+  };
+  const sampleRows = [
+    [
+      "Byt Javorova",
+      "15,8 % Conservative",
+      "151 286",
+      "2,88x Covers debt",
+      "10 300 505",
+      "1 629 665",
+      "8 670 840",
+      "231 948",
+    ],
+    [
+      "Byt Lipova",
+      "56,4 % Moderate",
+      "(111 172)",
+      "0,64x Shortfall",
+      "9 012 942",
+      "5 085 717",
+      "3 927 225",
+      "195 633",
+    ],
+    [
+      "Byt Dubova",
+      "28,1 % Conservative",
+      "(77 191)",
+      "0,70x Shortfall",
+      "9 699 642",
+      "2 721 988",
+      "6 977 654",
+      "181 726",
+    ],
+  ];
+
+  it("on the sample", () => {
+    // prettier-ignore
+    expect(cellsOf(portfolio)).toEqual([
+      ...sampleRows,
+      ["Total", "32,5 % Conservative", "(37 077)", "0,94x Shortfall", "29 013 088", "9 437 369", "19 575 719", "609 307"],
+    ]);
+  });
+
+  it("with a pending, a developing and an inactive property", () => {
+    const notOwned = "—not owned yet";
+    // prettier-ignore
+    expect(cellsOf(mixed)).toEqual([
+      ...sampleRows,
+      ["Future buyPending purchase 15.03.2028", ...Array<string>(7).fill(notOwned)],
+      ["Dev unit", "46,9 % Conservative", "(123 500)", "−0,26x Shortfall", "7 093 607", "2 000 000+2,5\u00a0M\u00a0Kč to draw", "5 093 607", "−25 500"],
+      ["Sold flatInactive", "37,1 % Conservative", "(21 678)", "0,84x Shortfall", "4 039 414", "1 498 833", "2 540 581", "110 850"],
+      ["Total, owned active properties", "36,1 % Conservative", "(160 577)", "0,78x Shortfall", "36 106 696", "11 437 369+2,5\u00a0M\u00a0Kč to draw", "24 669 326", "583 807"],
+    ]);
+  });
+});
+
+// The subtitle, the totals row's label and which rows are owned follow the day: the
+// as-of date, and from the first projection year on its year and period.
+describe("the Properties subtitle by day", () => {
+  function Probe() {
+    const { subtitle, total, rows } = usePropertiesTable();
+    return (
+      <output>
+        {JSON.stringify({
+          subtitle,
+          total: total?.label ?? null,
+          owned: rows.map((r) => `${r.propertyId}:${String(r.owned)}`),
+        })}
+      </output>
+    );
+  }
+
+  const readAt = (day: string, p: Portfolio) => {
+    setClock(day);
+    const { container, unmount } = renderWithPortfolio(<Probe />, {
+      portfolio: p,
+      route: "properties",
+    });
+    const text = container.textContent ?? "";
+    unmount();
+    return JSON.parse(text) as unknown;
+  };
+  const DAYS = [
+    "2026-06-07",
+    "2026-10-01",
+    "2027-06-07",
+    "2031-06-20",
+    "2040-01-15",
+  ];
+  /** The subtitle's as-of part on each of DAYS. */
+  const AS_OF = [
+    "07.06.2026",
+    "01.10.2026",
+    "07.06.2027 (projection year Y1 · 2027, Jul 2026 – Jun 2027)",
+    "20.06.2031 (projection year Y5 · 2031, Jul 2030 – Jun 2031)",
+    "15.01.2040 (projection year Y14 · 2040, Jul 2039 – Jun 2040)",
+  ];
+  const subtitle = (n: number, asOf: string) =>
+    `${n} apartments · as of ${asOf} · amounts in Kč, flows per year`;
+
+  it("sample", () => {
+    expect(DAYS.map((d) => readAt(d, portfolio))).toEqual(
+      AS_OF.map((asOf) => ({
+        subtitle: subtitle(3, asOf),
+        total: "Total",
+        owned: ["javorova:true", "lipova:true", "dubova:true"],
+      })),
+    );
+  });
+
+  it("mixed", () => {
+    // The pending purchase is owned from 15.03.2028; the totals row says so until then.
+    const pending = (owned: boolean) => [
+      "javorova:true",
+      "lipova:true",
+      "dubova:true",
+      `future:${String(owned)}`,
+      "dev:true",
+      "inactive:true",
+    ];
+    expect(DAYS.map((d) => readAt(d, mixed))).toEqual(
+      AS_OF.map((asOf, i) => ({
+        subtitle: subtitle(6, asOf),
+        total:
+          i < 3 ? "Total, owned active properties" : "Total, active properties",
+        owned: pending(i >= 3),
+      })),
+    );
   });
 });

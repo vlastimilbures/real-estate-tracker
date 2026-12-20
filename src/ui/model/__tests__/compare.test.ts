@@ -11,11 +11,13 @@ import {
   compareHint,
   compareKpiRows,
   compareSeriesStyle,
+  compareValueRows,
   mergeCompareMetric,
   ownRateNotes,
   type CompareResult,
 } from "../compare";
 import { SERIES } from "../chartSeries";
+import { cellValue } from "../xlsxExport";
 import { compareResult } from "../../__tests__/support/compareResult";
 
 const base = compareResult("base");
@@ -509,4 +511,133 @@ describe("ownRateNotes", () => {
       ),
     ).toEqual([]);
   });
+});
+
+// The compare table on Base, a value crash and an inflation shock, in both lenses: each
+// row's label and cells as values, as Δ vs Base and without Base, and the export's rows
+// with their kind and the number each cell writes.
+// prettier-ignore
+const COMPARE_TABLES = {
+  nominal: {
+    values: [
+      ["Starting equity", "19,2 M Kč", "13,5 M Kč", "19,2 M Kč"],
+      ["Δ net worth vs Base (without cash)", "—", "−18,6 M Kč", "0,0 M Kč"],
+      ["Net worth (nominal)", "93,2 M Kč", "74,5 M Kč", "93,2 M Kč"],
+      ["Net worth (real)", "44,4 M Kč", "35,5 M Kč", "37,5 M Kč"],
+      ["Net-worth multiple", "4,85x", "5,53x", "4,85x"],
+      ["CAGR (nominal)", "5,4 %", "5,9 %", "5,4 %"],
+      ["Cumulative cash to owner", "15,0 M Kč", "15,0 M Kč", "14,6 M Kč"],
+      ["Levered IRR (nominal)", "6,2 %", "6,9 %", "6,2 %"],
+      ["First CF-positive year", "2029", "2029", "2031"],
+      ["Debt-free year", "2052", "2052", "2052"],
+    ],
+    delta: [
+      ["Starting equity", "—", "−5,7 M Kč", "0,0 M Kč"],
+      ["Net worth (nominal)", "—", "−18,6 M Kč", "0,0 M Kč"],
+      ["Net worth (real)", "—", "−8,9 M Kč", "−7,0 M Kč"],
+      ["Net-worth multiple", "—", "+0,69x", "0,00x"],
+      ["CAGR (nominal)", "—", "+0,5 pp", "0,0 pp"],
+      ["Cumulative cash to owner", "—", "0,0 M Kč", "−0,4 M Kč"],
+      ["Levered IRR (nominal)", "—", "+0,7 pp", "0,0 pp"],
+      ["First CF-positive year", "—", "0y", "+2y"],
+      ["Debt-free year", "—", "0y", "0y"],
+    ],
+    noBase: [
+      ["Starting equity", "19,2 M Kč", "13,5 M Kč", "19,2 M Kč"],
+      ["Net worth (nominal)", "93,2 M Kč", "74,5 M Kč", "93,2 M Kč"],
+      ["Net worth (real)", "44,4 M Kč", "35,5 M Kč", "37,5 M Kč"],
+      ["Net-worth multiple", "4,85x", "5,53x", "4,85x"],
+      ["CAGR (nominal)", "5,4 %", "5,9 %", "5,4 %"],
+      ["Cumulative cash to owner", "15,0 M Kč", "15,0 M Kč", "14,6 M Kč"],
+      ["Levered IRR (nominal)", "6,2 %", "6,9 %", "6,2 %"],
+      ["First CF-positive year", "2029", "2029", "2031"],
+      ["Debt-free year", "2052", "2052", "2052"],
+    ],
+    exportRows: [
+      ["Starting equity", "money", 19214595, 13468595, 19214595],
+      ["Δ net worth vs Base (without cash)", "money", null, -18636562, 0],
+      ["Net worth (nominal)", "money", 93182810, 74546248, 93182810],
+      ["Net worth (real)", "money", 44424223, 35539379, 37454347],
+      ["Net-worth multiple", "multiple", 4.85, 5.53, 4.85],
+      ["CAGR (nominal)", "percent", 0.054, 0.059, 0.054],
+      ["Cumulative cash to owner", "money", 15020597, 15020597, 14645390],
+      ["Levered IRR (nominal)", "percent", 0.062, 0.069, 0.062],
+      ["First CF-positive year", "int", 2029, 2029, 2031],
+      ["Debt-free year", "int", 2052, 2052, 2052],
+    ],
+  },
+  real: {
+    values: [
+      ["Starting equity", "19,2 M Kč", "13,5 M Kč", "19,2 M Kč"],
+      ["Δ net worth vs Base (without cash)", "—", "−8,9 M Kč", "−7,0 M Kč"],
+      ["Net worth (nominal)", "93,2 M Kč", "74,5 M Kč", "93,2 M Kč"],
+      ["Net worth (real)", "44,4 M Kč", "35,5 M Kč", "37,5 M Kč"],
+      ["Net-worth multiple", "2,31x", "2,64x", "1,95x"],
+      ["CAGR (real)", "2,8 %", "3,3 %", "2,2 %"],
+      ["Cumulative cash to owner", "8,5 M Kč", "8,5 M Kč", "7,0 M Kč"],
+      ["Levered IRR (real)", "3,6 %", "4,3 %", "3,0 %"],
+      ["First CF-positive year", "2029", "2029", "2031"],
+      ["Debt-free year", "2052", "2052", "2052"],
+    ],
+    delta: [
+      ["Starting equity", "—", "−5,7 M Kč", "0,0 M Kč"],
+      ["Net worth (nominal)", "—", "−18,6 M Kč", "0,0 M Kč"],
+      ["Net worth (real)", "—", "−8,9 M Kč", "−7,0 M Kč"],
+      ["Net-worth multiple", "—", "+0,33x", "−0,36x"],
+      ["CAGR (real)", "—", "+0,5 pp", "−0,6 pp"],
+      ["Cumulative cash to owner", "—", "0,0 M Kč", "−1,5 M Kč"],
+      ["Levered IRR (real)", "—", "+0,7 pp", "−0,6 pp"],
+      ["First CF-positive year", "—", "0y", "+2y"],
+      ["Debt-free year", "—", "0y", "0y"],
+    ],
+    noBase: [
+      ["Starting equity", "19,2 M Kč", "13,5 M Kč", "19,2 M Kč"],
+      ["Net worth (nominal)", "93,2 M Kč", "74,5 M Kč", "93,2 M Kč"],
+      ["Net worth (real)", "44,4 M Kč", "35,5 M Kč", "37,5 M Kč"],
+      ["Net-worth multiple", "2,31x", "2,64x", "1,95x"],
+      ["CAGR (real)", "2,8 %", "3,3 %", "2,2 %"],
+      ["Cumulative cash to owner", "8,5 M Kč", "8,5 M Kč", "7,0 M Kč"],
+      ["Levered IRR (real)", "3,6 %", "4,3 %", "3,0 %"],
+      ["First CF-positive year", "2029", "2029", "2031"],
+      ["Debt-free year", "2052", "2052", "2052"],
+    ],
+    exportRows: [
+      ["Starting equity", "money", 19214595, 13468595, 19214595],
+      ["Δ net worth vs Base (without cash)", "money", null, -8884845, -6969877],
+      ["Net worth (nominal)", "money", 93182810, 74546248, 93182810],
+      ["Net worth (real)", "money", 44424223, 35539379, 37454347],
+      ["Net-worth multiple", "multiple", 2.31, 2.64, 1.95],
+      ["CAGR (real)", "percent", 0.028, 0.033, 0.022],
+      ["Cumulative cash to owner", "money", 8515771, 8515771, 6967704],
+      ["Levered IRR (real)", "percent", 0.036, 0.043, 0.03],
+      ["First CF-positive year", "int", 2029, 2029, 2031],
+      ["Debt-free year", "int", 2052, 2052, 2052],
+    ],
+  },
+};
+
+describe("the scenario compare table", () => {
+  const results: CompareResult[] = [base, crash, shocked];
+  const texts = (
+    rows: { label: string; fmt: (r: CompareResult) => string }[],
+  ) => rows.map((row) => [row.label, ...results.map((r) => row.fmt(r))]);
+  for (const mode of ["nominal", "real"] as const) {
+    it(`${mode}: values and Δ views`, () => {
+      const want = COMPARE_TABLES[mode];
+      expect(texts(compareKpiRows(en, mode, base, "values"))).toEqual(
+        want.values,
+      );
+      expect(texts(compareKpiRows(en, mode, base, "delta"))).toEqual(
+        want.delta,
+      );
+      expect(texts(compareKpiRows(en, mode))).toEqual(want.noBase);
+      expect(
+        compareValueRows(en, mode, base).map((row) => [
+          row.label,
+          row.kind,
+          ...results.map((r) => cellValue(row.kind, row.value(r))),
+        ]),
+      ).toEqual(want.exportRows);
+    });
+  }
 });

@@ -1,11 +1,10 @@
 // @vitest-environment jsdom
 //
-// #490 PR 2: what the mortgage form did before its draft became typed, pinned.
-// - The loan-type switch alone is not unsaved input (ADR 0098): `loanType` is kept in
-//   the draft but is not a field. Counting it would make the leave guard ask, an ADR
-//   candidate, not done here.
+// The mortgage form's draft (ADR 0098):
+// - The loan-type switch alone is not unsaved input: `loanType` is kept in the draft but
+//   is not a field.
 // - Event rows are keyed by position: removing a row keeps the DOM nodes in place and
-//   moves the later rows' values into them (stable ids are an ADR candidate).
+//   moves the later rows' values into them.
 // - A list counts as unsaved by its text: a row edited back to its first values is
 //   clean, and Standard drops an added blank tranche row, so it leaves nothing unsaved.
 import { describe, it, expect, beforeEach, vi } from "vitest";
@@ -62,7 +61,7 @@ async function openEdit(block: MortgageBlock) {
   await userEvent.click(screen.getByRole("button", { name: en.common.edit }));
 }
 
-describe("the mortgage form's draft (#490)", () => {
+describe("the mortgage form's draft", () => {
   it("switching the loan type alone leaves the form clean", async () => {
     render(<MortgagesPanel propertyId="dubova" rows={[]} />);
     await userEvent.click(

@@ -6,9 +6,12 @@ import { describe, it, expect, beforeEach, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { AsOfPicker } from "../AsOfPicker";
-import { isoDate } from "../../../engine";
+import { addYears, isoDate } from "../../../engine";
 import { asOfBounds } from "../../model/asOf";
 import { setClock } from "../../../__tests__/support/clock";
+import { todayUtc } from "../../../lib/day";
+import { fmtDate } from "../../../lib/format";
+import { en } from "../../../i18n/en";
 
 beforeEach(() => setClock("2028-02-29"));
 
@@ -158,5 +161,53 @@ describe("AsOfPicker (UX-059)", () => {
     expect(
       screen.getByTestId("asof-input").hasAttribute("aria-describedby"),
     ).toBe(false);
+  });
+
+  it("names its group and input, and presses the preset the value is on", () => {
+    const presets = ["asof-today", "asof-1y", "asof-5y"];
+    for (const [years, pressed] of [
+      [null, "asof-today"],
+      [1, "asof-1y"],
+      [5, "asof-5y"],
+      [2, null],
+    ] as const) {
+      const value = years === null ? null : addYears(todayUtc(), years);
+      const { unmount } = render(
+        <AsOfPicker value={value} onChange={vi.fn()} bounds={bounds} />,
+      );
+      expect(screen.getByRole("group", { name: en.common.asOfGroup })).toBe(
+        screen.getByTestId("asof-picker"),
+      );
+      const input = screen.getByRole<HTMLInputElement>("textbox", {
+        name: en.common.asOfLabel,
+      });
+      expect(input.value).toBe(fmtDate(value ?? todayUtc()));
+      expect(presets.map((id) => screen.getByTestId(id).textContent)).toEqual([
+        en.common.today,
+        en.common.plusYears(1),
+        en.common.plusYears(5),
+      ]);
+      expect(
+        presets.map((id) =>
+          screen.getByTestId(id).getAttribute("aria-pressed"),
+        ),
+        String(years),
+      ).toEqual(presets.map((id) => String(id === pressed)));
+      unmount();
+    }
+  });
+
+  it("the presets pick today, then one and five years from today", async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    render(<AsOfPicker value={null} onChange={onChange} bounds={bounds} />);
+    await user.click(screen.getByTestId("asof-1y"));
+    await user.click(screen.getByTestId("asof-5y"));
+    await user.click(screen.getByTestId("asof-today"));
+    expect(onChange.mock.calls).toEqual([
+      [addYears(todayUtc(), 1)],
+      [addYears(todayUtc(), 5)],
+      [null],
+    ]);
   });
 });

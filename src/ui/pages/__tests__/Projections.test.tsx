@@ -2,8 +2,17 @@
 //
 // Projections names its money terms in the subtitle; in Real mode that includes the base
 // date the amounts are deflated to (ADR 0111, #21).
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import { act, fireEvent, screen, within } from "@testing-library/react";
+
+const exports: unknown[] = [];
+vi.mock("../../exportXlsx", () => ({
+  exportTableXlsx: (opts: { filename: string; notes: string[] }) => {
+    exports.push({ filename: opts.filename, notes: opts.notes });
+    return Promise.resolve({ kind: "saved" });
+  },
+}));
+
 import { Projections } from "../Projections";
 import { useUiStore } from "../../../state/uiStore";
 import { usePortfolioStore } from "../../../state/portfolioStore";
@@ -40,6 +49,24 @@ describe("Projections context line", () => {
       name: en.xlsx.exportToExcel,
     });
     expect(button.textContent).toBe(en.xlsx.exportToExcel);
+  });
+});
+
+describe("projection export (ADR 0159)", () => {
+  it("the portfolio's file and notes", () => {
+    exports.length = 0;
+    renderWithPortfolio(<Projections />, { route: "projections" });
+    act(() =>
+      fireEvent.click(
+        screen.getByRole("button", { name: en.xlsx.exportToExcel }),
+      ),
+    );
+    expect(exports).toEqual([
+      {
+        filename: "portfolio-projection-nominal.xlsx",
+        notes: expect.arrayContaining([en.projections.portfolio]),
+      },
+    ]);
   });
 });
 
