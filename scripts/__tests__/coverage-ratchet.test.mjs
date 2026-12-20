@@ -12,7 +12,7 @@ import {
   raise,
   ratchet,
 } from "../check-coverage-ratchet.mjs";
-import { yamlTree } from "../gates.mjs";
+import { readWorkflow } from "./support/workflow.mjs";
 
 const ROOT = "/repo";
 const m = (lc, lt, bc, bt) => ({
@@ -179,12 +179,7 @@ describe("coverage ratchet --raise (nightly)", () => {
 // The nightly job (#499, owner decision 2026-11-27): only the job that writes the issue
 // may write, and it runs no repository code.
 describe("nightly.yml coverage floors jobs", () => {
-  const nightly = yamlTree(
-    readFileSync(
-      new URL("../../.github/workflows/nightly.yml", import.meta.url),
-      "utf8",
-    ),
-  );
+  const nightly = readWorkflow("nightly.yml");
   const { coverage, "coverage-floors": issue } = nightly.jobs;
 
   it("measures on main with the workflow's read-only token", () => {

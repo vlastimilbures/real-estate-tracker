@@ -14,14 +14,11 @@ import {
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
-import { MENU_PATHS, workflowSteps } from "../gates.mjs";
+import { MENU_PATHS } from "../gates.mjs";
 import { cleanGitEnv } from "./support/cleanGitEnv.mjs";
+import { jobSteps, readWorkflow } from "./support/workflow.mjs";
 
-const ci = readFileSync(
-  new URL("../../.github/workflows/ci.yml", import.meta.url),
-  "utf8",
-);
-const check = workflowSteps(ci).find(
+const check = jobSteps(readWorkflow("ci.yml")).find(
   (s) => s.job === "rust-macos" && s.lines[0] === "paths=(",
 );
 const tmp = mkdtempSync(join(tmpdir(), "menu-paths-"));

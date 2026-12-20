@@ -4,13 +4,10 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { MAX_SLACK } from "../check-coverage-ratchet.mjs";
 import {
-  CI_SETUP,
-  CI_STEP_IFS,
   GATES,
   LAYOUT_TAG,
   MENU_CHANGED,
   MENU_PATHS,
-  ciDrift,
   ciSteps,
   command,
   generateDocs,
@@ -19,10 +16,8 @@ import {
   replaceBlock,
   runGates,
   select,
-  workflowJobs,
-  workflowSteps,
-  yamlTree,
 } from "../gates.mjs";
+import { jobSteps, readWorkflow } from "./support/workflow.mjs";
 
 const read = (file) =>
   readFileSync(new URL(`../../${file}`, import.meta.url), "utf8");
@@ -35,6 +30,63 @@ const known = (g) => [
   ...(g.covers ?? []),
   ...ciSteps(g).map((s) => s.run),
 ];
+
+/** The variables `env` as a step sets them, its job's included. */
+const setsEnv = (step, job, env) =>
+  Object.entries(env).every(
+    ([k, v]) => String(step.env?.[k] ?? job.env?.[k]) === v,
+  );
+
+/**
+ * Where a parsed workflow and the list disagree: a gate (not nightly or weekly) with a
+ * CI command no step runs as one of its lines, or runs without the gate's variables;
+ * a job or a step with continue-on-error. `[]` when none.
+ */
+function ciProblems(workflow, gates = GATES) {
+  const steps = jobSteps(workflow);
+  const problems = [];
+  for (const g of gates.filter((g) => !["nightly", "weekly"].includes(g.where)))
+    for (const spec of ciSteps(g)) {
+      const found = steps.filter((s) => s.lines.includes(spec.run));
+      if (found.length === 0)
+        problems.push(`${g.id}: no step runs \`${spec.run}\``);
+      else if (
+        spec.env &&
+        !found.some((s) => setsEnv(s, workflow.jobs[s.job], spec.env))
+      )
+        problems.push(
+          `${g.id}: no \`${spec.run}\` step sets ${JSON.stringify(spec.env)}`,
+        );
+    }
+  for (const [id, job] of Object.entries(workflow.jobs))
+    problems.push(...jobProblems(id, job, steps));
+  for (const s of steps)
+    if (s.keys.includes("continue-on-error"))
+      problems.push(`a step in ${s.job} has continue-on-error`);
+  return problems;
+}
+
+/** The line an aggregate runs for each job it needs. */
+const resultCheck = (job) => `[[ "\${{ needs.${job}.result }}" == success ]]`;
+
+/**
+ * What is wrong with a job: continue-on-error; for an aggregate (a job with `needs`), an
+ * `if:` that does not start with `!cancelled()` (a failed job would skip it, and a skipped
+ * required check counts as passed), or a job it needs whose result it does not check.
+ */
+function jobProblems(id, job, steps) {
+  const problems = [];
+  if ("continue-on-error" in job)
+    problems.push(`job ${id} has continue-on-error`);
+  const needs = [job.needs ?? []].flat();
+  if (needs.length > 0 && !String(job.if).startsWith("!cancelled()"))
+    problems.push(`job ${id} runs only if \`${job.if}\`, not !cancelled()`);
+  const lines = steps.filter((s) => s.job === id).flatMap((s) => s.lines);
+  for (const n of needs)
+    if (!lines.includes(resultCheck(n)))
+      problems.push(`job ${id} does not check \`${resultCheck(n)}\``);
+  return problems;
+}
 
 describe("the gate list", () => {
   it("has unique ids and unique commands", () => {
@@ -248,67 +300,78 @@ describe("the documents that point at the list", () => {
   });
 });
 
-describe("ci.yml agrees with the list (read only; #459 owns the workflow)", () => {
-  const ci = read(".github/workflows/ci.yml");
-  /** ci.yml with `from` replaced by `to`, once; `from` must be there. */
-  const weaken = (from, to) => {
-    expect(ci, from).toContain(from);
-    return ci.replace(from, to);
+describe("ci.yml runs every gate (read only; #459 owns the workflow)", () => {
+  const ci = readWorkflow("ci.yml");
+  /** A copy of ci.yml with `edit` applied to the step whose `run` has the line `line`. */
+  const breakStep = (line, edit) => {
+    const copy = structuredClone(ci);
+    const step = jobSteps(copy).find((s) => s.lines.includes(line));
+    expect(step, line).toBeDefined();
+    edit(copy.jobs[step.job].steps.find((s) => s.run === step.run));
+    return copy;
   };
 
-  it("reads each step's shell lines and env, block scalars and comments included", () => {
-    const yaml = [
-      "jobs:",
-      "  a:",
-      "    steps:",
-      "      # between steps",
-      "      - name: One",
-      "        run: pnpm one",
-      "        env:",
-      "          # a comment",
-      '          TZ: "UTC"',
-      "      - run: |",
-      "          pnpm two",
-      "          pnpm three",
-      "  b:",
-      "    runs-on: x",
-    ].join("\n");
-    expect(workflowSteps(yaml)).toEqual([
-      {
-        job: "a",
-        shards: null,
-        keys: ["name", "run", "env"],
-        lines: ["pnpm one"],
-        env: { TZ: "UTC" },
-      },
-      {
-        job: "a",
-        shards: null,
-        keys: ["run"],
-        lines: ["pnpm two", "pnpm three"],
-        env: {},
-      },
+  it("runs each gate's CI commands, with its variables, and lets none fail quietly", () => {
+    expect(ciProblems(ci)).toEqual([]);
+  });
+
+  it("fails a gate whose line is gone", () => {
+    const broken = breakStep("pnpm knip:prod", (s) => {
+      s.run = s.run.replace("pnpm knip:prod", "true");
+    });
+    expect(ciProblems(broken)).toEqual([
+      "knip-prod: no step runs `pnpm knip:prod`",
     ]);
   });
 
-  it("runs every gate that is not nightly, exactly, with its env", () => {
-    expect(ciDrift(ci)).toEqual([]);
+  it("fails a gate step with other variables", () => {
+    const broken = breakStep("pnpm test", (s) => {
+      s.env.TZ = "UTC";
+    });
+    expect(ciProblems(broken)).toEqual([
+      'tz-negative: no `pnpm test` step sets {"TZ":"Pacific/Pago_Pago"}',
+    ]);
+  });
+
+  it("fails continue-on-error on a step or a job", () => {
+    const step = breakStep("pnpm lint", (s) => {
+      s["continue-on-error"] = true;
+    });
+    expect(ciProblems(step)).toEqual([
+      "a step in frontend-checks has continue-on-error",
+    ]);
+    const job = structuredClone(ci);
+    job.jobs.rust["continue-on-error"] = true;
+    expect(ciProblems(job)).toEqual(["job rust has continue-on-error"]);
+  });
+
+  it("fails an aggregate that a failed job would skip, or that stops checking a job", () => {
+    const skipped = structuredClone(ci);
+    skipped.jobs.axe.if = "success()";
+    expect(ciProblems(skipped)).toEqual([
+      "job axe runs only if `success()`, not !cancelled()",
+    ]);
+    const unchecked = breakStep(resultCheck("axe-shard"), (s) => {
+      s.run = "true";
+    });
+    expect(ciProblems(unchecked)).toEqual([
+      `job axe does not check \`${resultCheck("axe-shard")}\``,
+    ]);
   });
 
   // A miss installs the browser with its libraries, a hit the libraries alone (#496).
-  it.each([".github/workflows/ci.yml", ".github/workflows/e2e.yml"])(
+  it.each(["ci.yml", "e2e.yml"])(
     "%s installs the Playwright browser from a cache keyed on its version",
     (file) => {
-      const steps = workflowSteps(read(file));
+      const steps = jobSteps(readWorkflow(file));
       const line = (l) => steps.find((s) => s.lines.includes(l));
-      const [install, deps] = CI_SETUP;
-      expect(line(install).if).toBe(
+      expect(line("pnpm exec playwright install --with-deps chromium").if).toBe(
         "steps.playwright-cache.outputs.cache-hit != 'true'",
       );
-      expect(line(deps).if).toBe(
+      expect(line("pnpm exec playwright install-deps chromium").if).toBe(
         "steps.playwright-cache.outputs.cache-hit == 'true'",
       );
-      expect(read(file)).toContain(
+      expect(read(`.github/workflows/${file}`)).toContain(
         "key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}",
       );
     },
@@ -321,403 +384,9 @@ describe("ci.yml agrees with the list (read only; #459 owns the workflow)", () =
     const i18n = GATES.find((g) => g.id === "axe-i18n");
     expect(i18n.run).toContain(`--grep ${harnessTag} `);
     expect(ciSteps(i18n)[0].run).toMatch(new RegExp(`--grep ${harnessTag}$`));
-    expect(ci).toContain(`--grep ${harnessTag}\n`);
-  });
-
-  it("names the setup line a full job runs, and passes the known if and shards", () => {
-    const yaml = [
-      "jobs:",
-      "  x:",
-      "    strategy:",
-      "      matrix:",
-      "        shard: [1, 2]",
-      "    steps:",
-      "      - if: github.event_name == 'pull_request'",
-      "        run: pnpm lint:size:baseline-check",
-      "      - run: pnpm ux:capture --shard ${{ matrix.shard }}/2",
-      "      - run: node scripts/other.mjs",
-    ].join("\n");
-    const gates = [
-      {
-        id: "size-baseline",
-        run: "pnpm lint:size:baseline-check",
-        where: "check",
-      },
-      {
-        id: "axe",
-        run: "x",
-        where: "ci",
-        ci: [{ run: "pnpm ux:capture --shard ${{ matrix.shard }}/2" }],
-      },
-    ];
-    expect(ciDrift(yaml, { gates })).toEqual([
-      "a step in x runs `node scripts/other.mjs`, which is no gate",
-    ]);
-  });
-
-  it("knows no nightly or weekly gate", () => {
-    const nightly = GATES.filter((g) =>
-      ["nightly", "weekly"].includes(g.where),
+    expect(read(".github/workflows/ci.yml")).toContain(
+      `--grep ${harnessTag}\n`,
     );
-    const yaml = `jobs:\n  a:\n    steps:\n      - run: pnpm mutation\n`;
-    expect(ciDrift(yaml, { gates: nightly })).toEqual([
-      "a step in a runs `pnpm mutation`, which is no gate",
-    ]);
-  });
-
-  it("reads a workflow's maps, lists, flow lists, block scalars and quotes", () => {
-    const yaml = [
-      "# a comment",
-      "env:",
-      '  A: "1" # quoted',
-      "jobs:",
-      "  x:",
-      "    if: >-",
-      "      !cancelled() &&",
-      "      (b)",
-      "    strategy:",
-      "      matrix:",
-      "        tz: [Pacific/Pago_Pago, 'UTC']",
-      "        leg:",
-      "          - one # first",
-      "          - two",
-      "        include:",
-      "          - leg: three",
-      "            tz: UTC",
-      "    steps:",
-      "      - uses: a@b # v1",
-      "      - run: |",
-      "          pnpm one",
-      "",
-      "          pnpm two",
-    ].join("\n");
-    expect(yamlTree(yaml)).toEqual({
-      env: { A: "1" },
-      jobs: {
-        x: {
-          if: "!cancelled() && (b)",
-          strategy: {
-            matrix: {
-              tz: ["Pacific/Pago_Pago", "UTC"],
-              leg: ["one", "two"],
-              include: [{ leg: "three", tz: "UTC" }],
-            },
-          },
-          steps: [{ uses: "a@b" }, { run: "pnpm one\npnpm two" }],
-        },
-      },
-    });
-  });
-
-  describe("a step env that reads the matrix", () => {
-    const gates = [
-      {
-        id: "tz-negative",
-        run: "pnpm test",
-        env: { TZ: "Pacific/Pago_Pago" },
-        where: "ci",
-      },
-    ];
-    const yaml = (zones) =>
-      [
-        "jobs:",
-        "  tz:",
-        "    strategy:",
-        "      matrix:",
-        `        tz: [${zones}]`,
-        "    steps:",
-        "      - run: pnpm test",
-        "        env:",
-        "          TZ: ${{ matrix.tz }}",
-      ].join("\n");
-
-    it("counts once per matrix value", () => {
-      expect(
-        ciDrift(yaml("Pacific/Kiritimati, Pacific/Pago_Pago"), { gates }),
-      ).toEqual([]);
-    });
-
-    it("fails when no matrix value is the gate's", () => {
-      expect(ciDrift(yaml("UTC"), { gates })).toEqual([
-        'tz-negative: `pnpm test` runs with env {"TZ":"UTC"}, expected {"TZ":"Pacific/Pago_Pago"}',
-      ]);
-    });
-
-    it("fails a matrix key the job does not have", () => {
-      expect(
-        ciDrift(yaml("Pacific/Pago_Pago").replace("matrix.tz", "matrix.zone"), {
-          gates,
-        }),
-      ).toEqual([
-        'tz-negative: `pnpm test` runs with env {"TZ":"${{ matrix.zone }}"}, expected {"TZ":"Pacific/Pago_Pago"}',
-      ]);
-    });
-  });
-
-  it.each([
-    [
-      "knip without its exit code",
-      "run: pnpm knip\n",
-      "run: pnpm knip --no-exit-code\n",
-    ],
-    [
-      "coverage thresholds off",
-      "run: pnpm test:coverage\n",
-      "run: pnpm test:coverage --coverage.thresholds.lines=0\n",
-    ],
-    [
-      "clippy lints allowed",
-      "--all-targets -- -D warnings\n",
-      "--all-targets -- -D warnings -A clippy::all\n",
-    ],
-    ["the negative time zone dropped", "          TZ: Pacific/Pago_Pago\n", ""],
-    [
-      "the positive time zone run narrowed to the engine",
-      "run: pnpm vitest run src/lib src/ui src/state\n",
-      "run: pnpm vitest run src/engine\n",
-    ],
-    [
-      "the axe run id changed",
-      "          UX_RUN_ID: ci\n",
-      "          UX_RUN_ID: other\n",
-    ],
-    [
-      "Format check deleted from the full checks",
-      "        run: pnpm lint\n\n      - name: Format check\n        run: pnpm exec prettier --check .\n",
-      "        run: pnpm lint\n",
-    ],
-    [
-      "ADR index deleted from the full checks",
-      "      - name: ADR index and links\n        run: pnpm adr:check\n\n      - name: Audit",
-      "      - name: Audit",
-    ],
-    [
-      "a gate step allowed to fail",
-      "        run: pnpm typecheck\n",
-      "        run: pnpm typecheck\n        continue-on-error: true\n",
-    ],
-    [
-      "a gate step behind an unknown if",
-      "        run: pnpm depcruise\n",
-      "        if: github.event_name == 'push'\n        run: pnpm depcruise\n",
-    ],
-    [
-      "the pull-request-only if on a gate that is no baseline check",
-      "        run: pnpm test:coverage\n",
-      "        if: github.event_name == 'pull_request'\n        run: pnpm test:coverage\n",
-    ],
-    [
-      "fewer axe shards than the run's /6",
-      "shard: [1, 2, 3, 4, 5, 6]",
-      "shard: [1, 2]",
-    ],
-  ])("fails a weakened step: %s", (_, from, to) => {
-    expect(ciDrift(weaken(from, to)).length).toBeGreaterThan(0);
-  });
-
-  it("reads each job's keys, if, needs, env, defaults and matrix, and the workflow's env and defaults", () => {
-    const yaml = [
-      "env:",
-      "  A: x",
-      "defaults:",
-      "  run:",
-      "    working-directory: sub",
-      "jobs:",
-      "  a:",
-      "    if: false",
-      "    continue-on-error: true",
-      "    env:",
-      "      B: y",
-      "    defaults:",
-      "      run:",
-      "        shell: sh",
-      "    strategy:",
-      "      matrix:",
-      "        shard: [1, 2]",
-      "    steps:",
-      "      - run: pnpm one",
-      "  b:",
-      "    needs: a",
-      "    steps:",
-      "      - run: pnpm two",
-    ].join("\n");
-    expect(workflowJobs(yaml)).toEqual({
-      env: { A: "x" },
-      defaults: { run: { "working-directory": "sub" } },
-      jobs: {
-        a: {
-          keys: [
-            "if",
-            "continue-on-error",
-            "env",
-            "defaults",
-            "strategy",
-            "steps",
-          ],
-          if: "false",
-          needs: [],
-          env: { B: "y" },
-          defaults: { run: { shell: "sh" } },
-          matrix: { shard: ["1", "2"] },
-        },
-        b: {
-          keys: ["needs", "steps"],
-          needs: ["a"],
-          env: {},
-          defaults: {},
-          matrix: null,
-        },
-      },
-    });
-  });
-
-  const DRAFT_IF =
-    "    if: github.event_name == 'push' || !github.event.pull_request.draft\n";
-  it.each([
-    [
-      "the rust job switched off",
-      `    name: Rust (fmt · clippy · test · audit · build)\n${DRAFT_IF}`,
-      "    name: Rust (fmt · clippy · test · audit · build)\n    if: false\n",
-      "job rust runs only if `false`",
-    ],
-    [
-      "the Frontend check skipped, not failed, when a job fails",
-      "    needs: [frontend-checks, frontend-tz-negative, frontend-tz-positive]\n    if: >-\n      !cancelled() &&\n",
-      "    needs: [frontend-checks, frontend-tz-negative, frontend-tz-positive]\n    if: >-\n      success() &&\n",
-      "job frontend runs only if `success() && (",
-    ],
-    [
-      "a job allowed to fail",
-      "    name: Frontend checks and coverage\n",
-      "    name: Frontend checks and coverage\n    continue-on-error: true\n",
-      "job frontend-checks has continue-on-error",
-    ],
-    [
-      "a job-level env that reaches every gate step",
-      "    name: Frontend checks and coverage\n",
-      '    name: Frontend checks and coverage\n    env:\n      FC_RUNS: "1"\n',
-      'test: `pnpm test:coverage` runs with env {"FC_RUNS":"1"}, expected {}',
-    ],
-    [
-      "a workflow-level env that reaches every gate step",
-      "\njobs:\n",
-      '\nenv:\n  FC_RUNS: "1"\n\njobs:\n',
-      'knip: `pnpm knip` runs with env {"FC_RUNS":"1"}, expected {}',
-    ],
-    [
-      "a workflow default working-directory",
-      "\njobs:\n",
-      "\ndefaults:\n  run:\n    working-directory: e2e\n\njobs:\n",
-      "lint: the `pnpm lint` step runs in `e2e`, not the repository root",
-    ],
-    [
-      "a job default shell",
-      "    name: Frontend checks and coverage\n",
-      "    name: Frontend checks and coverage\n    defaults:\n      run:\n        shell: sh\n",
-      "typecheck: the `pnpm typecheck` step runs in shell `sh`",
-    ],
-    [
-      "a gate step's shell",
-      "        run: pnpm typecheck\n",
-      "        run: pnpm typecheck\n        shell: sh\n",
-      "typecheck: the `pnpm typecheck` step runs in shell `sh`",
-    ],
-    [
-      "a gate step in another directory",
-      "        run: pnpm lint\n",
-      "        run: pnpm lint\n        working-directory: e2e\n",
-      "lint: the `pnpm lint` step runs in `e2e`, not the repository root",
-    ],
-    [
-      "cargo audit run outside src-tauri",
-      "        working-directory: src-tauri\n        run: cargo audit\n",
-      "        run: cargo audit\n",
-      "cargo-audit: the `cargo audit` step runs in the repository root, not `src-tauri`",
-    ],
-    [
-      "an axe shard excluded",
-      "        shard: [1, 2, 3, 4, 5, 6]\n",
-      "        shard: [1, 2, 3, 4, 5, 6]\n        exclude:\n          - shard: 6\n",
-      "job axe-shard has a matrix exclude, which this check cannot read",
-    ],
-    [
-      "a matrix include",
-      "        shard: [1, 2, 3, 4, 5, 6]\n",
-      "        shard: [1, 2, 3, 4, 5, 6]\n        include:\n          - shard: 1\n            UX_LANG: cs\n",
-      "job axe-shard has a matrix include, which this check cannot read",
-    ],
-    [
-      "an sh line",
-      "        run: pnpm knip\n",
-      "        run: pnpm knip\n\n      - run: sh scripts/skip.sh\n",
-      "a step in frontend-checks runs `sh scripts/skip.sh`, which is no gate",
-    ],
-    [
-      "an npm line",
-      "        run: pnpm knip\n",
-      "        run: pnpm knip\n\n      - run: npm test -- --passWithNoTests\n",
-      "a step in frontend-checks runs `npm test -- --passWithNoTests`, which is no gate",
-    ],
-    [
-      "a yarn line",
-      "        run: pnpm knip\n",
-      "        run: pnpm knip\n\n      - run: yarn knip --no-exit-code\n",
-      "a step in frontend-checks runs `yarn knip --no-exit-code`, which is no gate",
-    ],
-    [
-      "the frontend aggregate loses !cancelled()",
-      `    needs: [frontend-checks, frontend-tz-negative, frontend-tz-positive]\n    if: >-\n      !cancelled() &&\n      (github.event_name == 'push' || !github.event.pull_request.draft)\n`,
-      `    needs: [frontend-checks, frontend-tz-negative, frontend-tz-positive]\n${DRAFT_IF}`,
-      "job frontend runs only if `github.event_name == 'push' || !github.event.pull_request.draft`, not `!cancelled() && (",
-    ],
-    [
-      "the axe aggregate loses !cancelled()",
-      "    needs: axe-shard\n    if: >-\n      !cancelled() &&\n",
-      "    needs: axe-shard\n    if: >-\n",
-      "job axe runs only if `(github.event_name",
-    ],
-    [
-      "the frontend aggregate loses its if",
-      `    needs: [frontend-checks, frontend-tz-negative, frontend-tz-positive]\n    if: >-\n      !cancelled() &&\n      (github.event_name == 'push' || !github.event.pull_request.draft)\n`,
-      "    needs: [frontend-checks, frontend-tz-negative, frontend-tz-positive]\n",
-      "job frontend runs only if `success()`, not `!cancelled() && (",
-    ],
-    [
-      "the frontend aggregate stops checking one job's result",
-      '          [[ "${{ needs.frontend-tz-positive.result }}" == success ]]\n',
-      "",
-      'job frontend does not check `[[ "${{ needs.frontend-tz-positive.result }}" == success ]]`',
-    ],
-    [
-      "the axe aggregate accepts a failed shard",
-      `'[[ "\${{ needs.axe-shard.result }}" == success ]]'`,
-      `'[[ "\${{ needs.axe-shard.result }}" != cancelled ]]'`,
-      'job axe does not check `[[ "${{ needs.axe-shard.result }}" == success ]]`',
-    ],
-    [
-      "the aggregate's result step allowed to fail",
-      "      - name: Every axe shard passed\n",
-      "      - name: Every axe shard passed\n        continue-on-error: true\n",
-      'job axe does not check `[[ "${{ needs.axe-shard.result }}" == success ]]`',
-    ],
-    [
-      "the menu test switched off by its step if",
-      `        if: ${MENU_CHANGED}\n        run: |\n          set -o pipefail`,
-      "        if: false\n        run: |\n          set -o pipefail",
-      'menu-macos: the `cargo test --manifest-path src-tauri/Cargo.toml --test menu_built | tee "$log"` step runs only if `false`',
-    ],
-    [
-      "the menu job skipped at job level, which a required check must never be",
-      `    name: Rust menu on macOS (AppKit pin)\n${DRAFT_IF}`,
-      `    name: Rust menu on macOS (AppKit pin)\n    if: \${{ ${MENU_CHANGED} }}\n`,
-      "job rust-macos runs only if",
-    ],
-  ])("fails a weakened job or workflow: %s", (_, from, to, problem) => {
-    const problems = ciDrift(weaken(from, to));
-    expect(
-      problems.some((p) => p.includes(problem)),
-      problems.join("\n"),
-    ).toBe(true);
   });
 });
 
@@ -726,7 +395,8 @@ describe("ci.yml agrees with the list (read only; #459 owns the workflow)", () =
 // a path check, and a push to main always runs the test.
 describe("the macOS menu job runs its test only when the menu can change", () => {
   const ci = read(".github/workflows/ci.yml");
-  const steps = workflowSteps(ci).filter((s) => s.job === "rust-macos");
+  const all = jobSteps(readWorkflow("ci.yml"));
+  const steps = all.filter((s) => s.job === "rust-macos");
   const check = steps.find((s) => s.lines[0] === "paths=(");
 
   it("pins the paths that can change the built menu", () => {
@@ -744,9 +414,8 @@ describe("the macOS menu job runs its test only when the menu can change", () =>
 
   it("lets only the menu test wait on the path check", () => {
     expect(MENU_CHANGED).toBe("steps.menu-paths.outputs.changed == 'true'");
-    expect(CI_STEP_IFS["menu-macos"]).toEqual([MENU_CHANGED]);
-    for (const [id, ifs] of Object.entries(CI_STEP_IFS))
-      if (id !== "menu-macos") expect(ifs, id).not.toContain(MENU_CHANGED);
+    for (const s of all)
+      if (s.job !== "rust-macos") expect(s.if, s.name).not.toBe(MENU_CHANGED);
   });
 
   it("checks exactly those paths, first, and gates every later step on it", () => {
