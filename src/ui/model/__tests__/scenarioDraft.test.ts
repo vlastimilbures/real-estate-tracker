@@ -48,9 +48,9 @@ describe("scenarioDraft", () => {
       ...blank,
       name: "Stress",
       appreciationPa: "3",
-      rentIndexationPa: "2.5",
+      rentIndexationPa: "2,5",
       vacancyAllowance: "5",
-      postFixationResetRatePa: "5.5",
+      postFixationResetRatePa: "5,5",
       inflationPa: "2",
     });
   });
