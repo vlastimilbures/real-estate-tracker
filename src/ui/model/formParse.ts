@@ -245,9 +245,8 @@ export type KindParsers = {
   [K in FieldKind]: (raw: string) => KindValue[K] | null;
 };
 
-/** How a form parses: its kind parsers and the messages for blank and invalid fields. */
+/** How a form reports errors: the messages for blank and invalid fields. */
 export interface CollectRules {
-  parsers: KindParsers;
   /** Message for a required field left blank (optional blanks parse to null). */
   blank: (spec: FieldSpec) => string;
   /** Message for text that does not parse as the field's kind. */
@@ -273,7 +272,7 @@ export function collectValues<const S extends readonly FieldSpec[]>(
       else errors[spec.name] = rules.blank(spec);
       continue;
     }
-    const parsed = rules.parsers[spec.kind](raw);
+    const parsed = FORM_PARSERS[spec.kind](raw);
     const outside =
       spec.range && typeof parsed === "number" && !inRange(parsed, spec.range);
     if (parsed === null || outside) errors[spec.name] = rules.invalid(spec);
@@ -298,11 +297,10 @@ export const FORM_PARSERS: KindParsers = {
   size: parseSizeField,
 };
 
-/** The forms' shared rules: these parsers, "Required" for a blank required field, and the
+/** The forms' shared rules: "Required" for a blank required field, and the
  *  field's expected format (or its range) for text that does not parse. */
 export function formRules(t: Pick<Dictionary, "forms">): CollectRules {
   return {
-    parsers: FORM_PARSERS,
     blank: () => t.forms.required,
     invalid: (spec) => fieldHint(t, spec),
   };

@@ -6,7 +6,6 @@ import {
   percentDraft,
   moneyDraft,
   dateDraft,
-  FORM_PARSERS,
   type CollectRules,
 } from "./formParse";
 import { INT_RANGES } from "../../lib/rules";
@@ -94,7 +93,6 @@ export function assumptionSpecs(t: Pick<Dictionary, "assumptions" | "common">) {
 /** Every field is required; money defaults are 0 or more, as in RecordForm (ADR 0075). */
 function assumptionRules(t: Dictionary): CollectRules {
   return {
-    parsers: FORM_PARSERS,
     blank: (spec) => fieldHint(t, spec),
     invalid: (spec) => fieldHint(t, spec),
   };

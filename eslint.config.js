@@ -11,14 +11,14 @@ import {
 } from "./scripts/size-limits.mjs";
 import { eslintGroup } from "./scripts/engine-layers.cjs";
 
-// Focused or disabled tests never reach main (CLAUDE.md §6). `it.fails` stays allowed —
-// it needs a DR-/J- ID by convention.
+// Focused or disabled tests never reach main (CLAUDE.md §6). `it.fails` stays allowed,
+// but only with a comment citing the debt ID.
 const testBans = [
   {
     selector:
       "MemberExpression[object.name=/^(it|test|describe|suite|bench)$/][property.name=/^(only|skip|skipIf|todo)$/]",
     message:
-      "No .only/.skip/.todo (CLAUDE.md §6): pin today's output with a DR comment, or use it.fails with a DR-/J- ID.",
+      "No .only/.skip/.todo (CLAUDE.md §6): assert today's output with a comment citing the debt ID, or use it.fails with such an ID.",
   },
   {
     selector:
@@ -193,7 +193,7 @@ const decimalPath = {
 const engineLayerPattern = {
   group: eslintGroup(),
   message:
-    "The engine is pure (CLAUDE.md §4, PLAN §4.1): no imports from data/state/ui/import/i18n/react/tauri; from lib only money and rules (ADR 0244).",
+    "The engine is pure (CLAUDE.md §4): no imports from data/state/ui/import/i18n/react/tauri; from lib only money and rules (ADR 0244).",
 };
 const engineBarrelPattern = {
   regex: "(^|/)engine/(?!__tests__/)",
