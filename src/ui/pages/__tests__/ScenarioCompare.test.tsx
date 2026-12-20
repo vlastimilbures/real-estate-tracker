@@ -241,6 +241,13 @@ describe("the Base-only key figures", () => {
     results = [base];
     const { rerender } = render(<ScenarioCompareView selected={[]} />);
     expect(baseOnly()).toBe(true);
+    // The wrap is the container its width query measures.
+    expect(
+      screen
+        .getByRole("table", { name: sc.keyFiguresTitle })
+        .closest(".table-wrap")
+        ?.classList.contains("compare-wrap"),
+    ).toBe(true);
     results = [base, crash];
     rerender(<ScenarioCompareView selected={[]} />);
     expect(baseOnly()).toBe(false);

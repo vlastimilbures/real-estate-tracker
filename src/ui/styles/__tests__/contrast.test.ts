@@ -144,6 +144,7 @@ describe.each([
   // one, where --ink-faint falls under AA in the dark theme.
   it("a zero Δ cell on a plain and a hovered row", () => {
     expect(ruleColour(".compare-table td.ct-zero")).toBe("--ink-faint");
+    expect(ruleColour(".compare-table tr:hover td.ct-zero")).toBe("--ink-soft");
     expect(
       ratio(t(ruleColour(".compare-table td.ct-zero")), surface),
     ).toBeGreaterThanOrEqual(AA);

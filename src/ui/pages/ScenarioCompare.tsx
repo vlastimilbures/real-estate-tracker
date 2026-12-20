@@ -117,7 +117,7 @@ export function ScenarioCompareView({
         {notice}
         {/* A real table for assistive technology: caption, scenario column headers,
             metric row headers. */}
-        <TableWrap label={t.scenarios.keyFiguresTitle}>
+        <TableWrap label={t.scenarios.keyFiguresTitle} className="compare-wrap">
           <table
             className={
               baseOnly ? "data compare-table base-only" : "data compare-table"

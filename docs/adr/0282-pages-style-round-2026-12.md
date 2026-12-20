@@ -80,11 +80,13 @@ they share this record (ADR 0272 §3). Later PRs of the round append numbered it
    and a non-zero difference keep the ink. No good/bad colour: which direction is good
    differs per row. The Values view, its Δ net worth row included, and the Excel export
    are unchanged. Source: issue #780 (unit U4, finding G34).
-7. **Scenario compare: Base alone is compact.** When Base is the only compared column the
-   key-figures table is at most 560 px wide, left in its panel, so a label and its value
-   no longer sit 960 px apart. With one or more scenarios beside it, or a lone scenario
-   without Base, the table is full width as before. Source: issue #780 (unit U4,
-   finding G35).
+7. **Scenario compare: Base alone is compact.** When Base is the only compared column and
+   the key figures' panel gives the table at least 720 px, the table is at most 560 px
+   wide, left in its panel, so a label and its value no longer sit 960 px apart. In a
+   narrower panel (about 600 px in the minimum window) it keeps the full width, as 560 px
+   there would leave a ragged strip. With one or more scenarios beside it, or a lone
+   scenario without Base, the table is full width as before. The table's wrap is the
+   container its width query measures. Source: issue #780 (unit U4, finding G35).
 
 ## Consequences
 
@@ -98,6 +100,8 @@ they share this record (ADR 0272 §3). Later PRs of the round append numbered it
 - Item 6: `compare.test.ts` pins the zero flag (a zero, a rounded zero, not a dash or a
   non-zero value); the page test pins the `ct-zero` class and unchanged text;
   `contrast.test.ts` keeps both inks at 4.5:1 on a plain and a hovered row in both themes.
-  Item 7: the page test pins the `base-only` class; `ux-capture` checks the table at most
-  560 px at the panel's left with Base alone (`40-scenarios`) and full width with scenarios
-  (`42-`, `43-scenarios-compare…`).
+  Item 7: the page test pins the `base-only` and `compare-wrap` classes;
+  `compareTable.test.ts` pins the 720 px container query; `ux-capture` checks the table at
+  most 560 px at the panel's left with Base alone in a wide panel (`40-scenarios` at
+  1280 × 800), full width at the minimum window and with scenarios (`42-`,
+  `43-scenarios-compare…`).

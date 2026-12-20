@@ -426,6 +426,31 @@ describe("Δ vs Base view (ADR 0097)", () => {
       expect(zero(sc.kpiDebtFreeYear, crash, noIrr)).toBe(false);
     });
 
+    it("does not flag a multiple without a value, on either side", () => {
+      const noMultiple: CompareResult = {
+        ...base,
+        id: "nomult",
+        kpis: { ...base.kpis, netWorthMultiple: null },
+      };
+      expect(row(sc.kpiNetWorthMultiple).fmt(noMultiple)).toBe("—");
+      expect(zero(sc.kpiNetWorthMultiple, noMultiple)).toBe(false);
+      expect(
+        row(sc.kpiNetWorthMultiple, "nominal", noMultiple).fmt(crash),
+      ).toBe("—");
+      expect(zero(sc.kpiNetWorthMultiple, crash, noMultiple)).toBe(false);
+    });
+
+    it("does not flag a milestone year earlier than Base's", () => {
+      const earlier: CompareResult = {
+        ...base,
+        id: "earlier",
+        kpis: { ...base.kpis, debtFreeYear: base.kpis.debtFreeYear! - 2 },
+      };
+      expect(row(sc.kpiDebtFreeYear).fmt(earlier)).toBe(sc.deltaYears(-2));
+      expect(sc.deltaYears(-2)).toBe("−2y");
+      expect(zero(sc.kpiDebtFreeYear, earlier)).toBe(false);
+    });
+
     it("flags a difference that rounds to the formatted zero, either way", () => {
       const off = (id: string, cf: number): CompareResult => ({
         ...base,

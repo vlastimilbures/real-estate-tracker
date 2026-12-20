@@ -23,6 +23,7 @@
      min 880px   data-check.css:47     .dc-blocks-wrap       two blocks side by side
      max 679px   data-check.css:117    .dc-block             a row's actions wrap under it
      max 48rem   scenarios.css:80      .scenario-list-wrap   summary moves under the name
+     min 720px   scenarios.css:172     .compare-wrap         Base-only key figures: max 560 px
    Not a width: prefers-reduced-motion in global.css:106. */
 
 /* Screen-reader-only utility — visually hidden but accessible to AT */

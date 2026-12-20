@@ -295,25 +295,26 @@ export async function expectCompareLayout(ux: Ux) {
   await expectKeyFiguresWidth(ux);
 }
 
-/** ADR 0282 §7: with Base alone the key figures are at most 560 px, at the panel's left;
- *  with a scenario beside it they fill the panel. */
+/** ADR 0282 §7: with Base alone the key figures are at most 560 px at the panel's left,
+ *  where the table's wrap is at least 720 px wide; in a narrower one (the minimum window)
+ *  and with any scenario (a lone scenario without Base too) they fill the panel. */
 async function expectKeyFiguresWidth(ux: Ux) {
   const m = await ux.page.evaluate(() => {
     const table = document.querySelector("table.compare-table")!;
     const t = table.getBoundingClientRect();
     const wrap = table.closest(".table-wrap")!.getBoundingClientRect();
     return {
-      columns: table.querySelectorAll("thead th[scope=col]").length,
+      baseOnly: table.classList.contains("base-only"),
       width: t.width,
       wrapWidth: wrap.width,
       inset: t.left - wrap.left,
     };
   });
   expect(m.inset, "key figures start at the panel's left").toBeLessThan(1);
-  if (m.columns === 1)
+  if (m.baseOnly && m.wrapWidth >= 720)
     expect(m.width, "Base alone: at most 560 px").toBeLessThanOrEqual(560);
   else
-    expect(m.width, "with scenarios: full width").toBeGreaterThan(
+    expect(m.width, "narrow panel or scenarios: full width").toBeGreaterThan(
       m.wrapWidth - 1,
     );
 }
