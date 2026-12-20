@@ -18,8 +18,10 @@ export const SERIES = {
   slate: "var(--series-3)",
   clay: "var(--series-4)",
   sand: "var(--series-5)",
-  positive: "var(--positive)",
-  negative: "var(--negative)",
+  // The signed bars' fills: chart-only tokens, darker in dark than the text colours
+  // --positive/--negative (ADR 0280 §4).
+  positive: "var(--chart-pos)",
+  negative: "var(--chart-neg)",
 } as const;
 
 /** The committed-debt line's dash: drawn debt + the tranches not drawn yet (ADR 0169). */
@@ -99,6 +101,7 @@ export function dashboardSeries(
       { key: "noi", name: d.seriesNoi, color: SERIES.petrol },
       { key: "debtService", name: d.seriesDebtService, color: SERIES.clay },
     ],
-    ltvSeries: [{ key: "ltv", name: d.seriesLtv, color: SERIES.slate }],
+    // The chart's only line, so the lead colour (ADR 0280 §5).
+    ltvSeries: [{ key: "ltv", name: d.seriesLtv, color: SERIES.petrol }],
   };
 }

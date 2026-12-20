@@ -7,6 +7,7 @@ import type { Decimal } from "../../../lib/money";
 import { fmtCzkM, fmtMultiple, fmtPp, toNumber } from "../../../lib/format";
 import { en } from "../../../i18n/en";
 import {
+  compareChartSeries,
   compareFootnote,
   compareHint,
   compareKpiRows,
@@ -640,4 +641,34 @@ describe("the scenario compare table", () => {
       ).toEqual(want.exportRows);
     });
   }
+});
+
+// ADR 0280 §7: Base is the thick line, the scenarios thin with their dashes, so a
+// scenario that runs along Base no longer hides it.
+describe("compareChartSeries", () => {
+  it("keys each result by position, Base 2.5 px, the scenarios 1.5 px", () => {
+    expect(compareChartSeries([base, shocked, crash])).toEqual([
+      {
+        key: "s0",
+        name: "base",
+        color: SERIES.petrol,
+        dash: undefined,
+        width: 2.5,
+      },
+      { key: "s1", name: "shock", color: SERIES.clay, dash: "6 3", width: 1.5 },
+      {
+        key: "s2",
+        name: "crash",
+        color: SERIES.brass,
+        dash: "2 3",
+        width: 1.5,
+      },
+    ]);
+  });
+
+  it("without Base every line is thin", () => {
+    expect(compareChartSeries([shocked, crash]).map((s) => s.width)).toEqual([
+      1.5, 1.5,
+    ]);
+  });
 });

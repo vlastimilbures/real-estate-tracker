@@ -2,8 +2,8 @@
 
 - Status: Accepted (owner-delegated, night run 2026-12-20; owner review pending)
 - Date: 2026-12-20
-- Source: 2026-12 design review, unit U7 (issue #768, tracking #744); the owner delegated
-  the decision for the night run
+- Source: 2026-12 design review, units U7 (issue #768) and U8 (issue #773), tracking
+  #744; the owner delegated the decision for the night run
 - Related: [0114](0114-a11y-skip-link-charts.md) (the chart frame and its ticks),
   [0133](0133-ltv-yield-zero-value.md) (a percent axis starts at 0),
   [0272](0272-current-rule-likelihood-ui-rounds.md) (a UI round shares one record)
@@ -55,7 +55,32 @@ changes of the same round add items.
 3. **Zero reads `0`** on every axis, in every language: no decimals and no unit suffix
    (`fmtCzkAxisTick`, and the percent axis).
 
-Tooltips, the Table view and every figure are unchanged. No dictionary text changes.
+Unit U8 (issue #773) adds items 4–7. Loan-to-value was drawn in slate (`--series-3`), the
+colour of a secondary series, although it is its chart's only line. Bar charts showed a
+line as their legend and tooltip key. In dark, the net-cash-flow bars used `--positive`
+`#66c08a`, the most luminous large area on the Dashboard, which pulled the eye from the
+KPI band. On Scenario compare every line was 2 px, so Base lay hidden under a scenario
+that ran along it (e.g. "Rates +2pp" on net worth).
+
+4. **Bars have their own colours.** Two chart-only tokens in `tokens.css` fill the signed
+   bars (net cash flow, green above zero, red below), through `SERIES.positive` and
+   `SERIES.negative`: `--chart-pos` light `#2e6f4e`, dark `#4f9e74`, and `--chart-neg`
+   light `#a23a2c`, dark `#c9705f`. In light they equal `--positive` and `--negative`; in
+   dark they are darker, about 4,8:1 and 4,4:1 on `--surface`. Text, tiles and tables keep
+   `--positive` and `--negative`.
+5. **Loan-to-value is petrol** (`--series-1`) on the Dashboard; on Scenario compare Base
+   keeps petrol. "Rent — gross vs effective" keeps slate for Gross and petrol for
+   Effective.
+6. **A bar's key is a square.** The legend and the tooltip key a stacked or signed bar
+   series with a filled 10 × 10 px square with 2 px corners; a line series keeps its line
+   and dash.
+7. **Base is drawn on top.** On Scenario compare's three charts Base is 2,5 px wide and
+   drawn last; the scenarios are 1,5 px with their dashes. The legend and the tooltip keep
+   the compared order, Base first. A line's width is the series' own (2 px when it names
+   none), and a thicker line is drawn after the thinner ones.
+
+Items 1–3 leave tooltips unchanged; items 4–7 change only colours, widths and the key's
+shape. The Table view and every figure are unchanged. No dictionary text changes.
 
 ## Consequences
 
@@ -70,3 +95,11 @@ Tooltips, the Table view and every figure are unchanged. No dictionary text chan
   stacked extent, an empty chart, the year rule), `src/ui/components/__tests__/ChartAxes.test.tsx`
   (the card hands the ticks to both axes; a Dashboard-width card keeps its first year),
   `src/lib/__tests__/format.test.ts` (zero tick).
+- Items 4–7: in dark the net-cash-flow bars recede behind the KPI band, while red and
+  green figures in tables and tiles read as before. The bar colours keep 3:1 on the
+  surface (WCAG 1.4.11).
+- Tests for items 4–7: `src/ui/styles/__tests__/contrast.test.ts` (the two tokens, both
+  themes), `src/ui/model/__tests__/dashboardView.test.ts` (LTV petrol, the bar tokens),
+  `src/ui/model/__tests__/compare.test.ts` and `src/ui/model/__tests__/chartData.test.ts`
+  (line widths, drawing order, tooltip order), `src/ui/components/__tests__/ChartShapes.test.tsx`
+  (square and line keys, the widths handed to Recharts).

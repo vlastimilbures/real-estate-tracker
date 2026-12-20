@@ -6,6 +6,8 @@ import { portfolio, assumptions } from "../../../engine/__tests__/support/seed";
 import { portfolioProjection } from "../../../engine";
 import { projectionSeries } from "../projection";
 import {
+  lineDrawOrder,
+  seriesTipItems,
   tableValue,
   tableYear,
   tipValue,
@@ -102,5 +104,44 @@ describe("tableValue / tableYear", () => {
     expect(tableYear(t, { year: 5, calendarYear: 2031 })).toBe("Y5 · 2031");
     expect(tableYear(t, { calendarYear: 2031 })).toBe("2031");
     expect(tableYear(t, {})).toBe("");
+  });
+});
+
+// ADR 0280 §7: a thicker line is drawn last, on top; the tooltip keeps the legend order.
+describe("lineDrawOrder", () => {
+  it("draws the thicker lines last and keeps the order among equals", () => {
+    const series = [
+      { key: "base", width: 2.5 },
+      { key: "a", width: 1.5 },
+      { key: "b" },
+      { key: "c", width: 1.5 },
+    ];
+    expect(lineDrawOrder(series).map((s) => s.key)).toEqual([
+      "a",
+      "c",
+      "b",
+      "base",
+    ]);
+  });
+});
+
+describe("seriesTipItems", () => {
+  it("lists the rows in the series' order, whatever order the lines were drawn in", () => {
+    const series = [
+      { key: "s0", name: "Base" },
+      { key: "s1", name: "Rates +2pp", dash: "6 3" },
+    ];
+    const items = seriesTipItems(
+      [
+        { dataKey: "s1", value: 2, color: "blue" },
+        { dataKey: "s0", value: 1, color: "red" },
+      ],
+      series,
+      "czk",
+    );
+    expect(items.map((i) => [i.label, i.color, i.dash])).toEqual([
+      ["Base", "red", undefined],
+      ["Rates +2pp", "blue", "6 3"],
+    ]);
   });
 });
