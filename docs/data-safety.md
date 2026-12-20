@@ -24,14 +24,15 @@ restore goes wrong. For what the figures mean, see
   made with `VACUUM INTO` and are always consistent.
 - **Private to your user, not encrypted.** The app folder and its `backups/` are `0700` and
   every file in them `0600`: the app sets these modes at every start and writes its backups
-  `0600` (ADR 0080). The log folder is `0700` and its files `0600` from each start
-  (ADR 0147); a log file rotated in mid-session is `0644` inside the `0700` folder until the
+  `0600`. The log folder is `0700` and its files `0600` from each start; a log file rotated in mid-session is `0644` inside the `0700` folder until the
   next start. On the very first launch the folder and database are created with default
   permissions and made private at the next launch; `~/Library` is already private to your
   user, so this exposes nothing. The app does not encrypt the files; turn on FileVault to
   encrypt the disk.
 
 To open the folder, in Finder choose **Go → Go to Folder…** (⇧⌘G) and paste the path.
+
+Decisions: ADR 0080, ADR 0147.
 
 ## Back up
 
@@ -46,22 +47,30 @@ To open the folder, in Finder choose **Go → Go to Folder…** (⇧⌘G) and pa
   while the app is running: recent changes can still sit in `portfolio.db-wal`. Quit the app
   first and copy all three files.
 
-## Before upgrading
+## Update the app
 
-1. Export a backup (above).
-2. Quit the app and install the new version.
-3. Open it. If the new version changes how data is stored, it first writes a verified copy of
-   the old database to `backups/pre-migration-v<old>-to-v<new>-<date>.sqlite`, then upgrades.
+1. **Export a backup** (above).
+2. **Quit the app** with ⌘Q. Closing the window (⌘W) only hides it.
+3. **Replace the app.** Download the new `.dmg` from
+   [Releases](https://github.com/vlastimilbures/real-estate-tracker/releases), open it and
+   drag the app to Applications, replacing the old one. Your data is not in the app, so it
+   stays.
+4. **Open it.** If macOS blocks the new copy, allow it as on the first install (see
+   [Install](../README.md#install)).
+5. If the new version changes how data is stored, it first writes a verified copy of the old
+   database to `backups/pre-migration-v<old>-to-v<new>-<date>.sqlite`, then upgrades.
 
 **Which databases upgrade.** A database last opened with version 1.4.0 or later (database
-version 8 or later) upgrades as described above. An older one is not upgraded (ADR 0230):
+version 8 or later) upgrades as described above. An older one is not upgraded:
 the app stops with "This database was last opened with a version older than 1.4.0. Open it
 once with version 1.5.0, then update." and writes nothing to it. Install 1.5.0, open the
 database once (it upgrades it), quit, then install the current version. A JSON backup from
 any version restores in any later version (next section), unless it holds data that version
 refuses: since 1.6.0, for example, two loans on one property starting within a month of each
-other, or a development-loan tranche in a loan's last two payments (ADR 0226). Restore then
+other, or a development-loan tranche in a loan's last two payments. Restore then
 refuses the file and the current data stays.
+
+Decisions: ADR 0226, ADR 0230.
 
 ## Restore a backup
 
@@ -98,6 +107,17 @@ refuses the file and the current data stays.
   and still names that copy. To undo it, restore that file as above. The restored sample shows as
   ordinary data, without the sample banner.
 
+## Move to a new Mac
+
+1. **On the old Mac, export a backup** (**Settings → Backup & Restore → Export backup…**) and
+   copy the file to the new Mac.
+2. **Install the app on the new Mac** (see [Install](../README.md#install), including the
+   first-launch step).
+3. **Open it.** The first launch fills in the fictional sample portfolio.
+4. **Restore your backup.** **Settings → Backup & Restore → Choose backup file…**, pick the
+   file and confirm with **Restore now**. Your data, assumptions and scenarios replace the
+   sample, and the sample banner does not come back.
+
 ## If an upgrade fails
 
 When the app cannot open or upgrade the database, it shows **Could not open the database**
@@ -124,7 +144,7 @@ leave the database partly upgraded. The screen tells you which case you are in:
   version.
 - **"This database was last opened with a version older than 1.4.0"**: nothing was changed.
   Open it once with version 1.5.0, then update (see
-  [Which databases upgrade](#before-upgrading)).
+  [Which databases upgrade](#update-the-app)).
 - **"The database file failed its integrity check"**: the database file is damaged. Restore your
   latest JSON backup (next section), or put back a pre-migration copy.
 - **"A saved record contains a value the app cannot read"** or **"A saved scenario cannot
@@ -134,11 +154,13 @@ leave the database partly upgraded. The screen tells you which case you are in:
   continue. Without a backup, the record must be removed by hand or reported (below); your
   data on disk is not changed. When the record is `assumptions 1: row not found`, restore a
   backup made before the row went missing: the safety copy taken before that restore has no
-  assumptions either, so it cannot itself be restored (ADR 0252). A future change to how scenarios are stored ships with a
-  database upgrade, so an older app version stops with "saved by a newer version" instead
-  (ADR 0231).
+  assumptions either, so it cannot itself be restored. A future change to how scenarios
+  are stored ships with a database upgrade, so an older app version stops with "saved by a
+  newer version" instead.
 
 The details are in the app log: `~/Library/Logs/com.bures.realestate-tracker/app.log`.
+
+Decisions: ADR 0231, ADR 0252.
 
 ## Restore a JSON backup when the app cannot start
 

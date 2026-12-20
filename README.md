@@ -70,7 +70,9 @@ Your data lives in `~/Library/Application Support/com.bures.realestate-tracker/`
 [Privacy & security](#privacy--security).
 
 **Before installing a new version,** export a backup (**Settings → Backup & Restore → Export
-backup…**). [Data safety & recovery](docs/data-safety.md) covers backups, restore and what to do
+backup…**). [Data safety & recovery](docs/data-safety.md) has the steps to
+[update the app](docs/data-safety.md#update-the-app) and
+[move to a new Mac](docs/data-safety.md#move-to-a-new-mac), and covers restore and what to do
 if an upgrade fails.
 
 ### Build from source
@@ -119,7 +121,9 @@ To switch to your own:
 4. **Add the details.** On each property, enter the mortgage, leases, valuations and holding
    costs.
 5. **Review.** Check the **Dashboard**, **Projections** and **Scenarios** pages; the figures
-   update as you edit.
+   update as you edit. The **Guide** page in the sidebar explains every figure and term;
+   [Model assumptions & limitations](docs/model-limitations.md) explains what the model
+   leaves out.
 6. **Export a backup.** **Settings → Backup & Restore → Export backup…** saves everything to
    one file. Keep it somewhere safe — see [Data safety & recovery](docs/data-safety.md).
 
@@ -168,7 +172,9 @@ real** terms. Everything runs and stays on your Mac.
 **App**
 
 - English, Czech and Russian UI; Czech number, date and currency formatting
-- Light, dark and system themes; keyboard navigation and macOS menu shortcuts
+- Light, dark and system themes; keyboard navigation and macOS menu shortcuts: ⌘N new
+  property, ⌘1–⌘5 Dashboard, Properties, Projections, Scenarios, Import, ⌘, Settings, ⌘W
+  hides the window (⌘Q quits)
 - Automated accessibility checks: axe (WCAG 2.2 AA rules) on every screen in CI, in English,
   light and dark — see [Quality](#quality)
 

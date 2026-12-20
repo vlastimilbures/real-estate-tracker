@@ -94,7 +94,7 @@ rest is on the [roadmap](roadmap.md).
 
 **Migration support.** A release upgrades every database at version 8 or later, that is,
 last opened with 1.4.0 or later (ADR 0230; the user-facing text is in
-[Which databases upgrade](data-safety.md#before-upgrading)). An older one is refused
+[Which databases upgrade](data-safety.md#update-the-app)). An older one is refused
 unchanged with a message to open it once with 1.5.0 first, so keep the 1.5.0 dmg on its
 GitHub release. The step list is `src/data/migrations/`: the version 8 baseline
 (`baseline.ts`), then one step per later version (`steps.ts`).
