@@ -19,7 +19,10 @@ import { ChartCard } from "../charts";
 import { SERIES } from "../../model/chartSeries";
 import { D } from "../../../lib/money";
 import type { ResetMarker } from "../../model/financing";
-import { stubResizeObserver } from "../../../__tests__/support/dom";
+import {
+  stubChartBox,
+  stubResizeObserver,
+} from "../../../__tests__/support/dom";
 
 type Payload = {
   dataKey: string;
@@ -48,20 +51,12 @@ vi.mock("recharts", async (importOriginal) => {
   };
 });
 
-const realRect = HTMLElement.prototype.getBoundingClientRect;
+let restoreBox: () => void;
 const realMatchMedia = window.matchMedia;
 beforeAll(() => {
   // Recharts draws nothing without a measured box; jsdom has none.
   stubResizeObserver();
-  HTMLElement.prototype.getBoundingClientRect = () =>
-    ({
-      width: 480,
-      height: 196,
-      top: 0,
-      left: 0,
-      right: 480,
-      bottom: 196,
-    }) as DOMRect;
+  restoreBox = stubChartBox();
   // Reduce motion: no entry animation, so the SVG is its final state.
   window.matchMedia = ((query: string) => ({
     matches: query === "(prefers-reduced-motion: reduce)",
@@ -70,7 +65,7 @@ beforeAll(() => {
   })) as unknown as typeof window.matchMedia;
 });
 afterAll(() => {
-  HTMLElement.prototype.getBoundingClientRect = realRect;
+  restoreBox();
   window.matchMedia = realMatchMedia;
 });
 beforeEach(() => {

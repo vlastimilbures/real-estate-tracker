@@ -17,7 +17,10 @@ import { assumptions, portfolio } from "../../../engine/__tests__/support/seed";
 import { projectionSeries } from "../../model/projection";
 import { toChartRows, toEquityChangeRows } from "../../model/chartData";
 import { ProjectionCharts } from "../DashboardPanels";
-import { stubResizeObserver } from "../../../__tests__/support/dom";
+import {
+  stubChartBox,
+  stubResizeObserver,
+} from "../../../__tests__/support/dom";
 
 const lines: { dataKey: string; activeDot?: unknown }[] = [];
 
@@ -32,20 +35,12 @@ vi.mock("recharts", async (importOriginal) => {
   };
 });
 
-const realRect = HTMLElement.prototype.getBoundingClientRect;
+let restoreBox: () => void;
 const realMatchMedia = window.matchMedia;
 beforeAll(() => {
   // Recharts draws nothing without a measured box; jsdom has none.
   stubResizeObserver();
-  HTMLElement.prototype.getBoundingClientRect = () =>
-    ({
-      width: 480,
-      height: 196,
-      top: 0,
-      left: 0,
-      right: 480,
-      bottom: 196,
-    }) as DOMRect;
+  restoreBox = stubChartBox();
   window.matchMedia = ((query: string) => ({
     matches: query === "(prefers-reduced-motion: reduce)",
     addEventListener() {},
@@ -53,7 +48,7 @@ beforeAll(() => {
   })) as unknown as typeof window.matchMedia;
 });
 afterAll(() => {
-  HTMLElement.prototype.getBoundingClientRect = realRect;
+  restoreBox();
   window.matchMedia = realMatchMedia;
 });
 beforeEach(() => {

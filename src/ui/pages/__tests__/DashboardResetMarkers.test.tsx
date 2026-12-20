@@ -12,6 +12,7 @@ import {
   vi,
 } from "vitest";
 import { act, render } from "@testing-library/react";
+import { stubChartBox } from "../../../__tests__/support/dom";
 import { Dashboard } from "../Dashboard";
 import { usePortfolioStore } from "../../../state/portfolioStore";
 import { useUiStore } from "../../../state/uiStore";
@@ -27,21 +28,13 @@ class NoObserver {
   }
 }
 
-const realRect = HTMLElement.prototype.getBoundingClientRect;
+let restoreBox: () => void;
 beforeAll(() => {
   // Recharts needs a measured box to draw; jsdom has none.
-  HTMLElement.prototype.getBoundingClientRect = () =>
-    ({
-      width: 480,
-      height: 196,
-      top: 0,
-      left: 0,
-      right: 480,
-      bottom: 196,
-    }) as DOMRect;
+  restoreBox = stubChartBox();
 });
 afterAll(() => {
-  HTMLElement.prototype.getBoundingClientRect = realRect;
+  restoreBox();
   vi.unstubAllGlobals();
 });
 beforeEach(() => {
