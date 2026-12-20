@@ -8,7 +8,7 @@ page. This describes how the importer behaves today; the contributor-oriented ru
 
 There are four files, one per kind of record. Each has its own row on the Import page: choose a
 file there or drop it on that row (a file is read as its row's kind, whatever its name), and the
-row's template button (the download icon) saves the header and one example row (ADR 0212).
+row's template button (the download icon) saves the header and one example row.
 
 | File             | Holds                                     | One row is           |
 | ---------------- | ----------------------------------------- | -------------------- |
@@ -25,8 +25,10 @@ one batch, when you press the **Import** button.
 - **Every `property_name` must be known.** It must match a property already in the app or a
   row in the `properties.csv` of the same batch. Each row with an unknown name is listed, as
   _Unknown property_, under "Nothing was imported" (not in its file's own table), once the
-  files' own errors are fixed (ADR 0254).
+  files' own errors are fixed.
 - The file names above are only labels: the picker decides what a file holds, not its name.
+
+Decisions: ADR 0212, ADR 0254.
 
 ## The files
 
@@ -40,7 +42,7 @@ Types used below:
 - **Fraction**: a rate written as a fraction, not a percentage: `0.039` means 3.9 %.
 - **Whole number**: digits only, within the stated range.
 - **Size**: m² as a plain decimal with at most one decimal place after a decimal point:
-  `54`, `54.5` or `54.50` (trailing zeros do not count), within the stated range (ADR 0236).
+  `54`, `54.5` or `54.50` (trailing zeros do not count), within the stated range.
 - **Yes/no**: `true` or `false` (`1`/`0` and `yes`/`no` are accepted too, in any case).
 
 An optional column may be left empty.
@@ -126,13 +128,15 @@ date, rate and instalment.
 If `monthly_instalment` is empty and `loan_term_years` is given, the app calculates the
 instalment from the principal, rate and term, rounded **up** to a whole koruna so the loan
 fully repays. An instalment you enter is used as written. The instalment must be more than
-the first month's interest, also when `loan_term_years` is given (ADR 0264).
+the first month's interest, also when `loan_term_years` is given.
 
 ```csv
 property_name,start_date,initial_principal,fixation_years,interest_rate_pa,monthly_instalment,loan_term_years,contract_maturity_date
 Byt Javorova,2021-01-17,1912500,10,0.0169,6721.8,,
 Byt Lipova,2019-03-15,2400000,5,0.0459,,30,
 ```
+
+Decisions: ADR 0236, ADR 0264.
 
 ## Matching and updates
 
@@ -157,7 +161,7 @@ matched to an existing record by its natural key:
   corrected `start_date` is one month or less from the stored block's is refused (see
   [Mortgage rows](#mortgage-rows-and-saved-loan-events)): edit the block's start date in the
   app instead.
-- **Leases of one property cannot overlap** (ADR 0163). A `rents.csv` row whose lease would
+- **Leases of one property cannot overlap.** A `rents.csv` row whose lease would
   be in force on the same day as another lease of the property, in the file or stored, is a
   row error. Give the earlier lease an `end_date` before the later `start_date` (a row with
   the same `start_date` updates the stored lease). The import does not end a lease for you.
@@ -168,7 +172,7 @@ matched to an existing record by its natural key:
   `initial_works` column keeps the stored amount. A CSV can set or change an amount, never
   erase it: clear an amount in the property form.
 - **A missing column keeps.** An optional column that is not in the header is left as
-  stored, so a file trimmed to a few columns changes only those (ADR 0185). The
+  stored, so a file trimmed to a few columns changes only those. The
   `monthly_instalment` column is the exception: without it, the instalment is calculated
   from `loan_term_years`, and a file with neither is an error.
 - **Any other empty cell clears.** An empty cell in an optional column that is in the file
@@ -184,7 +188,7 @@ matched to an existing record by its natural key:
 
 Prepayments, maturity changes and development-loan draws are entered in the property's
 mortgage form, never in the CSV. A re-import keeps them, but a mortgage row can still affect
-them (ADR 0160):
+them:
 
 - **A change can make a saved event invalid.** For example, a shorter `loan_term_years` can
   put a saved prepayment after the loan's last payment. The import is then refused, and the
@@ -207,15 +211,17 @@ them (ADR 0160):
   property's earliest block it can still count as the acquisition loan. Delete the block you
   do not want in the app.
 - **Two blocks one month or less apart are refused.** A block must start more than one month
-  after the block it replaces: two refinancings within one month are not modelled (ADR 0226).
+  after the block it replaces: two refinancings within one month are not modelled.
   A row is refused when another block of the property starts after it but on or before its
   `start_date` plus one month, or when it starts after another block but on or before that
   block's start plus one month (the month's last day when that day does not exist); the other
   block's row is refused too when it is in the same file. Two rows on the same date are a
   duplicate instead. A corrected typo in `start_date` usually falls in this window: edit the
   block's start date in the app instead. A database that already holds such a pair (an import
-  before ADR 0226) shows the property as invalid data, and the notice names both start dates
-  and links to Financing, where you delete the leftover block or edit its date (ADR 0258).
+  before version 1.6.0) shows the property as invalid data, and the notice names both start dates
+  and links to Financing, where you delete the leftover block or edit its date.
+
+Decisions: ADR 0160, ADR 0163, ADR 0185, ADR 0226, ADR 0258.
 
 ## Preview and confirmation
 
@@ -298,10 +304,11 @@ and check the file in a text editor. The app does not convert these files itself
 - **Holding costs** — set them on the property's page.
 - **Mortgage draws, completion date and interest-only period** of a development loan — set
   them in the mortgage form.
-- **Prepayments and maturity changes** of a mortgage block — enter them in the mortgage form
-  (ADR 0273 §1).
+- **Prepayments and maturity changes** of a mortgage block — enter them in the mortgage form.
 - **Active/inactive state** of a property.
 - The **funding note** of a property — set it in the property form.
+
+Decisions: ADR 0273 §1.
 
 ## Export is not import
 
