@@ -59,7 +59,10 @@ function ciProblems(workflow, gates = GATES) {
         );
     }
   for (const [id, job] of Object.entries(workflow.jobs))
-    problems.push(...jobProblems(id, job, steps));
+    problems.push(
+      ...jobProblems(id, job, steps),
+      ...shardProblems(id, job, steps),
+    );
   for (const s of steps)
     if (s.keys.includes("continue-on-error"))
       problems.push(`a step in ${s.job} has continue-on-error`);
@@ -86,6 +89,25 @@ function jobProblems(id, job, steps) {
     if (!lines.includes(resultCheck(n)))
       problems.push(`job ${id} does not check \`${resultCheck(n)}\``);
   return problems;
+}
+
+/**
+ * A job with a `matrix.shard` list must list shards 1..N for each `--shard …/N` it runs:
+ * a dropped shard would quietly stop testing its screens.
+ */
+function shardProblems(id, job, steps) {
+  const shards = job.strategy?.matrix?.shard;
+  if (!shards) return [];
+  const counts = steps
+    .filter((s) => s.job === id)
+    .flatMap((s) => s.lines)
+    .flatMap((l) => [...l.matchAll(/--shard [^/]+\/(\d+)/g)].map((m) => +m[1]));
+  return [...new Set(counts)]
+    .filter(
+      (n) =>
+        shards.join() !== Array.from({ length: n }, (_, i) => i + 1).join(),
+    )
+    .map((n) => `job ${id} runs shards [${shards}], not 1..${n}`);
 }
 
 describe("the gate list", () => {
@@ -356,6 +378,14 @@ describe("ci.yml runs every gate (read only; #459 owns the workflow)", () => {
     });
     expect(ciProblems(unchecked)).toEqual([
       `job axe does not check \`${resultCheck("axe-shard")}\``,
+    ]);
+  });
+
+  it("fails a shard matrix that does not list every shard", () => {
+    const dropped = structuredClone(ci);
+    dropped.jobs["axe-shard"].strategy.matrix.shard = [1, 2];
+    expect(ciProblems(dropped)).toEqual([
+      "job axe-shard runs shards [1,2], not 1..6",
     ]);
   });
 
