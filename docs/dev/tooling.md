@@ -33,8 +33,11 @@ and ADR rules (not the issue rule) cover the reference models in
 also may not cite an ADR whose status is "Superseded by NNNN", even split across a line
 break: the check names the file, the line and the superseding record, which the doc cites
 instead (an ADR superseded only in part stays citable; code comments are not checked for
-this). The append-only history keeps its ids: the ADRs (`docs/adr`), `docs/decisions/` (the
-wording log), the review records in `docs/reviews` and `CHANGELOG.md`.
+this). A `Decisions:` paragraph (up to the next blank line) lists ADRs as bare numbers
+(`ADR 0003, 0058 and 0081`), so every four-digit number in it is checked as an ADR cite,
+except one in a path, file name or date. The append-only history keeps its ids: the ADRs
+(`docs/adr`), `docs/decisions/` (the wording log), the review records in `docs/reviews` and
+`CHANGELOG.md`.
 
 ## The changelog check
 
