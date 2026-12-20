@@ -37,13 +37,18 @@ function footer(): HTMLElement {
 }
 
 const LABELS = { en: "EN", cs: "CS", ru: "RU" } as const;
+const ICONS = {
+  light: "lucide-sun",
+  dark: "lucide-moon",
+  system: "lucide-monitor",
+} as const;
 const THEME_KEYS = {
   light: "themeLight",
   dark: "themeDark",
   system: "themeSystem",
 } as const;
 
-/** The buttons' names, titles, pressed states and whether each shows an icon. */
+/** The buttons' names, titles, pressed states and which icon each shows (lucide class). */
 const buttons = (root: HTMLElement) =>
   within(root)
     .getAllByRole("button")
@@ -52,7 +57,10 @@ const buttons = (root: HTMLElement) =>
       label: b.getAttribute("aria-label"),
       title: b.getAttribute("title"),
       pressed: b.getAttribute("aria-pressed"),
-      icon: b.querySelector("svg") !== null,
+      icon:
+        [...(b.querySelector("svg")?.classList ?? [])].find((c) =>
+          c.startsWith("lucide-"),
+        ) ?? null,
     }));
 
 describe("the left bar's language and appearance controls", () => {
@@ -79,7 +87,7 @@ describe("the left bar's language and appearance controls", () => {
                 label: null,
                 title: null,
                 pressed: String(l === language),
-                icon: false,
+                icon: null,
               })),
             );
             const look = within(foot).getByRole("group", {
@@ -91,7 +99,7 @@ describe("the left bar's language and appearance controls", () => {
                 label: themeLabel(th),
                 title: themeLabel(th),
                 pressed: String(th === theme),
-                icon: true,
+                icon: ICONS[th],
               })),
             );
             return;
@@ -106,14 +114,14 @@ describe("the left bar's language and appearance controls", () => {
               label: `${t.language}: ${LABELS[language]}. → ${LABELS[next(LANGS, language)]}`,
               title: `${t.language}: ${LABELS[language]}`,
               pressed: null,
-              icon: false,
+              icon: null,
             },
             {
               text: "",
               label: t.themeAria(cur!, nxt!),
               title: t.themeTitle(cur!, nxt!),
               pressed: null,
-              icon: true,
+              icon: ICONS[theme],
             },
           ]);
         });
