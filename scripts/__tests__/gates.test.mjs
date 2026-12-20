@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import { MAX_SLACK } from "../check-coverage-ratchet.mjs";
 import {
   GATES,
+  LAYOUT_TAG,
   MENU_CHANGED,
   MENU_PATHS,
   ciSteps,
@@ -58,11 +59,32 @@ function ciProblems(workflow, gates = GATES) {
         );
     }
   for (const [id, job] of Object.entries(workflow.jobs))
-    if ("continue-on-error" in job)
-      problems.push(`job ${id} has continue-on-error`);
+    problems.push(...jobProblems(id, job, steps));
   for (const s of steps)
     if (s.keys.includes("continue-on-error"))
       problems.push(`a step in ${s.job} has continue-on-error`);
+  return problems;
+}
+
+/** The line an aggregate runs for each job it needs. */
+const resultCheck = (job) => `[[ "\${{ needs.${job}.result }}" == success ]]`;
+
+/**
+ * What is wrong with a job: continue-on-error; for an aggregate (a job with `needs`), an
+ * `if:` that does not start with `!cancelled()` (a failed job would skip it, and a skipped
+ * required check counts as passed), or a job it needs whose result it does not check.
+ */
+function jobProblems(id, job, steps) {
+  const problems = [];
+  if ("continue-on-error" in job)
+    problems.push(`job ${id} has continue-on-error`);
+  const needs = [job.needs ?? []].flat();
+  if (needs.length > 0 && !String(job.if).startsWith("!cancelled()"))
+    problems.push(`job ${id} runs only if \`${job.if}\`, not !cancelled()`);
+  const lines = steps.filter((s) => s.job === id).flatMap((s) => s.lines);
+  for (const n of needs)
+    if (!lines.includes(resultCheck(n)))
+      problems.push(`job ${id} does not check \`${resultCheck(n)}\``);
   return problems;
 }
 
@@ -321,6 +343,50 @@ describe("ci.yml runs every gate (read only; #459 owns the workflow)", () => {
     const job = structuredClone(ci);
     job.jobs.rust["continue-on-error"] = true;
     expect(ciProblems(job)).toEqual(["job rust has continue-on-error"]);
+  });
+
+  it("fails an aggregate that a failed job would skip, or that stops checking a job", () => {
+    const skipped = structuredClone(ci);
+    skipped.jobs.axe.if = "success()";
+    expect(ciProblems(skipped)).toEqual([
+      "job axe runs only if `success()`, not !cancelled()",
+    ]);
+    const unchecked = breakStep(resultCheck("axe-shard"), (s) => {
+      s.run = "true";
+    });
+    expect(ciProblems(unchecked)).toEqual([
+      `job axe does not check \`${resultCheck("axe-shard")}\``,
+    ]);
+  });
+
+  // A miss installs the browser with its libraries, a hit the libraries alone (#496).
+  it.each(["ci.yml", "e2e.yml"])(
+    "%s installs the Playwright browser from a cache keyed on its version",
+    (file) => {
+      const steps = jobSteps(readWorkflow(file));
+      const line = (l) => steps.find((s) => s.lines.includes(l));
+      expect(line("pnpm exec playwright install --with-deps chromium").if).toBe(
+        "steps.playwright-cache.outputs.cache-hit != 'true'",
+      );
+      expect(line("pnpm exec playwright install-deps chromium").if).toBe(
+        "steps.playwright-cache.outputs.cache-hit == 'true'",
+      );
+      expect(read(`.github/workflows/${file}`)).toContain(
+        "key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}",
+      );
+    },
+  );
+
+  it("selects the Czech / Russian layout screens by the harness's tag (#496)", async () => {
+    const { LAYOUT_TAG: harnessTag } =
+      await import("../../ux-capture/layoutScreens.ts");
+    expect(LAYOUT_TAG).toBe(harnessTag);
+    const i18n = GATES.find((g) => g.id === "axe-i18n");
+    expect(i18n.run).toContain(`--grep ${harnessTag} `);
+    expect(ciSteps(i18n)[0].run).toMatch(new RegExp(`--grep ${harnessTag}$`));
+    expect(read(".github/workflows/ci.yml")).toContain(
+      `--grep ${harnessTag}\n`,
+    );
   });
 });
 

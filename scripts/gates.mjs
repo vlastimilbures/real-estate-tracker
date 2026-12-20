@@ -23,9 +23,8 @@ const ROOT = fileURLToPath(new URL("../", import.meta.url));
  * `nightly` in the nightly workflow, `weekly` in its weekly schedule. `covers`: commands
  * this gate already runs, so they are not gates of their own. `ci`: the steps ci.yml runs
  * for it, each `{ run, env }` with the exact shell line and the step's variables, when not
- * `{ run, env }` of the gate itself, and `dir` its `working-directory` when not the
- * repository root. `env`: variables set for the command. `readme`: text for the README
- * table.
+ * `{ run, env }` of the gate itself. `env`: variables set for the command. `readme`: text
+ * for the README table.
  */
 // The axe runs as ci.yml sets them up: the run id names the folder axe-check reads.
 const AXE_EN = {
@@ -159,7 +158,7 @@ export const GATES = [
     run: "(cd src-tauri && cargo audit)",
     what: "Rust dependencies have no advisory (ignores in src-tauri/.cargo/audit.toml)",
     where: "release",
-    ci: [{ run: "cargo audit", dir: "src-tauri" }],
+    ci: [{ run: "cargo audit" }],
     why: "needs the network, and a new advisory fails a change that did not cause it",
     readme: "Rust dependencies have no advisory",
   },
@@ -358,8 +357,7 @@ export const MENU_PATHS = [
 ];
 
 /**
- * The ci.yml steps a gate stands for: exact shell lines with their step `env` and, when
- * not the repository root, their `dir`.
+ * The ci.yml steps a gate stands for: exact shell lines with their step `env`.
  */
 export const ciSteps = (g) => g.ci ?? [{ run: g.run, env: g.env }];
 
