@@ -126,9 +126,14 @@ still describe it. Which document owns what is listed in
   comments are read, so a string or JSX text is never flagged. The same id and ADR rules
   (not the issue rule) cover the reference models in `src/engine/__tests__/reference`,
   the `ux-capture` harness, and the living docs, read whole: `README.md`,
-  `CONTRIBUTING.md`, `SPEC.md`, `docs/**/*.md` and `ux-capture/README.md`. The
-  append-only history keeps its ids: the ADRs (`docs/adr`), `docs/decisions/wording.md`,
-  the review records in `docs/reviews` and `CHANGELOG.md`.
+  `CONTRIBUTING.md`, `SPEC.md`, `SECURITY.md`, `AGENTS.md`, `docs/**/*.md`,
+  `ux-capture/README.md`, `.claude/rules/*.md` and `.claude/skills/**/SKILL.md`. A living
+  doc also may not cite an ADR whose status is "Superseded by NNNN", even split across a
+  line break: the check names the file, the line and the superseding record, which the doc
+  cites instead (an ADR superseded only in part stays citable; code comments are not
+  checked for this). The append-only history keeps its ids: the ADRs (`docs/adr`),
+  `docs/decisions/` (the wording log), the review records in `docs/reviews` and
+  `CHANGELOG.md`.
 - **Coverage floors** live in `coverage-floors.json` (per folder, lines and branches), the one
   place Vitest and `scripts/check-coverage-ratchet.mjs` read them from. Never lower one to
   pass. On a PR, `pnpm test:coverage` and `pnpm coverage:ratchet` fail only when a folder's
