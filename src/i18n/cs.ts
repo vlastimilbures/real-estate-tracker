@@ -70,6 +70,7 @@ export const cs: Dictionary = {
     importCsv: "Importovat CSV",
     nominal: "Nominální",
     real: "Reálné",
+    realPriceBase: (year: number) => `· ceny ${year}`,
     nominalLower: "nominálně",
     realLower: "reálně",
   },

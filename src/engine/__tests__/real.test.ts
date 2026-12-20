@@ -19,6 +19,7 @@ import { applyScenario } from "../scenarios";
 import {
   cpiAt,
   portfolioSnapshotAtYear,
+  priceBaseYear,
   propertySnapshotAtYear,
   realPortfolioSnapshot,
   realProjection,
@@ -36,6 +37,24 @@ const shocked = applyScenario(assumptions, {
 
 const near = (a: { toNumber(): number }, b: { toNumber(): number }) =>
   expect(Math.abs(a.toNumber() - b.toNumber())).toBeLessThan(1e-9);
+
+// ADR 0285: the Real lens names the year whose prices it shows. It is baseDate's
+// calendar year, the date where the price index is 1 and from which it grows.
+describe("priceBaseYear — the year of the Real lens's prices (ADR 0285)", () => {
+  it("is baseDate's year, where the index is 1", () => {
+    expect(priceBaseYear(assumptions)).toBe(2026);
+    expect(cpiAt(assumptions, BASE_DATE).toString()).toBe("1");
+    expect(cpiAt(assumptions, edate(BASE_DATE, 1)).gt(ONE)).toBe(true);
+  });
+
+  it("follows baseDate across a year end", () => {
+    const baseDate = isoDate("2025-12-31");
+    const dec = { ...assumptions, baseDate };
+    expect(priceBaseYear(dec)).toBe(2025);
+    expect(cpiAt(dec, baseDate).toString()).toBe("1");
+    expect(cpiAt(dec, edate(baseDate, 1)).gt(ONE)).toBe(true);
+  });
+});
 
 describe("cpiAt — price index at an as-of date (baseDate = 1)", () => {
   it("is 1 at baseDate and before it", () => {

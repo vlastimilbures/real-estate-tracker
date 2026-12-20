@@ -212,3 +212,18 @@ describe.each([
     },
   );
 });
+
+// ADR 0285 item 2: the selected Real segment of the lens toggle takes the brass wash,
+// its text at AA on the wash.
+describe.each([
+  ["light", light],
+  ["dark", dark],
+] as const)("the selected Real lens segment, %s (ADR 0285)", (_n, theme) => {
+  it("brass text on the chip background", () => {
+    const t = (name: string) => token(theme, name);
+    const rule = block(".segmented button.on.lens-real");
+    expect(ruleColour(".segmented button.on.lens-real")).toBe("--brass-text");
+    expect(rule).toMatch(/background:\s*var\(--chip-bg\)/);
+    expect(ratio(t("--brass-text"), t("--chip-bg"))).toBeGreaterThanOrEqual(AA);
+  });
+});

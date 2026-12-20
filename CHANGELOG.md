@@ -20,6 +20,10 @@ engine without the form, and remove it when the last part lands.
   alone**, the key figures are a compact table at most 560 px wide instead of one column
   stretched across the panel; in the minimum window they keep the full width (ADR 0282,
   #780). The Excel export is unchanged.
+- With **Real** selected, the lens toggle in the top bar names the year whose prices the
+  figures are in (**Real · 2026 prices**, the year of the base date in Assumptions) and
+  takes the brass wash; below 1100 px the year gives way to keep the top bar on one row
+  (ADR 0285, #778). No figure changes.
 - Form fields open with **Czech-formatted numbers**: grouped thousands and a decimal comma
   (`3 034 500`, `21 576,4`, `4,49`), as everywhere else in the app. Every stored decimal is
   kept, so saving a form untouched writes the same amount or rate (ADR 0287, #769). The
