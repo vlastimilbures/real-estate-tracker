@@ -149,56 +149,74 @@ export function compareValueRows(
   return kpiRowSpecs(t, mode, base);
 }
 
+/** What every key-figure row reads: the dictionary, the lens and Base. */
+interface KpiCtx {
+  t: Dictionary;
+  real: boolean;
+  base: CompareResult | undefined;
+  lens: (r: CompareResult) => ReturnType<typeof lensKpis>;
+  rebased: (r: CompareResult) => boolean;
+  /** The Δ cell when Base has no value. */
+  missingBase: DeltaCell;
+}
+
+// Δ cells: "—" when either side has no value, with a note when Base is the one missing.
+const decimalDelta =
+  (
+    missingBase: DeltaCell,
+    pick: (r: CompareResult) => Decimal | null,
+    fmt: (d: Decimal) => string,
+  ) =>
+  (r: CompareResult, b: CompareResult): DeltaCell => {
+    const v = pick(r);
+    const w = pick(b);
+    if (v === null) return { text: EMPTY };
+    if (w === null) return missingBase;
+    return { text: fmtSigned(v.minus(w), fmt) };
+  };
+
+const yearDelta =
+  (ctx: KpiCtx, pick: (r: CompareResult) => number | null) =>
+  (r: CompareResult, b: CompareResult): DeltaCell => {
+    const v = pick(r);
+    const w = pick(b);
+    if (v === null) return { text: EMPTY };
+    if (w === null) return ctx.missingBase;
+    return { text: ctx.t.scenarios.deltaYears(v - w) };
+  };
+
+const ppFmt = (ctx: KpiCtx) => (d: Decimal) =>
+  `${fmtPp(d)} ${ctx.t.scenarios.ppSuffix}`;
+
 function kpiRowSpecs(
   t: Dictionary,
   mode: Mode,
   base: CompareResult | undefined,
 ): KpiRowSpec[] {
-  const s = t.scenarios;
-  const real = mode === "real";
   const lens = (r: CompareResult) => lensKpis(r.kpis, mode);
-  const netWorth = (r: CompareResult) => lens(r).netWorth;
-  const rebased = (r: CompareResult) =>
-    base !== undefined && startsDifferently(r, base);
+  const ctx: KpiCtx = {
+    t,
+    real: mode === "real",
+    base,
+    lens,
+    rebased: (r) => base !== undefined && startsDifferently(r, base),
+    missingBase: { text: EMPTY, note: t.scenarios.deltaNoBaseValue },
+  };
+  return [...equityRows(ctx), ...wealthRows(ctx), ...cashRows(ctx)];
+}
 
-  // Δ cells: "—" when either side has no value, with a note when Base is the one missing.
-  const missingBase = { text: EMPTY, note: s.deltaNoBaseValue };
-  const decimalDelta =
-    (pick: (r: CompareResult) => Decimal | null, fmt: (d: Decimal) => string) =>
-    (r: CompareResult, b: CompareResult): DeltaCell => {
-      const v = pick(r);
-      const w = pick(b);
-      if (v === null) return { text: EMPTY };
-      if (w === null) return missingBase;
-      return { text: fmtSigned(v.minus(w), fmt) };
-    };
-  const yearDelta =
-    (pick: (r: CompareResult) => number | null) =>
-    (r: CompareResult, b: CompareResult): DeltaCell => {
-      const v = pick(r);
-      const w = pick(b);
-      if (v === null) return { text: EMPTY };
-      if (w === null) return missingBase;
-      return { text: s.deltaYears(v - w) };
-    };
-  const pp = (d: Decimal) => `${fmtPp(d)} ${s.ppSuffix}`;
-  const irrRate = (r: CompareResult) => lens(r).leveredIrr.rate;
-  const irrDelta = decimalDelta(irrRate, pp);
-
-  // Each row's value, shared by its text, its Δ and its export cell.
-  const multiple = (r: CompareResult) => lens(r).netWorthMultiple;
-  const cagr = (r: CompareResult) => lens(r).cagr;
-  const cumCf = (r: CompareResult) => lens(r).cumulativeNetCashFlow;
-  const firstCfYear = (r: CompareResult) => r.kpis.firstCashFlowPositiveYear;
-  const debtFreeYear = (r: CompareResult) => r.kpis.debtFreeYear;
-
+/** Starting equity, then Δ net worth vs Base when Base is in the comparison. */
+function equityRows(ctx: KpiCtx): KpiRowSpec[] {
+  const s = ctx.t.scenarios;
+  const { base } = ctx;
+  const netWorth = (r: CompareResult) => ctx.lens(r).netWorth;
   return [
     {
       label: s.kpiStartingEquity,
       fmt: (r) => fmtCzkM(startingEquity(r)),
       kind: "money",
       value: startingEquity,
-      delta: decimalDelta(startingEquity, fmtCzkM),
+      delta: decimalDelta(ctx.missingBase, startingEquity, fmtCzkM),
     },
     ...(base
       ? [
@@ -214,19 +232,29 @@ function kpiRowSpecs(
           },
         ]
       : []),
+  ];
+}
+
+/** Net worth in both lenses, the multiple and the CAGR. */
+function wealthRows(ctx: KpiCtx): KpiRowSpec[] {
+  const s = ctx.t.scenarios;
+  const { missingBase, rebased } = ctx;
+  const multiple = (r: CompareResult) => ctx.lens(r).netWorthMultiple;
+  const cagr = (r: CompareResult) => ctx.lens(r).cagr;
+  return [
     {
       label: s.kpiNetWorthNominal,
       fmt: (r) => fmtCzkM(r.kpis.netWorthNominal),
       kind: "money",
       value: (r) => r.kpis.netWorthNominal,
-      delta: decimalDelta((r) => r.kpis.netWorthNominal, fmtCzkM),
+      delta: decimalDelta(missingBase, (r) => r.kpis.netWorthNominal, fmtCzkM),
     },
     {
       label: s.kpiNetWorthReal,
       fmt: (r) => fmtCzkM(r.kpis.netWorthReal),
       kind: "money",
       value: (r) => r.kpis.netWorthReal,
-      delta: decimalDelta((r) => r.kpis.netWorthReal, fmtCzkM),
+      delta: decimalDelta(missingBase, (r) => r.kpis.netWorthReal, fmtCzkM),
     },
     {
       label: s.kpiNetWorthMultiple,
@@ -234,57 +262,76 @@ function kpiRowSpecs(
       kind: "multiple",
       value: multiple,
       mark: rebased,
-      delta: decimalDelta(multiple, fmtMultiple),
+      delta: decimalDelta(missingBase, multiple, fmtMultiple),
     },
     {
-      label: real ? s.kpiCagrReal : s.kpiCagrNominal,
+      label: ctx.real ? s.kpiCagrReal : s.kpiCagrNominal,
       fmt: (r) => pct(cagr(r)),
       kind: "percent",
       value: cagr,
       mark: rebased,
-      delta: decimalDelta(cagr, pp),
+      delta: decimalDelta(missingBase, cagr, ppFmt(ctx)),
     },
+  ];
+}
+
+/** Cumulative cash to owner, levered IRR and the two milestone years. */
+function cashRows(ctx: KpiCtx): KpiRowSpec[] {
+  const { t, lens } = ctx;
+  const s = t.scenarios;
+  const cumCf = (r: CompareResult) => lens(r).cumulativeNetCashFlow;
+  const firstCfYear = (r: CompareResult) => r.kpis.firstCashFlowPositiveYear;
+  const debtFreeYear = (r: CompareResult) => r.kpis.debtFreeYear;
+  return [
     {
       label: s.kpiCumulativeCashToOwner,
       fmt: (r) => fmtCzkM(cumCf(r)),
       kind: "money",
       value: cumCf,
-      delta: decimalDelta(cumCf, fmtCzkM),
+      delta: decimalDelta(ctx.missingBase, cumCf, fmtCzkM),
     },
-    {
-      label: real ? s.kpiLeveredIrrReal : s.kpiLeveredIrrNominal,
-      fmt: (r) => {
-        const rate = irrRate(r);
-        return rate ? fmtPct(rate) : t.common.notApplicable;
-      },
-      kind: "percent",
-      value: (r) => irrRate(r) ?? t.common.notApplicable,
-      note: (r) => irrReasonText(t, lens(r).leveredIrr.reason),
-      mark: rebased,
-      // A scenario IRR without a value keeps its reason.
-      delta: (r, b) =>
-        irrRate(r) === null
-          ? {
-              text: EMPTY,
-              note: irrReasonText(t, lens(r).leveredIrr.reason),
-            }
-          : irrDelta(r, b),
-    },
+    irrRow(ctx),
     {
       label: s.kpiFirstCfPositiveYear,
       fmt: (r) => orDash(firstCfYear(r), String),
       kind: "int",
       value: firstCfYear,
-      delta: yearDelta(firstCfYear),
+      delta: yearDelta(ctx, firstCfYear),
     },
     {
       label: s.kpiDebtFreeYear,
       fmt: (r) => orDash(debtFreeYear(r), String),
       kind: "int",
       value: debtFreeYear,
-      delta: yearDelta(debtFreeYear),
+      delta: yearDelta(ctx, debtFreeYear),
     },
   ];
+}
+
+function irrRow(ctx: KpiCtx): KpiRowSpec {
+  const { t, lens } = ctx;
+  const s = t.scenarios;
+  const irrRate = (r: CompareResult) => lens(r).leveredIrr.rate;
+  const irrDelta = decimalDelta(ctx.missingBase, irrRate, ppFmt(ctx));
+  return {
+    label: ctx.real ? s.kpiLeveredIrrReal : s.kpiLeveredIrrNominal,
+    fmt: (r) => {
+      const rate = irrRate(r);
+      return rate ? fmtPct(rate) : t.common.notApplicable;
+    },
+    kind: "percent",
+    value: (r) => irrRate(r) ?? t.common.notApplicable,
+    note: (r) => irrReasonText(t, lens(r).leveredIrr.reason),
+    mark: ctx.rebased,
+    // A scenario IRR without a value keeps its reason.
+    delta: (r, b) =>
+      irrRate(r) === null
+        ? {
+            text: EMPTY,
+            note: irrReasonText(t, lens(r).leveredIrr.reason),
+          }
+        : irrDelta(r, b),
+  };
 }
 
 /** Footnote for the marked returns: names each scenario whose starting equity differs

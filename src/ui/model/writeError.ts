@@ -36,43 +36,68 @@ const CHECKS: Record<
   { rule: ValidationCode | "flag" | "json"; field?: string }
 > = Object.fromEntries(CHECK_CONSTRAINTS.map((c) => [c.name, c]));
 
-function constraintText(t: Dictionary, c: ConstraintFailure): WriteErrorText {
+/** UNIQUE index `table(columns)` → message and the form field it belongs to. */
+const UNIQUES: Record<
+  string,
+  (t: Dictionary) => { message: string; field?: string }
+> = {
+  "properties(name)": (t) => ({
+    message: t.writeErrors.duplicatePropertyName,
+    field: "name",
+  }),
+  "valuations(property_id,valid_from)": (t) => ({
+    message: t.writeErrors.duplicateValuationDate,
+    field: "validFrom",
+  }),
+  "leases(property_id,start_date)": (t) => ({
+    message: t.writeErrors.duplicateLeaseStart,
+    field: "startDate",
+  }),
+  "mortgage_blocks(property_id,start_date)": (t) => ({
+    message: t.inputRules.DUPLICATE_BLOCK_START,
+    field: "startDate",
+  }),
+  "holding_costs(property_id)": (t) => ({
+    message: t.inputRules.DUPLICATE_HOLDING_COST,
+  }),
+};
+
+function uniqueText(
+  t: Dictionary,
+  c: Extract<ConstraintFailure, { kind: "unique" }>,
+): WriteErrorText {
+  if (c.columns.length === 1 && c.columns[0] === "id")
+    return { message: t.writeErrors.duplicateId };
+  const text = UNIQUES[`${c.table}(${c.columns.join(",")})`];
+  return text ? text(t) : { message: t.writeErrors.otherConstraint };
+}
+
+function checkText(
+  t: Dictionary,
+  c: Extract<ConstraintFailure, { kind: "check" }>,
+): WriteErrorText {
   const w = t.writeErrors;
+  const known = CHECKS[c.check];
+  if (!known) return { message: w.otherConstraint };
+  const message =
+    known.rule === "flag"
+      ? w.invalidFlag
+      : known.rule === "json"
+        ? w.invalidJson
+        : inputRuleText(t, known.rule);
+  return { message, field: known.field };
+}
+
+function constraintText(t: Dictionary, c: ConstraintFailure): WriteErrorText {
   switch (c.kind) {
-    case "unique": {
-      const key = `${c.table}(${c.columns.join(",")})`;
-      if (c.columns.length === 1 && c.columns[0] === "id")
-        return { message: w.duplicateId };
-      if (key === "properties(name)")
-        return { message: w.duplicatePropertyName, field: "name" };
-      if (key === "valuations(property_id,valid_from)")
-        return { message: w.duplicateValuationDate, field: "validFrom" };
-      if (key === "leases(property_id,start_date)")
-        return { message: w.duplicateLeaseStart, field: "startDate" };
-      if (key === "mortgage_blocks(property_id,start_date)")
-        return {
-          message: t.inputRules.DUPLICATE_BLOCK_START,
-          field: "startDate",
-        };
-      if (key === "holding_costs(property_id)")
-        return { message: t.inputRules.DUPLICATE_HOLDING_COST };
-      return { message: w.otherConstraint };
-    }
-    case "check": {
-      const known = CHECKS[c.check];
-      if (!known) return { message: w.otherConstraint };
-      const message =
-        known.rule === "flag"
-          ? w.invalidFlag
-          : known.rule === "json"
-            ? w.invalidJson
-            : inputRuleText(t, known.rule);
-      return { message, field: known.field };
-    }
+    case "unique":
+      return uniqueText(t, c);
+    case "check":
+      return checkText(t, c);
     case "foreignKey":
       return { message: t.inputRules.ORPHAN_ROW };
     case "notNull":
-      return { message: w.missingValue };
+      return { message: t.writeErrors.missingValue };
   }
 }
 

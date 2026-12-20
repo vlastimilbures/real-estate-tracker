@@ -125,38 +125,46 @@ export interface ScenarioDraftResult {
   overrides: ScenarioOverrides;
 }
 
-/** Parse+validate an in-progress scenario draft into ScenarioOverrides. `errors` is
- *  empty when the draft is valid — the caller should still check before submitting. */
-export function parseScenarioDraft(
-  draft: ScenarioDraftFields,
-  t: Dictionary,
-): ScenarioDraftResult {
-  const { values: v, errors: errs } = collectValues(
-    scenarioSpecs(t),
-    { ...draft },
-    formRules(t),
-  );
+/** The draft's fields parsed and checked; a timed field's error is dropped while the
+ *  field it times is blank or invalid. */
+function draftValues(draft: ScenarioDraftFields, t: Dictionary) {
+  const parsed = collectValues(scenarioSpecs(t), { ...draft }, formRules(t));
+  const { values: v, errors: errs } = parsed;
   // A blank or invalid delta (or crash) ignores its years.
   for (const [years, of] of TIMED) {
     if (v[of] === null || errs[of] !== undefined) delete errs[years];
   }
   if (draft.name.trim() === "") errs.name = t.forms.required;
-  const overrides: ScenarioOverrides = {};
+  return parsed;
+}
 
-  // Level overrides: blank = inherit Base.
+type DraftValues = ReturnType<typeof draftValues>["values"];
+
+/** Level overrides: blank = inherit Base. */
+function levelOverrides(
+  v: DraftValues,
+  errs: Record<string, string>,
+  overrides: ScenarioOverrides,
+): void {
   for (const key of OVERRIDE_KEYS) {
     const level = v[key];
     if (!errs[key] && level !== null) overrides[key] = level;
   }
+}
 
-  // A temporary shock: a delta (%) held for N years (default DEFAULT_SHOCK_YEARS).
-  const band = (
-    delta: Rate | null,
-    years: number | null,
-  ): ShockBand | undefined =>
-    delta === null
-      ? undefined
-      : { deltaPa: delta, durationYears: years ?? DEFAULT_SHOCK_YEARS };
+/** A temporary shock: a delta (%) held for N years (default DEFAULT_SHOCK_YEARS). */
+function band(delta: Rate | null, years: number | null): ShockBand | undefined {
+  return delta === null
+    ? undefined
+    : { deltaPa: delta, durationYears: years ?? DEFAULT_SHOCK_YEARS };
+}
+
+/** The inflation and rate shocks, each only when its delta and years both parsed. */
+function timedShocks(
+  v: DraftValues,
+  errs: Record<string, string>,
+  overrides: ScenarioOverrides,
+): void {
   if (!errs.inflationShockDelta && !errs.inflationShockYears) {
     const inflationShock = band(v.inflationShockDelta, v.inflationShockYears);
     if (inflationShock) overrides.inflationShock = inflationShock;
@@ -165,15 +173,33 @@ export function parseScenarioDraft(
     const rateShock = band(v.rateShockDelta, v.rateShockYears);
     if (rateShock) overrides.rateShock = rateShock;
   }
+}
 
-  // A permanent value crash landing at year `atYear` (default 0 = today).
+/** A permanent value crash landing at year `atYear` (default 0 = today). */
+function valueShock(
+  v: DraftValues,
+  errs: Record<string, string>,
+  overrides: ScenarioOverrides,
+): void {
   if (!errs.valueShockPct && !errs.valueShockYear && v.valueShockPct !== null) {
     overrides.valueShock = {
       pct: v.valueShockPct,
       atYear: v.valueShockYear ?? 0,
     };
   }
+}
 
+/** Parse+validate an in-progress scenario draft into ScenarioOverrides. `errors` is
+ *  empty when the draft is valid — the caller should still check before submitting. */
+export function parseScenarioDraft(
+  draft: ScenarioDraftFields,
+  t: Dictionary,
+): ScenarioDraftResult {
+  const { values: v, errors: errs } = draftValues(draft, t);
+  const overrides: ScenarioOverrides = {};
+  levelOverrides(v, errs, overrides);
+  timedShocks(v, errs, overrides);
+  valueShock(v, errs, overrides);
   return { errors: errs, name: draft.name.trim(), overrides };
 }
 

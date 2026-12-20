@@ -195,19 +195,14 @@ function timeLeft(
     : t.dashboard.financingIn(remainingTermText(months, t.propertyDetail));
 }
 
-/**
- * The fixation timeline of the window (ADR 0204): one row per loan, earliest upcoming
- * fixation end first, then the loans with none ahead, then the properties with a date in
- * the window but no loan; ties in the portfolio's property order (ADR 0176). The other
- * dates of the window (`upcomingEvents`) are marks on their property's row.
- */
-export function financingTimeline(
-  fx: FinancingExposure,
-  portfolio: Portfolio,
-  span: ResetWindow,
-  t: Dictionary,
-): FinancingTimeline {
-  const asOf = fx.asOf;
+/** The window on the axis: its as-of date, its end, and a date's place 0 … 1. */
+interface Axis {
+  asOf: Date;
+  end: Date;
+  at: (date: Date) => number;
+}
+
+function timelineAxis(asOf: Date, span: ResetWindow): Axis {
   const end = addYears(asOf, Number(span));
   // An invalid as-of, or a window past the Date range, is a caller bug (ADR 0150, 0247):
   // refused, as its NaN end would never end the ticks below.
@@ -216,22 +211,47 @@ export function financingTimeline(
   const width = end.getTime() - asOf.getTime();
   const at = (date: Date) =>
     Math.min(1, Math.max(0, (date.getTime() - asOf.getTime()) / width));
+  return { asOf, end, at };
+}
+
+function timelineMark(
+  t: Dictionary,
+  axis: Axis,
+  e: { kind: FinancingEventKind; date: Date; amount: Decimal | null },
+): TimelineMark {
+  return {
+    kind: e.kind,
+    label: eventLabel(t, e.kind),
+    date: fmtDate(e.date),
+    timeLeft: timeLeft(t, { from: axis.asOf, to: e.date }),
+    amount: e.amount,
+    at: axis.at(e.date),
+  };
+}
+
+type Loan = FinancingExposure["loans"][number];
+type TimelineEvent = ReturnType<typeof upcomingEvents>[number];
+
+/** A row before its marks: the property, its fixation bar, and the fixation end that
+ *  bar already draws (not repeated as a mark). */
+interface RowHead {
+  id: string;
+  hasLoan: boolean;
+  fixation: TimelineRow["fixation"];
+  skip: Loan["nextFixation"] | null;
+}
+
+/** Loans by earliest upcoming fixation end, then the properties with a date in the
+ *  window but no loan; ties in the portfolio's property order (ADR 0176). */
+function rowHeads(
+  fx: FinancingExposure,
+  portfolio: Portfolio,
+  events: readonly TimelineEvent[],
+  fixationMark: (f: NonNullable<Loan["nextFixation"]>) => TimelineMark,
+  end: Date,
+): RowHead[] {
   const n = portfolio.properties.length;
   const order = new Map(portfolio.properties.map((p, i) => [p.id, i]));
-  const names = new Map(portfolio.properties.map((p) => [p.id, p.name]));
-  const mark = (
-    kind: FinancingEventKind,
-    date: Date,
-    amount: Decimal | null,
-  ): TimelineMark => ({
-    kind,
-    label: eventLabel(t, kind),
-    date: fmtDate(date),
-    timeLeft: timeLeft(t, { from: asOf, to: date }),
-    amount,
-    at: at(date),
-  });
-  const events = upcomingEvents(portfolio, fx, Number(span) * 12);
   const loanRows = fx.loans.map((l) => {
     const f = l.nextFixation;
     return {
@@ -239,7 +259,7 @@ export function financingTimeline(
       first: f?.fixationEnd.getTime() ?? Infinity,
       fixation: f
         ? {
-            ...mark("fixationEnd", f.fixationEnd, f.balance),
+            ...fixationMark(f),
             beyond: f.fixationEnd.getTime() > end.getTime(),
             next: false,
           }
@@ -258,7 +278,7 @@ export function financingTimeline(
   const sortedLoans = loanRows.sort(
     (a, b) => a.first - b.first || byOrder(a.id, b.id),
   );
-  const rows: TimelineRow[] = [
+  return [
     ...sortedLoans.map((r) => ({ ...r, hasLoan: true })),
     ...others.map((id) => ({
       id,
@@ -266,7 +286,70 @@ export function financingTimeline(
       skip: null,
       hasLoan: false,
     })),
-  ].map((r) => ({
+  ];
+}
+
+/** 1 January of each year in the window. */
+function timelineTicks(axis: Axis): FinancingTimeline["ticks"] {
+  const ticks: FinancingTimeline["ticks"] = [];
+  // 1 January of year y is in the window exactly when y ≤ the end's year; counting to
+  // that year never steps past the Date range (ADR 0247).
+  for (
+    let y = axis.asOf.getUTCFullYear() + 1;
+    y <= axis.end.getUTCFullYear();
+    y++
+  ) {
+    ticks.push({ label: String(y), at: axis.at(utc(y, 1, 1)) });
+  }
+  return ticks;
+}
+
+/** The kinds drawn, for the legend. A fixation end after the window draws no diamond,
+ *  so it adds nothing to the legend. */
+function drawnKinds(
+  t: Dictionary,
+  rows: readonly TimelineRow[],
+): FinancingTimeline["kinds"] {
+  const drawn = new Set(
+    rows.flatMap((r) => [
+      ...(r.fixation && !r.fixation.beyond ? [r.fixation.kind] : []),
+      ...r.marks.map((m) => m.kind),
+    ]),
+  );
+  return KINDS.filter((k) => drawn.has(k)).map((kind) => ({
+    kind,
+    label: eventLabel(t, kind),
+  }));
+}
+
+/**
+ * The fixation timeline of the window (ADR 0204): one row per loan, earliest upcoming
+ * fixation end first, then the loans with none ahead, then the properties with a date in
+ * the window but no loan; ties in the portfolio's property order (ADR 0176). The other
+ * dates of the window (`upcomingEvents`) are marks on their property's row.
+ */
+export function financingTimeline(
+  fx: FinancingExposure,
+  portfolio: Portfolio,
+  span: ResetWindow,
+  t: Dictionary,
+): FinancingTimeline {
+  const axis = timelineAxis(fx.asOf, span);
+  const names = new Map(portfolio.properties.map((p) => [p.id, p.name]));
+  const events = upcomingEvents(portfolio, fx, Number(span) * 12);
+  const heads = rowHeads(
+    fx,
+    portfolio,
+    events,
+    (f) =>
+      timelineMark(t, axis, {
+        kind: "fixationEnd",
+        date: f.fixationEnd,
+        amount: f.balance,
+      }),
+    axis.end,
+  );
+  const rows: TimelineRow[] = heads.map((r) => ({
     propertyId: r.id,
     propertyName: names.get(r.id) ?? r.id,
     hasLoan: r.hasLoan,
@@ -281,31 +364,11 @@ export function financingTimeline(
             e.date.getTime() === r.skip.fixationEnd.getTime()
           ),
       )
-      .map((e) => mark(e.kind, e.date, e.amount ?? null)),
+      .map((e) => timelineMark(t, axis, { ...e, amount: e.amount ?? null })),
   }));
   const first = rows[0]?.fixation;
   if (first) first.next = true;
-  const ticks: FinancingTimeline["ticks"] = [];
-  // 1 January of year y is in the window exactly when y ≤ the end's year; counting to
-  // that year never steps past the Date range (ADR 0247).
-  for (let y = asOf.getUTCFullYear() + 1; y <= end.getUTCFullYear(); y++) {
-    ticks.push({ label: String(y), at: at(utc(y, 1, 1)) });
-  }
-  // A fixation end after the window draws no diamond, so it adds nothing to the legend.
-  const drawn = new Set(
-    rows.flatMap((r) => [
-      ...(r.fixation && !r.fixation.beyond ? [r.fixation.kind] : []),
-      ...r.marks.map((m) => m.kind),
-    ]),
-  );
-  return {
-    rows,
-    ticks,
-    kinds: KINDS.filter((k) => drawn.has(k)).map((kind) => ({
-      kind,
-      label: eventLabel(t, kind),
-    })),
-  };
+  return { rows, ticks: timelineTicks(axis), kinds: drawnKinds(t, rows) };
 }
 
 /** The timeline as table rows (ADR 0204 §5): each row's fixation end, then its marks. */
