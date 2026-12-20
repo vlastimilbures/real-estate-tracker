@@ -16,7 +16,8 @@
 // unless the inputs ask for it: a recast to a maturity one or two payments away, a capped
 // or too-low agreed instalment, or a tranche in the last two payments. A development
 // loan's first amortizing payment has no amortizing one before it to compare with, so
-// when a prepayment on it repays the loan, it is not checked as a balloon.
+// when a prepayment on it repays the loan, its principal is bounded by the balance over
+// the payments left instead.
 import { describe, it, expect } from "vitest";
 import fc from "fast-check";
 import { D, type Decimal } from "../../lib/money";
@@ -281,10 +282,25 @@ function checkEnd(loan: RefLoan, base: string, extra: Extra = {}): void {
   // No balloon unless the inputs ask for one.
   const prev = paying.at(-2);
   if (!prev || prev.month !== last.month - 1) return;
-  // A development loan's first amortizing payment after interest-only ones (SPEC "Dev/
-  // phased loans", ADR 0024) is no balloon when a prepayment on it repaid the rest: the
-  // instalment simply has no amortizing predecessor to compare with.
-  if (prev.principal.isZero() && last.prepaid.gt(0)) return;
+  // A development loan's first amortizing payment after interest-only ones (ADR 0031,
+  // ADR 0273 §3.9) has no amortizing predecessor to compare with when a prepayment on it
+  // repaid the rest. Its annuity is bounded instead: the principal of the first annuity
+  // payment is at most the balance over the payments left to maturity. Only a recast can
+  // move that maturity before the first amortizing payment (ADR 0273 §3.9).
+  if (
+    loan.completion !== undefined &&
+    prev.principal.isZero() &&
+    last.prepaid.gt(0)
+  ) {
+    if (recasts.length === 0)
+      expect(
+        last.principal
+          .times(contract - lastPayment + 1)
+          .lte(last.principal.plus(last.prepaid).plus(0.01)),
+        "first amortizing principal",
+      ).toBe(true);
+    return;
+  }
   const due = (p: number) => isoOf(edate(block.startDate, p));
   const asked =
     s.eventOutcomes.some(
@@ -639,7 +655,9 @@ describe("#130 R1-07: random loans end at the maturity in force", () => {
     };
     const rows = run(loan, "2026-06-07").rows;
     expect(rows[30]?.principal.isZero()).toBe(true);
-    expect(rows[31]?.prepaid.gt(0)).toBe(true);
+    const p32 = rows[31];
+    expect(p32 && paid(p32).toFixed(2)).toBe("103.92");
+    expect(p32?.prepaid.toFixed(2)).toBe("22976.69");
     expect(lastPaying(rows)).toBe(32);
     checkEnd(loan, "2026-06-07");
   });
