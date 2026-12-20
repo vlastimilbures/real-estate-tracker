@@ -156,6 +156,15 @@ const lineError = (
 const fileError = (error: CsvErrorCode, row = 0): RawFile =>
   lineError(row, "", error);
 
+const tooLarge = (): RawFile =>
+  fileError({ code: "fileTooLarge", limitBytes: CSV_MAX_BYTES });
+
+/** The refusal of a file over the size limit (ADR 0053), as a parse function gives it:
+ *  for a file whose size says so, without reading it. */
+export function csvTooLarge(): CsvParseResult<never> {
+  return { rows: [], errors: tooLarge().errors };
+}
+
 /** UTF-8 text of the bytes, or `null` when they are not valid UTF-8 (ADR 0049). The
  *  decoder drops a leading BOM. */
 function decodeUtf8(bytes: Uint8Array): string | null {
@@ -292,8 +301,7 @@ function buildRecords(body: ScannedLine[], header: string[]): RawFile {
  *  repeated column, too many rows, then each line's quotes and width. */
 function readCsv(source: CsvSource): RawFile {
   const decoded = decodeSource(source);
-  if (decoded === undefined)
-    return fileError({ code: "fileTooLarge", limitBytes: CSV_MAX_BYTES });
+  if (decoded === undefined) return tooLarge();
   const lines = scanLines(decoded.text);
   const [head, ...body] = lines;
   if (head === undefined) return { records: [], errors: [] };

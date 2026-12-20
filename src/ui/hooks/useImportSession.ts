@@ -4,10 +4,12 @@ import { useEffect, useLayoutEffect, useMemo, useReducer, useRef } from "react";
 import { usePortfolioStore } from "../../state/portfolioStore";
 import { useUiStore } from "../../state/uiStore";
 import {
+  csvTooLarge,
   parseMortgages,
   parseProperties,
   parseRents,
   parseValuations,
+  type CsvParseResult,
 } from "../../state/csv";
 import {
   allValid,
@@ -27,32 +29,39 @@ import { useToast } from "./useToast";
 
 type PreviewCsv = ReturnType<typeof usePortfolioStore.getState>["previewCsv"];
 
-/** The `fileChosen` event for a file of `kind`, parsed. */
-function chosen(kind: FileKind, name: string, bytes: Uint8Array): ImportEvent {
+/** The `fileChosen` event for a file of `kind`, parsed; `null` bytes are a file over the
+ *  size limit, refused unread. */
+function chosen(
+  kind: FileKind,
+  name: string,
+  bytes: Uint8Array | null,
+): ImportEvent {
+  const parse = <T>(parser: (b: Uint8Array) => CsvParseResult<T>) =>
+    bytes === null ? csvTooLarge() : parser(bytes);
   switch (kind) {
     case "properties":
       return {
         type: "fileChosen",
         kind,
-        file: { name, result: parseProperties(bytes) },
+        file: { name, result: parse(parseProperties) },
       };
     case "valuations":
       return {
         type: "fileChosen",
         kind,
-        file: { name, result: parseValuations(bytes) },
+        file: { name, result: parse(parseValuations) },
       };
     case "rents":
       return {
         type: "fileChosen",
         kind,
-        file: { name, result: parseRents(bytes) },
+        file: { name, result: parse(parseRents) },
       };
     case "mortgages":
       return {
         type: "fileChosen",
         kind,
-        file: { name, result: parseMortgages(bytes) },
+        file: { name, result: parse(parseMortgages) },
       };
   }
 }
@@ -158,7 +167,7 @@ export function useImportSession(afterImport: BusyFocusTarget) {
     files: session.files,
     view,
     importing,
-    chooseFile: (kind: FileKind, name: string, bytes: Uint8Array) =>
+    chooseFile: (kind: FileKind, name: string, bytes: Uint8Array | null) =>
       dispatch(chosen(kind, name, bytes)),
     runImport,
     cancelConfirm: () => dispatch({ type: "confirmCancelled" }),
