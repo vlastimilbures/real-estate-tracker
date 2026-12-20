@@ -1,14 +1,14 @@
 // The one list of gates (#461): what a change must pass, where each gate runs, and the
 // command that runs it. `pnpm check` runs the local gates in order and stops at the first
 // failure; `pnpm check:release` adds the two dependency audits (scripts/release-macos.sh).
-// The gate tables in CONTRIBUTING.md and README.md are generated from this list
+// The gate tables in CONTRIBUTING.md "Checks" are generated from this list
 // (`pnpm gates:docs`), and scripts/__tests__/gates.test.mjs checks them, CLAUDE.md §6, the
 // PR template, the release script and ci.yml against it.
 //
 //   node scripts/gates.mjs               run the check gates
 //   node scripts/gates.mjs --release     … and the two dependency audits
 //   node scripts/gates.mjs --list        print the gates it would run
-//   node scripts/gates.mjs --write-docs  regenerate the CONTRIBUTING.md and README.md tables
+//   node scripts/gates.mjs --write-docs  regenerate the CONTRIBUTING.md tables
 import { spawnSync } from "node:child_process";
 import { readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -23,8 +23,7 @@ const ROOT = fileURLToPath(new URL("../", import.meta.url));
  * `nightly` in the nightly workflow, `weekly` in its weekly schedule. `covers`: commands
  * this gate already runs, so they are not gates of their own. `ci`: the steps ci.yml runs
  * for it, each `{ run, env }` with the exact shell line and the step's variables, when not
- * `{ run, env }` of the gate itself. `env`: variables set for the command. `readme`: text
- * for the README table.
+ * `{ run, env }` of the gate itself. `env`: variables set for the command.
  */
 // The axe runs as ci.yml sets them up: the run id names the folder axe-check reads.
 const AXE_EN = {
@@ -49,64 +48,54 @@ export const GATES = [
     run: "pnpm exec prettier --check .",
     what: "Prettier formatting",
     where: "check",
-    readme: "Prettier formatting",
   },
   {
     id: "typecheck",
     run: "pnpm typecheck",
     what: "TypeScript strict: the app, the strict config, ux-capture and the Node config",
     where: "check",
-    readme: "TypeScript strict",
   },
   {
     id: "lint",
     run: "pnpm lint",
     what: "ESLint with zero warnings (engine purity, function sizes); comment references; stylesheets (lint:css)",
     where: "check",
-    readme:
-      "ESLint with zero warnings, incl. engine-purity rules; function sizes; comment references; stylesheets",
   },
   {
     id: "depcruise",
     run: "pnpm depcruise",
     what: "layer rules, no runtime cycles",
     where: "check",
-    readme: "Layer map and cycles",
   },
   {
     id: "depcruise-baseline",
     run: "pnpm depcruise:baseline-check",
     what: "the layer-violation baseline never grows against origin/main",
     where: "check",
-    readme: "The layer-violation baseline never grows",
   },
   {
     id: "size-baseline",
     run: "pnpm lint:size:baseline-check",
     what: "the function-size baseline never grows against origin/main",
     where: "check",
-    readme: "The function-size baseline never grows",
   },
   {
     id: "knip",
     run: "pnpm knip",
     what: "no unused files, exports or dependencies",
     where: "check",
-    readme: "Unused files, exports and dependencies",
   },
   {
     id: "knip-prod",
     run: "pnpm knip:prod",
     what: "the shipped app only: an export only tests use is dead",
     where: "check",
-    readme: "The same for the shipped app: an export only tests use is dead",
   },
   {
     id: "adr",
     run: "pnpm adr:check",
     what: "the ADR index is current, Amends / Supersedes links paired",
     where: "check",
-    readme: "ADR index current, links paired",
   },
   {
     id: "test",
@@ -114,36 +103,30 @@ export const GATES = [
     what: "full suite + per-folder coverage floors (includes test:parity)",
     where: "check",
     covers: ["pnpm test", "pnpm test:parity"],
-    readme:
-      "Vitest tests with per-folder coverage floors, incl. the parity targets (±1 Kč, ±0.0001)",
   },
   {
     id: "coverage-ratchet",
     run: "pnpm coverage:ratchet",
     what: "no folder's measured coverage below its floor",
     where: "check",
-    readme: "No folder's coverage below its floor",
   },
   {
     id: "cargo-fmt",
     run: "cargo fmt --check --manifest-path src-tauri/Cargo.toml",
     what: "Rust formatting",
     where: "check",
-    readme: "Rust formatting",
   },
   {
     id: "clippy",
     run: "cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings",
     what: "Rust lints, warnings are errors",
     where: "check",
-    readme: "Rust lints, warnings are errors",
   },
   {
     id: "cargo-test",
     run: "cargo test --manifest-path src-tauri/Cargo.toml",
     what: "Rust integration tests",
     where: "check",
-    readme: "Rust integration tests",
   },
   {
     id: "audit",
@@ -151,7 +134,6 @@ export const GATES = [
     what: "production dependencies have no high advisory",
     where: "release",
     why: "needs the network, and a new advisory fails a change that did not cause it",
-    readme: "Production npm dependencies have no high advisory",
   },
   {
     id: "cargo-audit",
@@ -160,7 +142,6 @@ export const GATES = [
     where: "release",
     ci: [{ run: "cargo audit" }],
     why: "needs the network, and a new advisory fails a change that did not cause it",
-    readme: "Rust dependencies have no advisory",
   },
   {
     id: "build",
@@ -168,7 +149,6 @@ export const GATES = [
     what: "the production frontend build",
     where: "ci",
     why: "slow; the release builds the app anyway",
-    readme: "The production frontend build",
   },
   {
     id: "no-sql-js",
@@ -181,7 +161,6 @@ export const GATES = [
     ],
     where: "ci",
     why: "needs the build; scripts/release-macos.sh checks its own bundle",
-    readme: "sql.js (E2E only) stays out of the app bundle",
   },
   {
     id: "tz-negative",
@@ -190,7 +169,6 @@ export const GATES = [
     what: "the suite in UTC−11",
     where: "ci",
     why: "a second full run of the suite",
-    readme: "The suite in a negative time zone",
   },
   {
     id: "tz-positive",
@@ -199,7 +177,6 @@ export const GATES = [
     what: "the layers that read local time, in UTC+14",
     where: "ci",
     why: "a second run of those tests",
-    readme: "The layers that read local time, in a positive time zone",
   },
   {
     id: "axe",
@@ -212,8 +189,6 @@ export const GATES = [
       { run: "pnpm ux:axe-check ci" },
     ],
     why: "slow (six CI shards); run it after UI work",
-    readme:
-      "axe scan of every screen: English, light and dark, two window sizes",
   },
   {
     id: "axe-i18n",
@@ -229,7 +204,6 @@ export const GATES = [
       { run: "pnpm ux:axe-check ci-i18n" },
     ],
     why: "slow (six CI shards); run it after UI work",
-    readme: "The layout screens in Czech and Russian, three window sizes",
   },
   {
     id: "vendored-sqlx",
@@ -237,8 +211,6 @@ export const GATES = [
     what: "Cargo.lock uses the vendored sqlx-sqlite, crates.io 0.8.6 plus one line (ADR 0196)",
     where: "ci",
     why: "downloads the published crate",
-    readme:
-      "Cargo.lock uses the vendored sqlx-sqlite, which differs from crates.io by one line",
   },
   {
     id: "cargo-build",
@@ -246,7 +218,6 @@ export const GATES = [
     what: "the Rust shell builds",
     where: "ci",
     why: "the release builds the app anyway",
-    readme: "The Rust shell builds",
   },
   {
     id: "menu-macos",
@@ -262,21 +233,18 @@ export const GATES = [
       },
     ],
     why: "`pnpm check` runs it on a Mac (cargo test); the Linux CI runner skips it",
-    readme: "The AppKit menu as built matches its pin, on macOS",
   },
   {
     id: "mutation",
     run: "pnpm mutation",
     what: "Stryker mutation score on the engine",
     where: "weekly",
-    readme: "Stryker mutation score on the engine",
   },
   {
     id: "bench",
     run: "pnpm bench --outputJson bench.json && pnpm bench:check bench.json",
     what: "engine performance budgets (`pnpm bench:check`)",
     where: "nightly",
-    readme: "Engine performance budgets, checked by `pnpm bench:check`",
   },
   {
     id: "properties",
@@ -284,21 +252,18 @@ export const GATES = [
     env: { FC_RUNS: "2000" },
     what: "every fast-check property test with a new seed",
     where: "nightly",
-    readme: "Every fast-check property test with a new seed each night",
   },
   {
     id: "coverage-raise",
     run: "pnpm coverage:ratchet --raise",
     what: `lists, in one issue, each coverage floor more than ${MAX_SLACK} points below measured`,
     where: "nightly",
-    readme: `One issue lists each coverage floor more than ${MAX_SLACK} points below measured`,
   },
   {
     id: "e2e",
     run: "pnpm test:e2e",
     what: "Playwright smoke tests (optional, ADR 0006; e2e.yml)",
     where: "nightly",
-    readme: "Playwright smoke tests (optional, ADR 0006; `e2e.yml`)",
   },
 ];
 
@@ -363,7 +328,12 @@ export const ciSteps = (g) => g.ci ?? [{ run: g.run, env: g.env }];
 
 const code = (s) => `\`${s.replaceAll("|", "\\|")}\``;
 
-/** The CONTRIBUTING.md block: the local gates, the release extras, what only CI runs. */
+const SCHEDULE = { nightly: "Nightly", weekly: "Weekly" };
+
+/**
+ * The CONTRIBUTING.md block: the local gates, the release extras, what only CI runs, and
+ * the scheduled runs. Every gate is in exactly one of the four tables.
+ */
 export function renderContributing(gates = GATES) {
   const table = (rows) => [
     "| Command | What it checks | Why not in `pnpm check` |",
@@ -382,26 +352,14 @@ export function renderContributing(gates = GATES) {
     "CI also runs:",
     "",
     ...table(gates.filter((g) => g.where === "ci")),
-  ].join("\n");
-}
-
-const RUNS = {
-  check: "`pnpm check`, CI",
-  release: "`pnpm check:release`, CI",
-  ci: "CI",
-  nightly: "Nightly",
-  weekly: "Weekly",
-};
-
-/** The README.md table: every gate, with where it runs. */
-export function renderReadme(gates = GATES) {
-  return [
-    "| Command | Checks | Runs in |",
+    "",
+    "Scheduled runs (`nightly.yml`, `e2e.yml`):",
+    "",
+    "| Command | What it checks | When |",
     "| --- | --- | --- |",
-    ...gates.map(
-      (g) =>
-        `| ${code(command(g))} | ${g.readme ?? g.what} | ${RUNS[g.where]} |`,
-    ),
+    ...gates
+      .filter((g) => g.where in SCHEDULE)
+      .map((g) => `| ${code(command(g))} | ${g.what} | ${SCHEDULE[g.where]} |`),
   ].join("\n");
 }
 
@@ -415,12 +373,9 @@ export function replaceBlock(text, body, name = "gates") {
   return `${text.slice(0, i + start.length)}\n\n${body}\n\n${text.slice(j)}`;
 }
 
-/** The two documents as they are and as the list says they should be (formatted). */
+/** The documents as they are and as the list says they should be (formatted). */
 export async function generateDocs(root = ROOT, gates = GATES) {
-  const docs = [
-    ["CONTRIBUTING.md", renderContributing(gates)],
-    ["README.md", renderReadme(gates)],
-  ];
+  const docs = [["CONTRIBUTING.md", renderContributing(gates)]];
   return Promise.all(
     docs.map(async ([file, body]) => {
       const path = `${root}${file}`;

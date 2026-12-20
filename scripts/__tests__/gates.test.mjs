@@ -12,7 +12,6 @@ import {
   command,
   generateDocs,
   renderContributing,
-  renderReadme,
   replaceBlock,
   runGates,
   select,
@@ -196,7 +195,6 @@ describe("the gate list", () => {
     expect(nightly.where).toBe("nightly");
     expect(nightly.run).toBe("pnpm coverage:ratchet --raise");
     expect(nightly.what).toContain(`more than ${MAX_SLACK} points below`);
-    expect(nightly.readme).toContain(`more than ${MAX_SLACK} points below`);
   });
 });
 
@@ -249,23 +247,32 @@ describe("the generated documents", () => {
     { id: "w", run: "pnpm w", what: "w", where: "weekly" },
   ];
 
-  it("CONTRIBUTING lists the local gates, then the release and CI extras", () => {
+  it("CONTRIBUTING lists the local gates, then the release and CI extras, then the scheduled runs", () => {
     const md = renderContributing(sample);
     expect(md).toContain("| `pnpm x` | x works |");
     expect(md).toContain("| `pnpm z` | z works | net |");
     expect(md).toContain("| `grep -E 'a\\|b' f` | y works | slow |");
-    expect(md.indexOf("pnpm z")).toBeLessThan(md.indexOf("grep"));
-    expect(md).not.toContain("pnpm n");
-    expect(md).not.toContain("pnpm w");
-  });
-
-  it("README lists every gate with where it runs", () => {
-    const md = renderReadme(sample);
-    expect(md).toContain("| `pnpm x` | x works | `pnpm check`, CI |");
-    expect(md).toContain("| `grep -E 'a\\|b' f` | Y | CI |");
-    expect(md).toContain("| `pnpm z` | z works | `pnpm check:release`, CI |");
     expect(md).toContain("| `N=1 pnpm n` | n | Nightly |");
     expect(md).toContain("| `pnpm w` | w | Weekly |");
+    expect(md.indexOf("pnpm z")).toBeLessThan(md.indexOf("grep"));
+    expect(md.indexOf("grep")).toBeLessThan(md.indexOf("pnpm n"));
+  });
+
+  // CONTRIBUTING "Checks" is the one place every gate is listed; the README links it.
+  it("CONTRIBUTING.md lists every gate once, the scheduled ones included", () => {
+    const md = renderContributing();
+    const contributing = read("CONTRIBUTING.md");
+    for (const g of GATES) {
+      const cell = `\`${command(g).replaceAll("|", "\\|")}\``;
+      expect(md.split(`| ${cell} |`).length - 1, g.id).toBe(1);
+      expect(contributing, g.id).toContain(cell);
+    }
+  });
+
+  it("README.md carries no gates block and links CONTRIBUTING.md#checks", () => {
+    const readme = read("README.md");
+    expect(readme).not.toContain("<!-- gates:");
+    expect(readme).toContain("(CONTRIBUTING.md#checks)");
   });
 
   it("replaces the text between the markers only", () => {
@@ -284,9 +291,10 @@ describe("the generated documents", () => {
     );
   });
 
-  it("CONTRIBUTING.md and README.md hold the current tables (pnpm gates:docs)", async () => {
-    for (const d of await generateDocs())
-      expect(d.current, d.file).toBe(d.expected);
+  it("CONTRIBUTING.md holds the current tables (pnpm gates:docs)", async () => {
+    const docs = await generateDocs();
+    expect(docs.map((d) => d.file)).toEqual(["CONTRIBUTING.md"]);
+    for (const d of docs) expect(d.current, d.file).toBe(d.expected);
   });
 });
 
