@@ -2,9 +2,14 @@
 // environment points git at another one (#589): git sets GIT_DIR inside
 // `git rebase --exec` run in a linked worktree, and inside some hooks, and
 // `git rebase --exec "pnpm check"` once set core.bare=true and created a branch `pr` in the
-// real repository. The suites that run git go through a child Vitest with GIT_DIR (and
+// real repository. The suites that run git go through one child Vitest with GIT_DIR (and
 // friends) on a sentinel repository in a temp folder, which must come out unchanged.
 // Never the real repository.
+// One child run is enough. It sets the incident's GIT_DIR (a linked worktree's gitdir)
+// together with GIT_WORK_TREE and GIT_INDEX_FILE. The protection is cleanGitEnv, and the
+// checks below prove without a child run that it drops every variable in
+// `git rev-parse --local-env-vars`, that every suite that runs git is in GIT_SUITES, and
+// that each of those imports it.
 import { execFileSync, spawnSync } from "node:child_process";
 import {
   mkdtempSync,
@@ -87,38 +92,27 @@ function state(dir) {
 }
 
 describe("script tests that run git, with GIT_DIR on another repository", () => {
-  it.each([
-    ["GIT_DIR alone", (dir) => ({ GIT_DIR: join(dir, ".git") })],
-    [
-      "GIT_DIR, GIT_WORK_TREE and GIT_INDEX_FILE",
-      (dir) => ({
-        GIT_DIR: join(dir, ".git"),
-        GIT_WORK_TREE: dir,
-        GIT_INDEX_FILE: join(dir, ".git/index"),
-      }),
-    ],
-    // What `git rebase --exec` in a linked worktree sets (the incident of 2026-11-25).
-    [
-      "GIT_DIR on a linked worktree's gitdir",
-      (dir) => ({ GIT_DIR: linkedWorktree(dir) }),
-    ],
-  ])(
-    "leave that repository unchanged (%s)",
-    (name, vars) => {
-      const dir = sentinel(name.replace(/\W+/g, "-"));
-      const env = { ...cleanGitEnv(), ...vars(dir) };
-      const before = state(dir);
-      const r = spawnSync(
-        process.execPath,
-        [VITEST, "run", ...GIT_SUITES, "--maxWorkers=1"],
-        { cwd: ROOT, encoding: "utf8", env, timeout: 50_000 },
-      );
-      expect(r.error).toBeUndefined();
-      expect(state(dir)).toEqual(before);
-      expect(r.status, r.stdout + r.stderr).toBe(0);
-    },
-    60_000,
-  );
+  // The incident's shape (`git rebase --exec` in a linked worktree, 2026-11-25), with the
+  // work tree and index pointed at the same linked worktree as well.
+  it("leave that repository unchanged", () => {
+    const dir = sentinel("sentinel");
+    const gitdir = linkedWorktree(dir);
+    const env = {
+      ...cleanGitEnv(),
+      GIT_DIR: gitdir,
+      GIT_WORK_TREE: `${dir}-worktree`, // where linkedWorktree put it
+      GIT_INDEX_FILE: join(gitdir, "index"),
+    };
+    const before = state(dir);
+    const r = spawnSync(
+      process.execPath,
+      [VITEST, "run", ...GIT_SUITES, "--maxWorkers=1"],
+      { cwd: ROOT, encoding: "utf8", env, timeout: 50_000 },
+    );
+    expect(r.error).toBeUndefined();
+    expect(state(dir)).toEqual(before);
+    expect(r.status, r.stdout + r.stderr).toBe(0);
+  }, 60_000);
 });
 
 const SOURCE = /\.(c?js|mjs|tsx?)$/;
@@ -165,6 +159,12 @@ describe("the list of suites that run git", () => {
     });
     expect(runsGit.sort()).toEqual(
       [...GIT_SUITES, ...Object.keys(PURE_IMPORTS)].sort(),
+    );
+  });
+
+  it.each(GIT_SUITES)("%s imports cleanGitEnv", (suite) => {
+    expect(read(suite)).toMatch(
+      /^import\s[^;]*\bcleanGitEnv\b[^;]*from\s+["']\.\/support\/cleanGitEnv\.mjs["']/m,
     );
   });
 });
