@@ -83,6 +83,8 @@ export function ScenarioCompareView({
   // Δ vs Base needs Base; without it the table shows values (ADR 0097).
   const base = compareBase(results);
   const shownView: CompareView = base ? view : "values";
+  // Base alone: a compact table, not one column stretched across the panel (ADR 0282 §7).
+  const baseOnly = base !== undefined && results.length === 1;
 
   return (
     <>
@@ -116,7 +118,11 @@ export function ScenarioCompareView({
         {/* A real table for assistive technology: caption, scenario column headers,
             metric row headers. */}
         <TableWrap label={t.scenarios.keyFiguresTitle}>
-          <table className="data compare-table">
+          <table
+            className={
+              baseOnly ? "data compare-table base-only" : "data compare-table"
+            }
+          >
             <caption className="sr-only">{t.scenarios.keyFiguresTitle}</caption>
             <thead>
               <tr>

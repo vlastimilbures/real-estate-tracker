@@ -3,7 +3,7 @@
 - Status: Accepted (owner-delegated, night run 2026-12-20; owner review pending)
 - Date: 2026-12-20
 - Source: the 2026-12 design review (night run 2026-12-20, tracking #744), unit U2: issue
-  #772 (findings G8, G9, G10, G30); unit U4: issue #780 (G34, G35; item 6). The
+  #772 (findings G8, G9, G10, G30); unit U4: issue #780 (G34, G35; items 6 and 7). The
   owner delegated the decision for the night run.
 - Amends: [0222](0222-kpi-band.md) §1, §2 and §3 (the cell's three rows; the Net worth
   foot prints its unit once and keeps one row, its cell as wide as that needs),
@@ -16,6 +16,7 @@
   record), [0215](0215-property-detail-top.md) §3 (Property detail's tiles and as-of
   picker), [0097](0097-compare-delta-view.md) and [0178](0178-display-follows-rounded-value.md)
   (the Δ vs Base view; its zero follows the printed text, item 6),
+  [0216](0216-scenario-compare-layout.md) (the key-figures table, item 7),
   [0158](0158-layouts-hold-in-czech-and-russian.md) (section navs wrap; its section-nav
   part is now 0274's), [0225](0225-sweep-round-2.md) §2 (the Guide's one row)
 - Topic: Layout: pages style round
@@ -79,6 +80,11 @@ they share this record (ADR 0272 §3). Later PRs of the round append numbered it
    and a non-zero difference keep the ink. No good/bad colour: which direction is good
    differs per row. The Values view, its Δ net worth row included, and the Excel export
    are unchanged. Source: issue #780 (unit U4, finding G34).
+7. **Scenario compare: Base alone is compact.** When Base is the only compared column the
+   key-figures table is at most 560 px wide, left in its panel, so a label and its value
+   no longer sit 960 px apart. With one or more scenarios beside it, or a lone scenario
+   without Base, the table is full width as before. Source: issue #780 (unit U4,
+   finding G35).
 
 ## Consequences
 
@@ -92,3 +98,6 @@ they share this record (ADR 0272 §3). Later PRs of the round append numbered it
 - Item 6: `compare.test.ts` pins the zero flag (a zero, a rounded zero, not a dash or a
   non-zero value); the page test pins the `ct-zero` class and unchanged text;
   `contrast.test.ts` keeps both inks at 4.5:1 on a plain and a hovered row in both themes.
+  Item 7: the page test pins the `base-only` class; `ux-capture` checks the table at most
+  560 px at the panel's left with Base alone (`40-scenarios`) and full width with scenarios
+  (`42-`, `43-scenarios-compare…`).

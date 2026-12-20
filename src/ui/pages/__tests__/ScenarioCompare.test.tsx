@@ -229,6 +229,27 @@ describe("faint zero deltas", () => {
   });
 });
 
+// ADR 0282 §7: with Base alone the key figures sit in a compact table; jsdom cannot
+// measure it, so the class is the contract (ux-capture checks the width).
+describe("the Base-only key figures", () => {
+  const baseOnly = () =>
+    screen
+      .getByRole("table", { name: sc.keyFiguresTitle })
+      .classList.contains("base-only");
+
+  it("is compact with Base alone and full width with a scenario", () => {
+    results = [base];
+    const { rerender } = render(<ScenarioCompareView selected={[]} />);
+    expect(baseOnly()).toBe(true);
+    results = [base, crash];
+    rerender(<ScenarioCompareView selected={[]} />);
+    expect(baseOnly()).toBe(false);
+    results = [crash];
+    rerender(<ScenarioCompareView selected={[]} />);
+    expect(baseOnly()).toBe(false);
+  });
+});
+
 // ADR 0089: with Base and a price crash at Today, the key figures show starting equity
 // and Δ net worth vs Base, and mark the crash's rebased returns with a footnote. A
 // scenario with Base's starting equity gets no marker and no footnote.
