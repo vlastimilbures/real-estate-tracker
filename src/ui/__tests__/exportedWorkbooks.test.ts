@@ -1,7 +1,8 @@
 // Every Excel export the app has, read back from the saved file: the file name, each
 // sheet's name, frozen panes, column widths and row count, a bold header row, and every
 // cell's value and number format as the model's columns write it (ADR 0010, ADR 0145,
-// ADR 0159). ScreenMatchesExport.test.tsx ties those columns to the screen.
+// ADR 0159). The header row and the first two rows of each sheet are also literal
+// values, so a column that shows the wrong field fails here.
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import ExcelJS from "exceljs";
 import { exportTableXlsx, exportWorkbookXlsx } from "../exportXlsx";
@@ -104,6 +105,7 @@ function expectedRows(sheet: XlsxSheetCells): Written[][] {
 
 /** The saved file against the sheets it was built from and their expected layout. */
 async function expectWorkbook(
+  key: string,
   filename: string,
   sheets: XlsxSheetCells[],
   layouts: Layout[],
@@ -121,11 +123,122 @@ async function expectWorkbook(
       ws.name,
     ).toEqual(layout.widths);
     expect(ws.rowCount, ws.name).toBe(layout.rowCount);
-    expect(rowsOf(ws, sheet.headers.length), ws.name).toEqual(
-      expectedRows(sheet),
-    );
+    const rows = rowsOf(ws, sheet.headers.length);
+    expect(
+      rows
+        .slice(0, 3)
+        .map((r) => r.map(([v]) => (v instanceof Date ? v.toISOString() : v))),
+      `${key}, ${ws.name}`,
+    ).toEqual(FIRST_ROWS[key]![i]);
+    expect(rows, ws.name).toEqual(expectedRows(sheet));
   });
 }
+
+/** Each case's sheets, their header row and first two rows as literal values (a date
+ *  as its ISO string): what each column holds, checked apart from the model's columns. */
+// prettier-ignore
+const FIRST_ROWS: Record<string, unknown[][][]> = {
+  "amortization exports (Property detail) › development loan with events, en": [
+    [
+      ["Month", "Due date", "Rate", "Instalment", "Interest", "Principal", "Drawn", "Prepaid", "Prepayment fee", "End balance"],
+      [1, "2026-07-01T00:00:00.000Z", 0.049, 8167, 8167, 0, 0, 0, 0, 2000000],
+      [2, "2026-08-01T00:00:00.000Z", 0.049, 8167, 8167, 0, 0, 0, 0, 2000000],
+    ],
+  ],
+  "amortization exports (Property detail) › loan events, cs": [
+    [
+      ["Měsíc", "Datum splatnosti", "Sazba", "Splátka", "Úrok", "Jistina", "Mimořádně splaceno", "Poplatek za mimořádnou splátku", "Konečný zůstatek"],
+      [1, "2026-06-17T00:00:00.000Z", 0.0169, 6722, 2102, 4620, 0, 0, 1487652],
+      [2, "2026-07-17T00:00:00.000Z", 0.0169, 6722, 2095, 4627, 0, 0, 1483026],
+    ],
+  ],
+  "amortization exports (Property detail) › seed, en": [
+    [
+      ["Month", "Due date", "Rate", "Instalment", "Interest", "Principal", "End balance"],
+      [1, "2026-06-17T00:00:00.000Z", 0.0169, 6722, 2314, 4408, 1638499],
+      [2, "2026-07-17T00:00:00.000Z", 0.0169, 6722, 2308, 4414, 1634085],
+    ],
+  ],
+  "projection exports (Projections and Property detail) › mixed with events, en, real": [
+    [
+      ["Year", "Period", "Value", "Purchases & construction", "Debt", "Undrawn", "Equity", "LTV", "Gross rent", "Effective", "Holding", "NOI", "Interest", "Principal", "Debt svc", "Net CF", "Cash to owner", "DSCR", "New debt", "Prepaid", "Prepayment fees"],
+      [2026, "opening", 35730000, null, 11364770, 2500000, 24365230, 0.363, null, null, null, null, null, null, null, null, null, null, null, null, null],
+      [2027, "Jul 2026 – Jun 2027", 37813854, 1463415, 12092085, 975610, 25721769, 0.337, 859313, 816347, 236818, 579529, 455488, 312569, 768058, -188528, -334870, 0.75, 1463415, 146341, 0],
+    ],
+  ],
+  "projection exports (Projections and Property detail) › mixed, cs, nominal": [
+    [
+      ["Rok", "Období", "Hodnota", "Nákupy a výstavba", "Dluh", "Nečerpáno", "Kapitál", "LTV", "Hrubý nájem", "Efektivní", "Náklady", "NOI", "Úrok", "Jistina", "Dluh. služba", "Čistý CF", "Hotovost vlastníkovi", "DSCR", "Nový dluh"],
+      [2026, "počátek", 35730000, null, 11515405, 2500000, 24214595, 0.367, null, null, null, null, null, null, null, null, null, null, null],
+      [2027, "čvc 2026 – čvn 2027", 38759200, 1500000, 12698937, 1000000, 26060263, 0.345, 880796, 836756, 242738, 594018, 470791, 316468, 787259, -193242, -193242, 0.75, 1500000],
+    ],
+  ],
+  "projection exports (Projections and Property detail) › seed, calendar years, en, nominal": [
+    [
+      ["Year", "Value", "Debt", "Equity", "LTV", "Gross rent", "Effective", "Holding", "NOI", "Interest", "Principal", "Debt svc", "Net CF", "Cash to owner", "DSCR"],
+      [2025, 28730000, 9643892, 19086108, 0.336, null, null, null, null, null, null, null, null, null, null],
+      [2026, 29298966, 9332207, 19966760, 0.319, 853192, 810532, 211287, 599245, 334699, 311686, 646384, -47139, -47139, 0.93],
+    ],
+  ],
+  "projection exports (Projections and Property detail) › seed, cs, real": [
+    [
+      ["Rok", "Období", "Hodnota", "Dluh", "Kapitál", "LTV", "Hrubý nájem", "Efektivní", "Náklady", "NOI", "Úrok", "Jistina", "Dluh. služba", "Čistý CF", "Hotovost vlastníkovi", "DSCR"],
+      [2026, "počátek", 28730000, 9515405, 19214595, 0.331, null, null, null, null, null, null, null, null, null, null],
+      [2027, "čvc 2026 – čvn 2027", 29150439, 8974573, 20175866, 0.308, 859313, 816347, 211318, 605029, 321870, 308749, 630619, -25589, -25589, 0.96],
+    ],
+  ],
+  "projection exports (Projections and Property detail) › seed, en, nominal": [
+    [
+      ["Year", "Period", "Value", "Debt", "Equity", "LTV", "Gross rent", "Effective", "Holding", "NOI", "Interest", "Principal", "Debt svc", "Net CF", "Cash to owner", "DSCR"],
+      [2026, "opening", 28730000, 9515405, 19214595, 0.331, null, null, null, null, null, null, null, null, null, null],
+      [2027, "Jul 2026 – Jun 2027", 29879200, 9198937, 20680263, 0.308, 880796, 836756, 216601, 620155, 329916, 316468, 646384, -26229, -26229, 0.96],
+    ],
+  ],
+  "the Scenario compare workbook › nominal": [
+    [
+      ["Metric", "base", "shock"],
+      ["Starting equity", 19214595, 19214595],
+      ["Δ net worth vs Base (without cash)", null, 0],
+    ],
+    [
+      ["Year", "base", "shock"],
+      [2026, 19214595, 19214595],
+      [2027, 20680263, 20680263],
+    ],
+    [
+      ["Year", "base", "shock"],
+      [2026, null, null],
+      [2027, -26229, -28983],
+    ],
+    [
+      ["Year", "base", "shock"],
+      [2026, 0.331, 0.331],
+      [2027, 0.308, 0.308],
+    ],
+  ],
+  "the Scenario compare workbook › real": [
+    [
+      ["Metric", "base", "shock"],
+      ["Starting equity", 19214595, 19214595],
+      ["Δ net worth vs Base (without cash)", null, -6969877],
+    ],
+    [
+      ["Year", "base", "shock"],
+      [2026, 19214595, 19214595],
+      [2027, 20175866, 19060150],
+    ],
+    [
+      ["Year", "base", "shock"],
+      [2026, null, null],
+      [2027, -25589, -26713],
+    ],
+    [
+      ["Year", "base", "shock"],
+      [2026, 0.331, 0.331],
+      [2027, 0.308, 0.308],
+    ],
+  ],
+};
 
 const calendarYears: Assumptions = {
   ...assumptions,
@@ -158,6 +271,7 @@ describe("projection exports (Projections and Property detail)", () => {
       );
       await exportTableXlsx(table);
       await expectWorkbook(
+        `projection exports (Projections and Property detail) › ${name}`,
         `portfolio-projection-${mode}.xlsx`,
         [
           xlsxSheet({
@@ -198,6 +312,7 @@ describe("amortization exports (Property detail)", () => {
         notes: [id],
       });
       await expectWorkbook(
+        `amortization exports (Property detail) › ${name}`,
         `${id}-amortization.xlsx`,
         [
           xlsxSheet({
@@ -231,6 +346,7 @@ describe("the Scenario compare workbook", () => {
       await exportWorkbookXlsx(book);
       const names = ["Key figures", "Net worth", "Net cash flow", "LTV"];
       await expectWorkbook(
+        `the Scenario compare workbook › ${mode}`,
         `scenario-compare-${mode}.xlsx`,
         book.sheets,
         names.map((name, i) => ({
