@@ -7,11 +7,11 @@ export const LANGS = ["en", "cs", "ru"];
 export const THEMES = ["light", "dark"];
 
 export const VIEWPORTS: Record<string, { width: number; height: number }> = {
-  // Tauri window default (tauri.conf.json) is 1200×800; 1280×800 is the audit baseline.
+  // The Tauri window's default size (tauri.conf.json, ADR 0288) and the audit baseline.
   "1280x800": { width: 1280, height: 800 },
   // tauri.conf.json minWidth × minHeight.
   min: { width: 900, height: 600 },
-  // The Tauri window's default size; run on demand (UX_VIEWPORT=1200x800).
+  // A window a little narrower than the default; run on demand (UX_VIEWPORT=1200x800).
   "1200x800": { width: 1200, height: 800 },
   // Two small multiples per row on the Dashboard (ADR 0202); run on demand.
   "1100x800": { width: 1100, height: 800 },

@@ -8,7 +8,7 @@ import { Pct } from "./rates";
 import { fmtDscr, orDash } from "../../lib/format";
 import type { Decimal } from "../../lib/money";
 import {
-  projectionGridColumns,
+  projectionScreenColumns,
   yearCellPeriod,
   yearLabel,
   type ProjectionColumn,
@@ -19,11 +19,12 @@ import { useT } from "../hooks/useT";
 /** A stock figure: no parentheses, no "Kč". */
 const stock = (v: Decimal) => <Money value={v} parens={false} suffix={false} />;
 
-/** A flow figure. The opening row (year 0) is a stock snapshot: its flow fields are
- *  structurally N/A (engine hard-codes them to 0), so they are dashed like DSCR. */
+/** A flow figure, red in parentheses when negative; a signed one is also green when
+ *  positive (ADR 0288 §2). The opening row (year 0) is a stock snapshot: its flow fields
+ *  are structurally N/A (engine hard-codes them to 0), so they are dashed like DSCR. */
 function flow(r: SeriesRow, v: Decimal, signed = false): ReactNode {
   if (r.year <= 0) return <span className="proj-na">—</span>;
-  return <Money value={v} parens={signed} suffix={false} signed={signed} />;
+  return <Money value={v} suffix={false} signed={signed} />;
 }
 
 /** A column's cell for a row, as its kind shows it. Only LTV (n/a) and DSCR (a dash)
@@ -52,10 +53,10 @@ export function ProjectionGrid({
 }) {
   const t = useT();
   const last = rows.length - 1;
-  const columns = projectionGridColumns(rows, t.projGrid);
+  const columns = projectionScreenColumns(rows, t.projGrid);
   return (
     <TableWrap label={t.projGrid.caption}>
-      {/* Compact rows, the period in the Year cell (ADR 0211). */}
+      {/* Compact rows, the period in the Year cell (ADR 0211, 0288). */}
       <table className="data compact">
         <caption className="sr-only">{t.projGrid.caption}</caption>
         <thead>

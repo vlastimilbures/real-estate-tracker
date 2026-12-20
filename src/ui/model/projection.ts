@@ -8,6 +8,7 @@ import type { Assumptions, ProjectionYear } from "../../engine";
 import type { Mode } from "./lens";
 import type { CellKind, XlsxColumn } from "./xlsxExport";
 import { nonZeroColumns } from "./columns";
+import { roundCzk } from "../../lib/format";
 import type { Dictionary } from "../../i18n";
 
 /** A projection year as the grid, charts and tiles read it, under the chosen lens. */
@@ -125,7 +126,8 @@ function purchasesColumn(rows: SeriesRow[], g: Dictionary["projGrid"]) {
 /** How a projection column's cell shows. Money is a stock (every year, a negative in
  *  parentheses only for `balance`) or a flow, which the opening row (year 0) has none of:
  *  the engine sets its flow fields to 0, so the grid dashes them and the export leaves
- *  them empty. A `signedFlow` shows its sign's tone on screen. */
+ *  them empty. A negative flow shows red in parentheses; a `signedFlow` is also green
+ *  when positive. */
 export type ProjectionCell =
   "stock" | "balance" | "flow" | "signedFlow" | "percent" | "multiple";
 
@@ -170,7 +172,7 @@ export function projectionGridColumns(
     col("grossRent", g.grossRent, "flow", (r) => r.grossRent),
     col("effectiveRent", g.effective, "flow", (r) => r.effectiveRent, "egi"),
     col("holding", g.holding, "flow", (r) => r.holdingCosts),
-    col("noi", g.noi, "signedFlow", (r) => r.noi, "noi"),
+    col("noi", g.noi, "flow", (r) => r.noi, "noi"),
     col("interest", g.interest, "flow", (r) => r.interest),
     col("principal", g.principal, "flow", (r) => r.principal),
     col("debtSvc", g.debtSvc, "flow", (r) => r.debtService),
@@ -181,6 +183,24 @@ export function projectionGridColumns(
       col(key, header, "flow", (r) => r[key]),
     ),
   ];
+}
+
+/** Whether some year's cash to owner differs from its net cash flow as the grid prints
+ *  them, in whole Kč. */
+function cashToOwnerDiffers(rows: SeriesRow[]): boolean {
+  return rows.some((r) => !roundCzk(r.cashToOwner).eq(roundCzk(r.netCashFlow)));
+}
+
+/** The grid's columns: the export's, less Cash to owner when it repeats Net CF in every
+ *  year on screen (ADR 0288 §1). */
+export function projectionScreenColumns(
+  rows: SeriesRow[],
+  g: Dictionary["projGrid"],
+): ProjectionColumn[] {
+  const cols = projectionGridColumns(rows, g);
+  return cashToOwnerDiffers(rows)
+    ? cols
+    : cols.filter((c) => c.key !== "cashToOwner");
 }
 
 /** Whether a column's cell is a flow, which the opening row has none of. */

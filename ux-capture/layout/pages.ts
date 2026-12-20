@@ -89,8 +89,10 @@ export async function expectPropertyTopBar(ux: Ux) {
   }
 }
 
-/** The year-by-year grid (ADR 0211): no Period column, 31 rows in under 1,000 px, and at
- *  1280 px wide at least 12 figure columns fully in view. */
+/** The year-by-year grid (ADR 0211, 0288): no Period column, 31 rows in under 1,000 px,
+ *  and at 1280 px wide every column up to and including DSCR fully in view. Russian's
+ *  longer headers leave DSCR 7–37 px short, so there twelve figure columns stay the floor
+ *  (ADR 0288 §5). */
 export async function expectProjectionGrid(ux: Ux) {
   const m = await ux.page
     .locator(".table-wrap:has(table.data.compact)")
@@ -116,8 +118,15 @@ export async function expectProjectionGrid(ux: Ux) {
   expect(m.rows).toBe(31);
   expect(m.height, "31 rows").toBeLessThanOrEqual(1000);
   expect(m.scrolled, "grid not scrolled").toBe(0);
-  if ((ux.page.viewportSize()?.width ?? 0) >= 1280)
+  if ((ux.page.viewportSize()?.width ?? 0) < 1280) return;
+  const dscr = m.heads.indexOf(ux.t.projGrid.dscr);
+  expect(dscr, "a DSCR column").toBeGreaterThan(0);
+  if (ux.lang === "ru")
     expect(m.visible, "figure columns in view").toBeGreaterThanOrEqual(12);
+  else
+    expect(m.visible, "figure columns in view up to DSCR").toBeGreaterThan(
+      dscr,
+    );
 }
 
 /** Scenarios (ADR 0220): one panel above the compare; its head holds the count, the info

@@ -27,6 +27,11 @@ engine without the form, and remove it when the last part lands.
   horizon shows the **same years** (the first, each fifth and the last; each tenth on
   Scenario compare), not a set that changes with the window width (ADR 0280, #768). No
   figure changes.
+- The year-by-year grid on Projections and Property detail shows **every column up to
+  DSCR** in a 1280 × 800 window: **Cash to owner** shows only when it differs from Net CF
+  in some year (a prepayment, a purchase or own cash), and **NOI** is no longer green, only
+  red in parentheses when negative. The Excel export keeps every column. The app now
+  **opens at 1280 × 800** (ADR 0288, #770).
 
 ### Fixed
 
