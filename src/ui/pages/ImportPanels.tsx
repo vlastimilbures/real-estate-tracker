@@ -271,6 +271,66 @@ function ImportFileRow({ type }: { type: ImportFileType }) {
   );
 }
 
+type RecordName = (i: ImportItem) => React.ReactNode;
+
+/** A file's added records, each with its notes (ADR 0160). */
+function AddedRecords({
+  items,
+  name,
+}: {
+  items: readonly ImportItem[];
+  name: RecordName;
+}) {
+  const t = useT();
+  return (
+    <ul>
+      {items.map((i) => {
+        const notes = itemNotes(t, i);
+        return (
+          <li key={i.row}>
+            {name(i)}
+            {notes.length > 0 && (
+              <ul className="changes">
+                {notes.map((n, k) => (
+                  // Two events on one date give the same text.
+                  <li key={k}>{n}</li>
+                ))}
+              </ul>
+            )}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+/** A file's updated records, each with its changed columns. */
+function UpdatedRecords({
+  items,
+  name,
+}: {
+  items: readonly ImportItem[];
+  name: RecordName;
+}) {
+  const t = useT();
+  return (
+    <ul>
+      {items.map((i) => (
+        <li key={i.row}>
+          {name(i)}
+          <ul className="changes">
+            {i.changes.map((c) => (
+              <li key={c.field}>
+                <code>{c.field}</code> {changeText(t, c)}
+              </li>
+            ))}
+          </ul>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 /** What an import will do (preview) or did (report), per file (ADR 0096). In the report
  *  each record's name opens its property. */
 export function ImportSummary({
@@ -322,24 +382,7 @@ export function ImportSummary({
               label={addLabel(g.added.length)}
               defaultOpen={addOpen(g)}
             >
-              <ul>
-                {g.added.map((i) => {
-                  const notes = itemNotes(t, i);
-                  return (
-                    <li key={i.row}>
-                      {name(i)}
-                      {notes.length > 0 && (
-                        <ul className="changes">
-                          {notes.map((n, k) => (
-                            // Two events on one date give the same text.
-                            <li key={k}>{n}</li>
-                          ))}
-                        </ul>
-                      )}
-                    </li>
-                  );
-                })}
-              </ul>
+              <AddedRecords items={g.added} name={name} />
             </Disclosure>
           )}
           {g.updated.length > 0 && (
@@ -347,20 +390,7 @@ export function ImportSummary({
               label={updateLabel(g.updated.length)}
               defaultOpen={mode === "preview"}
             >
-              <ul>
-                {g.updated.map((i) => (
-                  <li key={i.row}>
-                    {name(i)}
-                    <ul className="changes">
-                      {i.changes.map((c) => (
-                        <li key={c.field}>
-                          <code>{c.field}</code> {changeText(t, c)}
-                        </li>
-                      ))}
-                    </ul>
-                  </li>
-                ))}
-              </ul>
+              <UpdatedRecords items={g.updated} name={name} />
             </Disclosure>
           )}
         </div>
@@ -410,34 +440,57 @@ export function ImportActions({
         </Button>
       </div>
       {confirming && (
-        <div className="confirm-row">
-          <div className="confirm-row-content">
-            {counts.updated > 0 && (
-              <span className="confirm-msg">
-                {t.importPage.confirmOverwriteMsg(counts.updated)}
-              </span>
-            )}
-            {counts.replacing > 0 && (
-              <span className="confirm-msg">
-                {t.importPage.confirmReplaceMsg(counts.replacing)}
-              </span>
-            )}
-            <Button
-              size="sm"
-              variant="danger"
-              disabled={importing}
-              onClick={() => onRun(true)}
-            >
-              {counts.updated > 0
-                ? t.importPage.confirmOverwrite(counts.updated)
-                : t.importPage.confirmReplace}
-            </Button>
-            <Button size="sm" disabled={importing} onClick={onCancel}>
-              {t.common.cancel}
-            </Button>
-          </div>
-        </div>
+        <ImportConfirm
+          counts={counts}
+          importing={importing}
+          onConfirm={() => onRun(true)}
+          onCancel={onCancel}
+        />
       )}
     </>
+  );
+}
+
+/** The overwrite/replace confirm under Import (ADR 0096, ADR 0160). */
+function ImportConfirm({
+  counts,
+  importing,
+  onConfirm,
+  onCancel,
+}: {
+  counts: { updated: number; replacing: number };
+  importing: boolean;
+  onConfirm: () => void;
+  onCancel: () => void;
+}) {
+  const t = useT();
+  return (
+    <div className="confirm-row">
+      <div className="confirm-row-content">
+        {counts.updated > 0 && (
+          <span className="confirm-msg">
+            {t.importPage.confirmOverwriteMsg(counts.updated)}
+          </span>
+        )}
+        {counts.replacing > 0 && (
+          <span className="confirm-msg">
+            {t.importPage.confirmReplaceMsg(counts.replacing)}
+          </span>
+        )}
+        <Button
+          size="sm"
+          variant="danger"
+          disabled={importing}
+          onClick={onConfirm}
+        >
+          {counts.updated > 0
+            ? t.importPage.confirmOverwrite(counts.updated)
+            : t.importPage.confirmReplace}
+        </Button>
+        <Button size="sm" disabled={importing} onClick={onCancel}>
+          {t.common.cancel}
+        </Button>
+      </div>
+    </div>
   );
 }
