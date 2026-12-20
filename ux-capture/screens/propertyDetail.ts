@@ -1,5 +1,5 @@
 // Property detail: sections, holding costs, info tips, amortization and loan events.
-import { breakFirstLoan, enterLoanEvents } from "../flows";
+import { breakFirstLoan, enterLoanEvents, pickReal } from "../flows";
 import {
   boot,
   expect,
@@ -110,6 +110,19 @@ export const propertyDetailScreens: Screen[] = [
       await boot(ux.page);
       await openFirstProperty(ux);
       await pickFiveYearsAndCheckHint(ux.page);
+      await expectAsOfRow(ux);
+      await ux.capture({ fullPage: false });
+    },
+  ),
+  defineScreen(
+    "20f-property-detail-real-asof-5y",
+    "Property detail at +5y in the Real lens: the toggle names its price base year and the top bar keeps one row (ADR 0285)",
+    async (ux) => {
+      await boot(ux.page);
+      await openFirstProperty(ux);
+      await pickFiveYearsAndCheckHint(ux.page);
+      await pickReal(ux);
+      await expectPropertyTopBar(ux);
       await expectAsOfRow(ux);
       await ux.capture({ fullPage: false });
     },

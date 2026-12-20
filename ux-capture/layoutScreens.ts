@@ -13,6 +13,7 @@ export const LAYOUT_SCREENS: readonly string[] = [
   "14-properties-long-name",
   "20-property-detail",
   "20b-property-detail-asof-5y",
+  "20f-property-detail-real-asof-5y",
   "27-property-section-nav-focus",
   "42-scenarios-compare",
 ];

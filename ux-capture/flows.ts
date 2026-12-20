@@ -376,9 +376,15 @@ export async function saveProperty(ux: Ux) {
 
 /** Topbar lens toggle → Real, and check it took (#137). */
 export async function pickReal(ux: Ux) {
-  const real = ux.page
-    .getByRole("group", { name: ux.t.shell.nominalOrReal })
-    .getByRole("button", { name: ux.t.common.real, exact: true });
-  await real.click();
-  await expect(real).toHaveAttribute("aria-pressed", "true");
+  const group = ux.page.getByRole("group", { name: ux.t.shell.nominalOrReal });
+  await group
+    .getByRole("button", { name: ux.t.common.real, exact: true })
+    .click();
+  // Selected, Real names its price base year in the brass wash (ADR 0285).
+  const pressed = group.getByRole("button", { pressed: true });
+  await expect(pressed).toHaveClass("on lens-real");
+  const year = Number(/\d{4}/.exec((await pressed.textContent()) ?? "")?.[0]);
+  await expect(pressed).toHaveAccessibleName(
+    `${ux.t.common.real} ${ux.t.common.realPriceBase(year)}`,
+  );
 }

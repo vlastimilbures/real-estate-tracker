@@ -45,6 +45,10 @@ there and grows from it (ADR 0023).
    other narrow top-bar labels (`.topbar .narrow-hide`), so the top bar does not grow; the
    brass wash stays and the full text stays the accessible name.
 5. **No figure changes:** no computed number, stored data or export changes.
+6. **Checked:** the capture screen `20f-property-detail-real-asof-5y` (a layout screen,
+   so CI also runs it in Czech and Russian) checks that Property detail's top bar keeps
+   the title and actions on one line with Real selected; `pickReal` checks the selected
+   segment's full name and wash.
 
 ## Consequences
 
