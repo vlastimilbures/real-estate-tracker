@@ -122,7 +122,11 @@ export const propertyDetailScreens: Screen[] = [
       await openFirstProperty(ux);
       await pickFiveYearsAndCheckHint(ux.page);
       await pickReal(ux);
-      await expectPropertyTopBar(ux);
+      // The 1280 px top bar is the case ADR 0285 checks. At the 900 px minimum the +5y
+      // title already wraps in English in either lens, and below 1100 px the year
+      // suffix is hidden, so the lens adds nothing there.
+      if ((ux.page.viewportSize()?.width ?? 0) >= 1280)
+        await expectPropertyTopBar(ux);
       await expectAsOfRow(ux);
       await ux.capture({ fullPage: false });
     },

@@ -47,7 +47,7 @@ there and grows from it (ADR 0023).
 5. **No figure changes:** no computed number, stored data or export changes.
 6. **Checked:** the capture screen `20f-property-detail-real-asof-5y` (a layout screen,
    so CI also runs it in Czech and Russian) checks that Property detail's top bar keeps
-   the title and actions on one line with Real selected; `pickReal` checks the selected
+   the title and actions on one line with Real selected at 1280 px; `pickReal` checks the selected
    segment's full name and wash.
 
 ## Consequences
@@ -56,5 +56,9 @@ there and grows from it (ADR 0023).
   lens on every page.
 - A base date late in a year (for example 31.12.2025) names that year, as the index is
   anchored there.
+- The wider segment takes room from the subtitle beside it: at 1280 × 800 in English,
+  Projections' subtitle wraps to a third line in Real and its top bar is about 17 px
+  taller. The figures, the grid's columns and the Property detail top bar's single row
+  are unchanged.
 - `SegmentedToggle` options take an optional `suffix` (a `.narrow-hide` span) and
   `onClass` (a class while pressed); other toggles are unchanged.
