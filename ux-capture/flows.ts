@@ -383,8 +383,8 @@ export async function pickReal(ux: Ux) {
   // Selected, Real names its price base year in the brass wash (ADR 0285).
   const pressed = group.getByRole("button", { pressed: true });
   await expect(pressed).toHaveClass("on lens-real");
-  const year = Number(/\d{4}/.exec((await pressed.textContent()) ?? "")?.[0]);
+  // The sample portfolio's base date is 07.06.2026 (BASE_DATE in src/data/seed.ts).
   await expect(pressed).toHaveAccessibleName(
-    `${ux.t.common.real} ${ux.t.common.realPriceBase(year)}`,
+    `${ux.t.common.real} ${ux.t.common.realPriceBase(2026)}`,
   );
 }

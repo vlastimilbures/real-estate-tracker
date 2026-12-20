@@ -32,6 +32,8 @@ there and grows from it (ADR 0023).
    With Nominal selected the segment reads `common.real` ("Real") as before. The Czech
    text keeps today's segment word "Reálné" (the issue's draft had "Reálně") so the
    segment says the same word with and without the year, matching "Nominální".
+   The more idiomatic "v cenách 2026" / "в ценах 2026" (two characters longer each)
+   is the owner's call; this record keeps "ceny 2026" / "цены 2026".
 
 2. **The year is the engine's.** `priceBaseYear(assumptions)` (`src/engine/real.ts`) is
    the calendar year of `baseDate`, the date where `cpiAt` is 1; `usePriceBaseYear`
@@ -56,9 +58,16 @@ there and grows from it (ADR 0023).
   lens on every page.
 - A base date late in a year (for example 31.12.2025) names that year, as the index is
   anchored there.
-- The wider segment takes room from the subtitle beside it: at 1280 × 800 in English,
-  Projections' subtitle wraps to a third line in Real and its top bar is about 17 px
-  taller. The figures, the grid's columns and the Property detail top bar's single row
+- The wider segment takes room from the subtitle beside it. At 1280 × 800 Projections'
+  subtitle wraps to more lines in Real in every language (in English a third line, the
+  top bar about 17 px taller; in Russian four lines). The figures and the grid's columns
   are unchanged.
+- Property detail's top bar keeps the title and the actions on one row in every language.
+  In English and Czech nothing else moves; in Russian at +5y the meta line under the
+  title ("… · на 01.10.2031") wraps in Real and the top bar is about 18 px taller.
+- The toggle grows leftward when Real is selected: the Nominal segment and the actions
+  beside it move left by the suffix's width, about 85 px in English and 95 px in Russian.
+- Open for the owner: the layout check measures the title row and the actions row, not
+  the subtitle (`.page-sub`), so a wrapping subtitle is not guarded.
 - `SegmentedToggle` options take an optional `suffix` (a `.narrow-hide` span) and
   `onClass` (a class while pressed); other toggles are unchanged.

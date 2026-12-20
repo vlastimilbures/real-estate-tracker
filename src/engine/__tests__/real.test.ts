@@ -54,6 +54,13 @@ describe("priceBaseYear — the year of the Real lens's prices (ADR 0285)", () =
     expect(cpiAt(dec, baseDate).toString()).toBe("1");
     expect(cpiAt(dec, edate(baseDate, 1)).gt(ONE)).toBe(true);
   });
+
+  it("is the UTC year on 1 January, in any local time zone", () => {
+    const baseDate = isoDate("2026-01-01");
+    const jan = { ...assumptions, baseDate };
+    expect(priceBaseYear(jan)).toBe(2026);
+    expect(cpiAt(jan, baseDate).toString()).toBe("1");
+  });
 });
 
 describe("cpiAt — price index at an as-of date (baseDate = 1)", () => {
