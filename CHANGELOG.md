@@ -15,6 +15,11 @@ engine without the form, and remove it when the last part lands.
 
 ### Changed
 
+- On **Scenarios**, the Δ vs Base view prints a zero difference (`0,0 M Kč`, `0,00x`,
+  `0,0 pp`, `0y`) in a fainter ink than a real one; the text is unchanged. With **Base
+  alone**, the key figures are a compact table at most 560 px wide instead of one column
+  stretched across the panel; in the minimum window they keep the full width (ADR 0282,
+  #780). The Excel export is unchanged.
 - Form fields open with **Czech-formatted numbers**: grouped thousands and a decimal comma
   (`3 034 500`, `21 576,4`, `4,49`), as everywhere else in the app. Every stored decimal is
   kept, so saving a form untouched writes the same amount or rate (ADR 0287, #769). The

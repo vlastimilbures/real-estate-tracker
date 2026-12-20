@@ -11,7 +11,7 @@ import {
   EMPTY,
   orDash,
 } from "../../lib/format";
-import type { Decimal } from "../../lib/money";
+import { ZERO, type Decimal } from "../../lib/money";
 import type {
   PortfolioKPIs,
   ProjectionYear,
@@ -43,6 +43,8 @@ export interface CompareKpiRow {
   note?: (r: CompareResult) => string | undefined;
   /** The cell points to the rebased-returns footnote (ADR 0089). */
   mark?: (r: CompareResult) => boolean;
+  /** The Δ cell prints the formatted zero, so it reads faint (ADR 0282 §6). */
+  zero?: (r: CompareResult) => boolean;
 }
 
 /** A Values-view row with its typed cell for the Excel export (ADR 0108): `fmt` of the
@@ -121,10 +123,12 @@ export function metricColumnWidth(n: number): string {
   return `${(140 / (1.4 + n)).toFixed(2)}%`;
 }
 
-/** One Δ-vs-Base cell: its text and, when it has no value, why. */
+/** One Δ-vs-Base cell: its text, when it has no value why, and whether the text is the
+ *  formatted zero (it follows the printed text, ADR 0178). */
 interface DeltaCell {
   text: string;
   note?: string | undefined;
+  zero?: boolean;
 }
 
 interface KpiRowSpec extends CompareValueRow {
@@ -154,6 +158,8 @@ export function compareKpiRows(
               r.id === base.id ? EMPTY : delta(r, base).text,
             note: (r: CompareResult) =>
               r.id === base.id ? undefined : delta(r, base).note,
+            zero: (r: CompareResult) =>
+              r.id !== base.id && delta(r, base).zero === true,
           },
         ]
       : [],
@@ -192,7 +198,8 @@ const decimalDelta =
     const w = pick(b);
     if (v === null) return { text: EMPTY };
     if (w === null) return missingBase;
-    return { text: fmtSigned(v.minus(w), fmt) };
+    const text = fmtSigned(v.minus(w), fmt);
+    return { text, zero: text === fmt(ZERO) };
   };
 
 const yearDelta =
@@ -202,7 +209,7 @@ const yearDelta =
     const w = pick(b);
     if (v === null) return { text: EMPTY };
     if (w === null) return ctx.missingBase;
-    return { text: ctx.t.scenarios.deltaYears(v - w) };
+    return { text: ctx.t.scenarios.deltaYears(v - w), zero: v === w };
   };
 
 const ppFmt = (ctx: KpiCtx) => (d: Decimal) =>

@@ -83,6 +83,8 @@ export function ScenarioCompareView({
   // Δ vs Base needs Base; without it the table shows values (ADR 0097).
   const base = compareBase(results);
   const shownView: CompareView = base ? view : "values";
+  // Base alone: a compact table, not one column stretched across the panel (ADR 0282 §7).
+  const baseOnly = base !== undefined && results.length === 1;
 
   return (
     <>
@@ -115,8 +117,12 @@ export function ScenarioCompareView({
         {notice}
         {/* A real table for assistive technology: caption, scenario column headers,
             metric row headers. */}
-        <TableWrap label={t.scenarios.keyFiguresTitle}>
-          <table className="data compare-table">
+        <TableWrap label={t.scenarios.keyFiguresTitle} className="compare-wrap">
+          <table
+            className={
+              baseOnly ? "data compare-table base-only" : "data compare-table"
+            }
+          >
             <caption className="sr-only">{t.scenarios.keyFiguresTitle}</caption>
             <thead>
               <tr>
@@ -149,6 +155,7 @@ export function ScenarioCompareView({
                     text: row.fmt(r),
                     note: row.note?.(r),
                     describedBy: row.mark?.(r) ? footnoteId : undefined,
+                    zero: row.zero?.(r) ?? false,
                   }))}
                 />
               ))}
@@ -243,6 +250,8 @@ function ComparisonRow({
     note: string | undefined;
     /** The footnote id when the cell is marked (ADR 0089). */
     describedBy: string | undefined;
+    /** The Δ cell prints the formatted zero (ADR 0282 §6). */
+    zero: boolean;
   }[];
 }) {
   return (
@@ -251,7 +260,12 @@ function ComparisonRow({
         {label}
       </th>
       {cells.map((c, i) => (
-        <td key={i} title={c.note} aria-describedby={c.describedBy}>
+        <td
+          key={i}
+          className={c.zero ? "ct-zero" : undefined}
+          title={c.note}
+          aria-describedby={c.describedBy}
+        >
           {c.text}
           {c.describedBy && (
             <sup className="ct-mark" aria-hidden="true">

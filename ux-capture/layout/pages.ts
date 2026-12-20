@@ -292,6 +292,31 @@ export async function expectCompareLayout(ux: Ux) {
   expect(m.insetLeft, "key figures flush left").toBeLessThanOrEqual(2);
   expect(m.insetRight, "key figures flush right").toBeLessThanOrEqual(2);
   expect(m.overflowing, "key figures fit their columns").toEqual([]);
+  await expectKeyFiguresWidth(ux);
+}
+
+/** ADR 0282 §7: with Base alone the key figures are at most 560 px at the panel's left,
+ *  where the table's wrap is at least 720 px wide; in a narrower one (the minimum window)
+ *  and with any scenario (a lone scenario without Base too) they fill the panel. */
+async function expectKeyFiguresWidth(ux: Ux) {
+  const m = await ux.page.evaluate(() => {
+    const table = document.querySelector("table.compare-table")!;
+    const t = table.getBoundingClientRect();
+    const wrap = table.closest(".table-wrap")!.getBoundingClientRect();
+    return {
+      baseOnly: table.classList.contains("base-only"),
+      width: t.width,
+      wrapWidth: wrap.width,
+      inset: t.left - wrap.left,
+    };
+  });
+  expect(m.inset, "key figures start at the panel's left").toBeLessThan(1);
+  if (m.baseOnly && m.wrapWidth >= 720)
+    expect(m.width, "Base alone: at most 560 px").toBeLessThanOrEqual(560);
+  else
+    expect(m.width, "narrow panel or scenarios: full width").toBeGreaterThan(
+      m.wrapWidth - 1,
+    );
 }
 
 /** Import (ADR 0212): the four file rows take at most 300 px; with a file chosen, the

@@ -164,6 +164,24 @@ table.data.compare-table tbody tr:hover th {
   background:
     linear-gradient(var(--hover-wash), var(--hover-wash)), var(--surface);
 }
+/* Base alone: a compact table, left in its panel, where the panel is wide enough; in a
+   narrower one (the minimum window) it keeps the full width (ADR 0282 §7). */
+.compare-wrap {
+  container-type: inline-size;
+}
+@container (min-width: 720px) {
+  table.data.compare-table.base-only {
+    width: min(100%, 560px);
+  }
+}
+/* A Δ cell that prints the formatted zero reads faint; on a hovered row --ink-faint
+   falls under 4.5:1 in the dark theme, so it takes --ink-soft there (ADR 0282 §6). */
+.compare-table td.ct-zero {
+  color: var(--ink-faint);
+}
+.compare-table tr:hover td.ct-zero {
+  color: var(--ink-soft);
+}
 .compare-table .ct-mark {
   margin-left: var(--s-2px);
   color: var(--ink-soft);
