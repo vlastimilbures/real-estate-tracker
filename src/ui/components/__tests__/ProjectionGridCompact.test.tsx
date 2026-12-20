@@ -57,4 +57,22 @@ describe("ProjectionGrid (ADR 0211)", () => {
     );
     expect(container.querySelector("table")?.className).toBe("data compact");
   });
+
+  // UX-044: the metric abbreviations in the header explain themselves and link to the
+  // Guide; the other headers are plain text.
+  it("explains LTV, Effective, NOI and DSCR in their headers", () => {
+    const { container } = render(
+      <ProjectionGrid rows={rows} baseDate={assumptions.baseDate} />,
+    );
+    const g = en.guide.glossary;
+    const terms = [...container.querySelectorAll("thead .metric-term")].map(
+      (b) => [b.textContent, b.getAttribute("title")],
+    );
+    expect(terms).toEqual([
+      [en.projGrid.ltv, g.ltv.def],
+      [en.projGrid.effective, g.egi.def],
+      [en.projGrid.noi, g.noi.def],
+      [en.projGrid.dscr, g.dscr.def],
+    ]);
+  });
 });
