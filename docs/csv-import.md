@@ -1,8 +1,8 @@
 # CSV import guide
 
 How to load several properties and their records at once from CSV files on the **Import**
-page. This describes how the importer behaves today; the contributor-oriented rules are in
-[SPEC §6](../SPEC.md#6-csv-importer).
+page. This describes how the importer behaves today. This guide holds the file rules; the
+importer's architecture and limits are in [SPEC §6](../SPEC.md#6-csv-importer).
 
 ## Overview
 
@@ -174,7 +174,8 @@ matched to an existing record by its natural key:
   `initial_works` column keeps the stored amount. A CSV can set or change an amount, never
   erase it: clear an amount in the property form.
 - **A missing column keeps.** An optional column that is not in the header is left as
-  stored, so a file trimmed to a few columns changes only those. The
+  stored, so a file trimmed to a few columns changes only those. On a new record, a missing
+  optional column leaves its value empty. The
   `monthly_instalment` column is the exception: without it, the instalment is calculated
   from `loan_term_years`, and a file with neither is an error.
 - **Any other empty cell clears.** An empty cell in an optional column that is in the file

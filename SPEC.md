@@ -3,7 +3,7 @@
 Describes the behaviour of the current release; planned work lives in
 [`docs/roadmap.md`](docs/roadmap.md).
 
-Each subsection ends with a `Decisions:` line naming the ADRs (`docs/adr/`) behind its rules;
+Each subsection that rests on ADRs ends with a `Decisions:` line naming them (`docs/adr/`);
 an ADR stays inline only where it alone explains a rule. Parity targets and the sample
 portfolio live in `.claude/rules/engine-parity.md`.
 
@@ -136,7 +136,8 @@ blank/undefined falls back to the matching `Assumptions.defaults` value; non-bla
 override. (The seed sets an explicit `svjMonthly` per property to exercise this.)
 
 **Input validation.** Every engine entry point runs `validateInputs` and raises a typed
-`EngineValidationError` instead of producing NaN, Infinity or an unbounded loop. The codes: `INVALID_DATE`, `NON_FINITE_NUMBER`, `NEGATIVE_AMOUNT`,
+`EngineValidationError` instead of producing NaN, Infinity or an unbounded loop.
+The codes: `INVALID_DATE`, `NON_FINITE_NUMBER`, `NEGATIVE_AMOUNT`,
 `NEGATIVE_PRINCIPAL`, `RATE_OUT_OF_RANGE`, `INSTALMENT_BELOW_INTEREST`,
 `ZERO_RATE_ZERO_INSTALMENT`, `MISSING_TERM_FOR_DEV_LOAN`, `NON_POSITIVE_DRAW`,
 `DRAW_BEFORE_START`, `DRAW_AFTER_SCHEDULE_END`, `DRAW_IN_LAST_TWO_PAYMENTS`,
@@ -266,7 +267,8 @@ valuation date, the nearest upcoming record is used (so year 0 lines up with the
 **Leases** have no such fallback: snapshot rent is the contractual monthly rent of the lease in force at
 `asOf` × 12, unindexed, and 0 when no lease is in force — before the first lease, in a gap
 between leases (a one-day gap is rent-free) and after the last lease's end date. The
-projection treats rent differently (§4.5). **Leases of one property never overlap**: adding a lease ends the open-ended lease before it on the day before the new
+projection treats rent differently (§4.5). **Leases of one property never overlap**:
+adding a lease ends the open-ended lease before it on the day before the new
 start, and a lease write or CSV import that would put two leases in force on one day is
 refused (`LEASE_OVERLAP`). A database from before the rule may still hold an overlap; it
 loads, and the Data check lists it.
@@ -276,7 +278,8 @@ Derived per-property values:
 - **Current value** — governing valuation's `marketValue`, grown from its anchor by **whole
   completed months ÷ 12** at the appreciation rate. The anchor is the baseDate,
   a later valuation's `validFrom`, or the purchase date of a property bought after baseDate.
-  Months are counted with the month-end rule, so a 29 Feb baseDate still counts a full year. A valuation that started on or before baseDate is anchored at baseDate, not at its
+  Months are counted with the month-end rule, so a 29 Feb baseDate still counts a full year.
+  A valuation that started on or before baseDate is anchored at baseDate, not at its
   `validFrom`, so its value is not grown for the months before baseDate.
   Falls back to `purchasePrice` only when the property has no valuation; the
   price then grows by whole months from the purchase date to the anchor, at the property's
@@ -342,7 +345,8 @@ table and its export show `dueDate`.
 - **Rate in effect**: the block's `interestRatePa` until its fixation end (a floating
   block: until baseDate or its later start), then
   `postFixationResetRatePa`. (Monthly rate = annual/12.) A `rateShock` raises the reset
-  rate by `deltaPa` for `durationYears` from each loan's own fixation end, then reverts; a floating block's window starts at baseDate or its later start. Only
+  rate by `deltaPa` for `durationYears` from each loan's own fixation end, then reverts;
+  a floating block's window starts at baseDate or its later start. Only
   payments due after baseDate are shocked, so a window that began before baseDate is
   shortened, or gone.
 - **Instalment**: the entered instalment until the reset; at the reset re-amortize
@@ -797,7 +801,8 @@ price crash**, each with a legend and one line of help.
   Base** (horizon net worth minus Base's, in the lens; only when Base is compared). A
   scenario whose starting equity differs from Base's (a price crash at Today) has its
   multiple, CAGR and IRR marked with a footnote: those returns are measured from its lower
-  starting equity, and Δ net worth and cumulative cash to owner together show the loss. The Δ net worth row says it leaves out cash: a stress that costs only
+  starting equity, and Δ net worth and cumulative cash to owner together show the loss.
+  The Δ net worth row says it leaves out cash: a stress that costs only
   cash, such as a rate shock on loans repaid before the horizon, reads 0 there.
   The ticked scenarios, the Base toggle and the price-crash timing last for the app session
   (in memory, like the lens): leaving the page and coming back keeps them. A deleted
@@ -886,7 +891,7 @@ Projections, Scenarios, Import, Settings** and **Guide**, the engine base date, 
 badge, and controls for language and theme. Pages that expose projections have the
 Nominal/Real lens toggle.
 
-Decisions: ADR 0219.
+Decisions: ADR 0219, 0265.
 
 1. **Dashboard**
    - **KPI band:** **As of** (net worth, net cash flow per month, LTV, DSCR) and **Horizon**
@@ -910,26 +915,26 @@ Decisions: ADR 0219.
      cumulative cash to owner, first cash-flow-positive year) and **Debt** (weighted-average
      rate, Σ principal repaid, debt fully repaid); a note names the basis of the yields and
      monthly figures. The horizon net worth and IRR cells carry their exact value as a
-     tooltip. **Cash invested** is the recorded own cash of the active properties in the
-     filter, future buys included, shown only when every one of them has it; the real lens
-     labels it nominal.
-   - **Data check:** lists, at the snapshot date, the inputs the engine falls back on: under
-     "Needs attention" a valuation more than 12 months old (used as entered, not grown to the
-     projection start), no valuation (purchase price grown since the purchase), a last lease
-     that ended (no rent in the snapshot, renewed in the projection), no lease in force (rent
-     0), a lease ending within 3 months with no next lease, a fixation that ended with no
-     follow-on block, and two stored leases that overlap (any date); under "Using portfolio
-     defaults" the portfolio growth, blank holding-cost fields and own cash at purchase not
-     recorded (Cash invested unknown; for a property bought after the base date the down
-     payment is derived). It shows the two counts and the findings grouped by problem, each
-     stated once with the affected properties (their age, date or price), each linking to
-     the property section (or form) that fixes it; the own-cash link opens the form with its
-     Acquisition section open. When something needs attention the page title shows a review
-     count (named "N to review in the Data check") that opens the panel and moves focus to
-     its heading, and the panel opens. A property not yet purchased has no findings except
-     the own-cash one.
+     tooltip. **Cash invested** (ADR 0119 §9) is the recorded own cash of the active
+     properties in the filter, future buys included, shown only when every one of them has
+     it; the real lens labels it nominal.
+   - **Data check** (ADR 0275 §6): lists, at the snapshot date, the inputs the engine falls
+     back on: under "Needs attention" a valuation more than 12 months old (used as entered,
+     not grown to the projection start), no valuation (purchase price grown since the
+     purchase), a last lease that ended (no rent in the snapshot, renewed in the projection),
+     no lease in force (rent 0), a lease ending within 3 months with no next lease, a
+     fixation that ended with no follow-on block, and two stored leases that overlap (any
+     date); under "Using portfolio defaults" the portfolio growth, blank holding-cost fields
+     and own cash at purchase not recorded (Cash invested unknown; for a property bought
+     after the base date the down payment is derived). It shows the two counts and the
+     findings grouped by problem, each stated once with the affected properties (their age,
+     date or price), each linking to the property section (or form) that fixes it; the
+     own-cash link opens the form with its Acquisition section open. When something needs
+     attention the panel starts open, and the page title shows a review count (named "N to
+     review in the Data check") that opens the panel and moves focus to its heading. A
+     property not yet purchased has no findings except the own-cash one.
 
-   Decisions: ADR 0094, 0103, 0119, 0163, 0181, 0200, 0204, 0208, 0210, 0218, 0222, 0275.
+   Decisions: ADR 0094, 0103, 0119, 0163, 0181, 0200, 0204, 0208, 0210, 0218, 0222, 0268, 0275.
 
 2. **Properties**
    - **Shows:** a list with a per-property summary and LTV/DSCR health bands, sorted by name
@@ -941,11 +946,11 @@ Decisions: ADR 0219.
      counts ("Total, active properties", "Total, owned active properties").
    - **Can:** add a property ("+ Add property" opens a form: name, address, type, size_m2,
      garage, purchase_date, purchase_price, optional per-property growth overrides, and an
-     optional collapsed **Acquisition** section: own cash, transaction costs, initial works
-     and a funding note, where a blank amount is unknown and clearing every field clears the
-     record). Each row has Edit and Delete actions; Delete, after confirmation, cascades to
-     all linked mortgages, valuations, leases and holding costs. Activate/deactivate is on
-     Property detail.
+     optional collapsed **Acquisition** section (ADR 0119 §9): own cash, transaction costs,
+     initial works and a funding note, where a blank amount is unknown and clearing every
+     field clears the record). Each row has Edit and Delete actions; Delete, after
+     confirmation, cascades to all linked mortgages, valuations, leases and holding costs.
+     Activate/deactivate is on Property detail.
 
    Decisions: ADR 0119, 0127, 0156, 0205.
 
@@ -957,7 +962,7 @@ Decisions: ADR 0219.
      mini charts; the amortization schedule (dated by each payment's due date); and a health
      check (`amortizationHealth`, including the maturity and fixation-ended warnings). A
      section nav lists Overview, Records, Financing, Acquisition, Holding costs, Projection,
-     Amortization and Data check (the property's own findings).
+     Amortization and Data check (the property's own findings, ADR 0275 §5).
    - **Can:** set the snapshot date with the **AsOfPicker**; edit holding costs in place; save
      the projection and the amortization schedule as `.xlsx` files (two **Excel export**
      buttons); **Deactivate / Activate** the property, which takes it out of (or back into)
@@ -974,9 +979,9 @@ Decisions: ADR 0219.
      remaining term and the interest prepayments save), then every loan block, oldest first,
      with its fixation end, the nominal balance at reset and a status: next rate reset,
      upcoming, passed, replaced by a later loan, repaid before the reset, or floating rate.
-   - **Acquisition:** the purchase price, transaction costs, initial works, uses, cash
-     invested (own cash), the acquisition loan and sources, then the funding note; an
-     unknown part reads "—" and no acquisition loan reads "None". A sources & uses gap of
+   - **Acquisition** (ADR 0119 §9): the purchase price, transaction costs, initial works,
+     uses, cash invested (own cash), the acquisition loan and sources, then the funding note;
+     an unknown part reads "—" and no acquisition loan reads "None". A sources & uses gap of
      1 Kč or more shows as a warning (short or over), never a blocker. While no cost, works,
      own cash or note is recorded, the section is one line instead (the price and the
      acquisition loan, if any, then "costs, works and own cash are not recorded") with
