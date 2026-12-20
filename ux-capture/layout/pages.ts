@@ -5,10 +5,10 @@ import { expect, panel, type Ux } from "../helpers";
 import { expectNotClipped } from "./common";
 
 /** Properties list (ADR 0205): at 1280 px and wider the table has no horizontal scroll,
- *  its one-line rows are at most about 44 px and the undrawn note is one line (ADR 0282
- *  §8); in a narrower window LTV, Net cash
- *  flow, DSCR and Value stay clear of the pinned actions. LTV and DSCR are figures with a
- *  health marker, not pills. */
+ *  its one-line rows are at most about 44 px and every undrawn note, in the rows and the
+ *  totals, is one line (ADR 0282 §8); in a narrower window LTV, Net cash flow, DSCR and
+ *  Value stay clear of the pinned actions. LTV and DSCR are figures with a health
+ *  marker, not pills. */
 export async function expectPropertiesFit(ux: Ux) {
   const table = ux.page.locator("table.data");
   expect(
@@ -27,7 +27,7 @@ export async function expectPropertiesFit(ux: Ux) {
     );
     expect(tall, "one-line rows taller than 46 px").toEqual([]);
     const wrapped = await table
-      .locator("tbody .cell-note")
+      .locator("tbody .cell-note, tfoot .cell-note")
       .evaluateAll((notes) =>
         notes
           .map((n) => {

@@ -505,7 +505,7 @@ export const cs: Dictionary = {
     colEquity: "Kapitál",
     colLtv: "LTV",
     colNoi: "NOI /rok",
-    colNetCashFlow: "Čistý cash flow /rok",
+    colNetCashFlow: "Čistý cash\u00a0flow /rok",
     colDscr: "DSCR",
     badgePending: "Čeká",
     notOwnedCell: "zatím není ve vlastnictví",

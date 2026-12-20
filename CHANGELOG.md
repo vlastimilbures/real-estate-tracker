@@ -40,6 +40,7 @@ engine without the form, and remove it when the last part lands.
   before the page's first control instead of 17; the focus ring sits inside the control.
   Nothing else looks different (ADR 0291, #782).
 - **DSCR has a word for each band:** between 1,0 and 1,2 it reads **Thin cover** beside the
+- **DSCR has a word for each band:** from 1,0 to below 1,2 it reads **Thin cover** beside the
   amber triangle instead of "Covers debt", on the Dashboard and Property detail tiles and in
   the Properties list, whose legend now lists three DSCR entries. The Properties list's
   flow headers name their basis: **Net cash flow /yr** and **NOI /yr** (ADR 0289, #775).

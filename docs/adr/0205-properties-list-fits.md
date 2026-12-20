@@ -15,7 +15,7 @@
   (icon-only row actions), [0150](0150-one-asof-resolver.md) (the as-of rule the totals follow)
 - Amended by: [0282](0282-pages-style-round-2026-12.md) (§3: the undrawn note stays on one
   line, item 8), [0289](0289-dscr-thin-cover-and-flow-basis-headers.md) (§2: three DSCR
-  legend entries; the flow headers carry "/yr")
+  legend entries) and the column labels (the flow headers carry "/yr")
 
 ## Context
 

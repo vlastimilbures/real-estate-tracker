@@ -7,7 +7,7 @@
   owner's delegation.
 - Amends: [0195](0195-health-marker.md) (§1: the DSCR words change; the bands, thresholds
   and shapes do not), [0205](0205-properties-list-fits.md) (§2: the legend lists three DSCR
-  entries; the Net cash flow and NOI headers carry "/yr")
+  entries) and the column labels (the Net cash flow and NOI headers carry "/yr")
 - Related: [0282](0282-pages-style-round-2026-12.md) §8 (the same issue's undrawn note on
   one line), [0126](0126-degenerate-kpis.md) (no debt, no word),
   [0111](0111-table-context-line.md) (the page's context line says "flows per year")
@@ -52,7 +52,9 @@
    | `properties.colNetCashFlow` | Net cash flow /yr | Čistý cash flow /rok | Чистый денежный поток /год |
    | `properties.colNoi`         | NOI /yr           | NOI /rok             | NOI /год                   |
 
-   The context line keeps "flows per year".
+   The cs Net cash flow header has a no-break space inside the compound
+   (`Čistý cash\u00a0flow /rok`), so when the header wraps it breaks after "Čistý" and
+   never inside "cash flow". The context line keeps "flows per year".
 
 4. **Unchanged:** the DSCR info tip and the Guide ("Above 1 = rent covers the
    mortgage") stay true for the warn band, so their text does not change; LTV's words;

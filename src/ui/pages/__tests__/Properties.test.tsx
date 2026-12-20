@@ -184,7 +184,8 @@ describe("Properties", () => {
       expect(headers).toContain("Net cash flow /yr");
       expect(headers).toContain("NOI /yr");
       expect([cs.properties.colNetCashFlow, cs.properties.colNoi]).toEqual([
-        "Čistý cash flow /rok",
+        // A no-break space keeps "cash flow" together when the header wraps (ADR 0289 §3).
+        "Čistý cash\u00a0flow /rok",
         "NOI /rok",
       ]);
       expect([ru.properties.colNetCashFlow, ru.properties.colNoi]).toEqual([

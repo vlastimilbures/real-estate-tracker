@@ -106,8 +106,8 @@ table.data td .cell-note {
   white-space: nowrap;
   text-align: right;
 }
-/* So does a pending purchase's badge and date under the name (ADR 0205 §6): the name
-   sets the column's width. */
+/* A pending purchase's badge and date under the name (ADR 0205 §6) wrap inside the name
+   column instead: the name sets the column's width. */
 table.data.wrap-head td.sticky-col .cell-sub {
   width: 0;
   min-width: 100%;
