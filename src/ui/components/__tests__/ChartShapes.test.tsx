@@ -38,6 +38,8 @@ type TooltipProps = {
 };
 const tooltips: TooltipProps[] = [];
 const fills: string[] = [];
+/** The lines handed to Recharts, in drawing order. */
+const lines: { dataKey: string; strokeWidth: number }[] = [];
 
 vi.mock("recharts", async (importOriginal) => {
   const real = await importOriginal<typeof import("recharts")>();
@@ -49,6 +51,10 @@ vi.mock("recharts", async (importOriginal) => {
     },
     Cell: (props: { fill: string }) => {
       fills.push(props.fill);
+      return null;
+    },
+    Line: (props: { dataKey: string; strokeWidth: number }) => {
+      lines.push({ dataKey: props.dataKey, strokeWidth: props.strokeWidth });
       return null;
     },
   };
@@ -73,6 +79,7 @@ afterAll(() => {
 beforeEach(() => {
   tooltips.length = 0;
   fills.length = 0;
+  lines.length = 0;
 });
 
 /** The tooltip the chart handed to Recharts, rendered for one hovered year. */
@@ -157,6 +164,17 @@ describe("stacked bars (equity change)", () => {
   });
 });
 
+/** Each swatch under `scope` as its shape and colour: a bar's filled square, a line's
+ *  stroke (ADR 0280 §6). */
+function swatchesIn(c: HTMLElement, scope: string) {
+  return [...c.querySelectorAll(`${scope} .series-swatch`)].map((svg) => {
+    const square = svg.querySelector("rect");
+    return square
+      ? ["square", square.getAttribute("fill")]
+      : ["line", svg.querySelector("line")?.getAttribute("stroke")];
+  });
+}
+
 // What each shape hands Recharts' tooltip and draws for a hovered year: the year as
 // "Y2 · 2028", each series' value in Kč, a line chart's resets for that year, a stacked
 // chart's total, and the legend under the card.
@@ -194,11 +212,10 @@ describe("each shape's tooltip and legend", () => {
       resets: rowsOf(".tt-reset"),
       resetHeading: container.querySelector(".tt-resets > .tt-label")
         ?.textContent,
-      swatches: [
-        ...container.querySelectorAll(".tt-row .series-swatch line"),
-      ].map((l) => l.getAttribute("stroke")),
+      swatches: swatchesIn(container, ".tt-row"),
     };
   }
+  const legendSwatches = (c: HTMLElement) => swatchesIn(c, ".legend");
   const legend = (c: HTMLElement) =>
     [...c.querySelectorAll(".legend > span")].map((s) => s.textContent?.trim());
 
@@ -232,6 +249,12 @@ describe("each shape's tooltip and legend", () => {
       />,
     );
     expect(legend(container)).toEqual(["Value", "Debt", en.charts.rateReset]);
+    // Lines keep the line swatch and its dash (ADR 0280 §6).
+    expect(legendSwatches(container)).toEqual([
+      ["line", "red"],
+      ["line", "blue"],
+      ["line", "var(--ink-soft)"],
+    ]);
     // A money line drops a gap from its tooltip (only a percent chart keeps it).
     expect(tooltips.at(-1)?.filterNull).toBeUndefined();
     expect(
@@ -247,7 +270,34 @@ describe("each shape's tooltip and legend", () => {
       ],
       resetHeading: "Fixation ends",
       resets: [["Byt Lipova · 15.01.2028", "4 772 578 Kč"]],
+      swatches: [
+        ["line", "red"],
+        ["line", "red"],
+      ],
     });
+    // Every line 2 px, drawn in the series' order.
+    expect(lines).toEqual([
+      { dataKey: "value", strokeWidth: 2 },
+      { dataKey: "debt", strokeWidth: 2 },
+    ]);
+  });
+
+  it("lines: a series' own width; the thicker line is drawn last, on top (ADR 0280 §7)", () => {
+    render(
+      <ChartCard
+        title="Net worth"
+        kind="czk"
+        rows={rows}
+        series={[
+          { key: "value", name: "Base", color: "red", width: 2.5 },
+          { key: "debt", name: "Rates +2pp", color: "blue", width: 1.5 },
+        ]}
+      />,
+    );
+    expect(lines).toEqual([
+      { dataKey: "debt", strokeWidth: 1.5 },
+      { dataKey: "value", strokeWidth: 2.5 },
+    ]);
   });
 
   it("lines: one series and no markers has no legend", () => {
@@ -278,6 +328,11 @@ describe("each shape's tooltip and legend", () => {
       />,
     );
     expect(legend(container)).toEqual(["Appreciation", "New debt"]);
+    // A bar's swatch is a filled square (ADR 0280 §6).
+    expect(legendSwatches(container)).toEqual([
+      ["square", "red"],
+      ["square", "blue"],
+    ]);
     expect(tooltips.at(-1)?.filterNull).toBeUndefined();
     expect(
       hovered([
@@ -291,6 +346,10 @@ describe("each shape's tooltip and legend", () => {
         ["New debt", "(20 000 Kč)"],
       ],
       total: [["Net change", "40 000 Kč"]],
+      swatches: [
+        ["square", "red"],
+        ["square", "red"],
+      ],
     });
   });
 
@@ -325,7 +384,7 @@ describe("each shape's tooltip and legend", () => {
     ).toMatchObject({
       year: "Y2 · 2028",
       rows: [["Net cash flow", "(20 000 Kč)"]],
-      swatches: [SERIES.negative],
+      swatches: [["square", SERIES.negative]],
     });
   });
 
@@ -360,5 +419,31 @@ describe("each shape's tooltip and legend", () => {
     expect(container.querySelector(".recharts-rectangle")).toBeNull();
     expect(fills).toEqual([]);
     expect(container.querySelector(".legend")).toBeNull();
+  });
+});
+
+// ADR 0280 §6: a bar's swatch is a 10 × 10 px square with 2 px corners.
+describe("the bar swatch", () => {
+  it("is a 10 px square with rounded corners, hidden from assistive technology", () => {
+    const { container } = render(
+      <ChartCard
+        title="Equity change"
+        kind="czk"
+        shape={{ type: "stacked" }}
+        rows={[{ year: 1, calendarYear: 2027, up: 30_000, down: -10_000 }]}
+        series={[
+          { key: "up", name: "Appreciation", color: "red" },
+          { key: "down", name: "New debt", color: "blue" },
+        ]}
+      />,
+    );
+    const svg = container.querySelector(".legend .series-swatch")!;
+    const rect = svg.querySelector("rect")!;
+    expect(
+      [svg.getAttribute("width"), svg.getAttribute("height")].concat(
+        ["width", "height", "rx"].map((a) => rect.getAttribute(a)),
+      ),
+    ).toEqual(["10", "10", "10", "10", "2"]);
+    expect(svg.getAttribute("aria-hidden")).toBe("true");
   });
 });

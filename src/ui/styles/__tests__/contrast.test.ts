@@ -172,3 +172,21 @@ describe.each([
     ).toBeGreaterThanOrEqual(AA);
   });
 });
+
+// ADR 0280 §4: the signed charts' bar fills (net cash flow) are chart-only tokens, a
+// graphic that carries meaning, so each keeps 3:1 (WCAG 1.4.11) on the surface. Text
+// keeps --positive and --negative.
+describe.each([
+  ["light", light, { pos: "#2e6f4e", neg: "#a23a2c" }],
+  ["dark", dark, { pos: "#4f9e74", neg: "#c9705f" }],
+] as const)("chart bar fills, %s (ADR 0280)", (_n, theme, hex) => {
+  const t = (name: string) => token(theme, name);
+
+  it.each([
+    ["--chart-pos", hex.pos],
+    ["--chart-neg", hex.neg],
+  ])("%s is %s, at least 3:1 on the surface", (name, value) => {
+    expect(theme.get(name)).toBe(value);
+    expect(ratio(t(name), t("--surface"))).toBeGreaterThanOrEqual(GRAPHIC);
+  });
+});

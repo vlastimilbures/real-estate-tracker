@@ -14,6 +14,7 @@ import { toChartRows } from "../chartData";
 import {
   dashboardSeries,
   resetMarkerHeading,
+  SERIES,
   valueSeries,
 } from "../chartSeries";
 import { dashboardFilter } from "../dashboard";
@@ -149,8 +150,21 @@ describe("chart series (ADR 0169)", () => {
       "paydown",
       "drawdown",
     ]);
+    // ADR 0280 §5: the chart's only line is petrol; the bars take the chart tokens.
     expect(s.ltvSeries).toEqual([
-      { key: "ltv", name: d.seriesLtv, color: "var(--series-3)" },
+      { key: "ltv", name: d.seriesLtv, color: "var(--series-1)" },
+    ]);
+    expect(s.cashFlowSeries.map((x) => x.color)).toEqual(["var(--chart-pos)"]);
+    expect(s.rentSeries.map((x) => x.color)).toEqual([
+      "var(--series-3)",
+      "var(--series-1)",
+    ]);
+  });
+
+  it("fills signed bars with the chart-only tokens, not the text colours (ADR 0280 §4)", () => {
+    expect([SERIES.positive, SERIES.negative]).toEqual([
+      "var(--chart-pos)",
+      "var(--chart-neg)",
     ]);
   });
 

@@ -84,6 +84,26 @@ export function compareSeriesStyle(i: number): LineStyle {
   return at(COMPARE_STYLES, i % COMPARE_STYLES.length);
 }
 
+/** Base's line width and the scenarios', in px: Base is drawn thick and on top so a
+ *  scenario along it does not hide it (ADR 0280 §7). */
+const BASE_WIDTH = 2.5;
+const SCENARIO_WIDTH = 1.5;
+
+/** The compare charts' series: one line per result, keyed by position, with its colour,
+ *  dash and width (ADR 0114, ADR 0280 §7). */
+export function compareChartSeries(results: readonly CompareResult[]) {
+  return results.map((r, i) => {
+    const { color, dash } = compareSeriesStyle(i);
+    return {
+      key: `s${i}`,
+      name: r.name,
+      color,
+      dash,
+      width: r.id === BASE_SCENARIO_ID ? BASE_WIDTH : SCENARIO_WIDTH,
+    };
+  });
+}
+
 /** The Base scenario among the compared results, if it is selected. */
 export function compareBase(
   results: CompareResult[],

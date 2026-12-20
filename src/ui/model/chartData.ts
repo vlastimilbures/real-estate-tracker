@@ -118,16 +118,37 @@ export function seriesTipItems(
   kind: TipItem["kind"],
   value: (v: unknown) => number | null = tipValue,
 ): TipItem[] {
-  return (payload ?? []).map((p) => {
-    const s = series.find((x) => x.key === p.dataKey);
-    return {
-      label: s?.name ?? String(p.dataKey),
-      value: value(p.value),
-      color: String(p.color),
-      dash: s?.dash,
-      kind,
-    };
-  });
+  // In the series' (legend) order, not the drawing order (ADR 0280 §7); a key not in
+  // `series` goes last.
+  const rank = (p: { dataKey?: unknown }) => {
+    const i = series.findIndex((x) => x.key === p.dataKey);
+    return i < 0 ? series.length : i;
+  };
+  return [...(payload ?? [])]
+    .sort((a, b) => rank(a) - rank(b))
+    .map((p) => {
+      const s = series.find((x) => x.key === p.dataKey);
+      return {
+        label: s?.name ?? String(p.dataKey),
+        value: value(p.value),
+        color: String(p.color),
+        dash: s?.dash,
+        kind,
+      };
+    });
+}
+
+/** A line's width when its series names none, in px. */
+export const LINE_WIDTH = 2;
+
+/** The lines in drawing order: a thicker line is drawn later, on top, so Base stays
+ *  visible over a scenario that runs along it; equal widths keep their order
+ *  (ADR 0280 §7). */
+export function lineDrawOrder<S extends { width?: number | undefined }>(
+  series: readonly S[],
+): S[] {
+  const w = (s: S) => s.width ?? LINE_WIDTH;
+  return [...series].sort((a, b) => w(a) - w(b));
 }
 
 /** A chart-table cell's value: a plotted number, or null for a gap. */

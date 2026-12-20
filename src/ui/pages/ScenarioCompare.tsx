@@ -21,6 +21,7 @@ import {
   compareFootnote,
   compareHint,
   compareKpiRows,
+  compareChartSeries,
   compareSeriesStyle,
   mergeCompareMetric,
   metricColumnWidth,
@@ -182,12 +183,9 @@ function CompareCharts({
   mode: Mode;
 }) {
   const t = useT();
-  // Colour and dash by position, so the lines read in greyscale too (ADR 0114).
-  const series = results.map((r, i) => ({
-    key: `s${i}`,
-    name: r.name,
-    ...compareSeriesStyle(i),
-  }));
+  // Colour and dash by position, so the lines read in greyscale too (ADR 0114); Base
+  // thick and on top (ADR 0280 §7).
+  const series = compareChartSeries(results);
   // Each scenario under the Nominal/Real lens, real by its own CPI.
   const netWorthRows = mergeCompareMetric(results, mode, (y) => y.equity);
   const cashFlowRows = mergeCompareMetric(results, mode, (y) => y.netCashFlow, {

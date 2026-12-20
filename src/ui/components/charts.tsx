@@ -40,6 +40,8 @@ import {
   tableYear,
   tooltipTotal,
   seriesTipItems,
+  lineDrawOrder,
+  LINE_WIDTH,
   type TipItem,
 } from "../model/chartData";
 import { yearLabel } from "../model/projection";
@@ -101,14 +103,32 @@ function MarkerSwatch() {
   );
 }
 
-/** A short line in a series' colour and dash: the legend and tooltip key (ADR 0114). */
+/** The key's shape: a line, or a bar series' square. */
+type SwatchShape = "line" | "square";
+
+/** A series' key in the legend and the tooltip: a short line in its colour and dash
+ *  (ADR 0114), or for a bar series a filled 10 × 10 px square (ADR 0280 §6). */
 function SeriesSwatch({
   color,
   dash,
+  shape = "line",
 }: {
   color: string;
   dash?: string | undefined;
+  shape?: SwatchShape | undefined;
 }) {
+  if (shape === "square")
+    return (
+      <svg
+        className="series-swatch"
+        width={10}
+        height={10}
+        aria-hidden="true"
+        focusable="false"
+      >
+        <rect width={10} height={10} rx={2} fill={color} />
+      </svg>
+    );
   return (
     <svg
       className="series-swatch"
@@ -149,6 +169,10 @@ export type ChartShape =
   | { type: "signed" };
 
 const LINES: ChartShape = { type: "lines" };
+
+/** A shape's legend key: lines keep a line, bars get a square (ADR 0280 §6). */
+const swatchOf = (shape: ChartShape): SwatchShape =>
+  shape.type === "lines" ? "line" : "square";
 
 /** The card's subtitle: the axis unit, then `sub` after a dash. The table lists whole Kč;
  *  the chart's axis may count in thousands or millions. */
@@ -197,6 +221,7 @@ export function ChartCard({
   // Markers are drawn on a line chart only (ADR 0210).
   const marked = shape.type === "lines" && (shape.markers?.length ?? 0) > 0;
   const showLegend = legend ?? (series.length > 1 || marked);
+  const swatch = swatchOf(shape);
   // A signed chart plots its first series only (SignedBody).
   const plotted = shape.type === "signed" ? series.slice(0, 1) : series;
   const axes = chartAxes(
@@ -252,7 +277,8 @@ export function ChartCard({
         <div className="legend">
           {series.map((s) => (
             <span key={s.key}>
-              <SeriesSwatch color={s.color} dash={s.dash} /> {s.name}
+              <SeriesSwatch color={s.color} dash={s.dash} shape={swatch} />{" "}
+              {s.name}
             </span>
           ))}
           {marked && (
@@ -345,6 +371,7 @@ export function Tip({
   items,
   total,
   resets,
+  swatch,
 }: {
   active?: boolean | undefined;
   year?: number | string | undefined;
@@ -356,6 +383,8 @@ export function Tip({
   total?: { label: string; value: number } | undefined;
   /** The hovered year's fixation ends (ADR 0210 §3). */
   resets?: { heading: string; items: ResetMarker["resets"] } | undefined;
+  /** The rows' key: a line (the default) or a bar's square (ADR 0280 §6). */
+  swatch?: SwatchShape | undefined;
 }) {
   const t = useT();
   if (!active) return null;
@@ -369,7 +398,7 @@ export function Tip({
       {items.map((it) => (
         <div className="tt-row" key={it.label}>
           <span className="tt-label">
-            <SeriesSwatch color={it.color} dash={it.dash} />
+            <SeriesSwatch color={it.color} dash={it.dash} shape={swatch} />
             {it.label}
           </span>
           <span>
@@ -420,6 +449,8 @@ interface SeriesDef {
   color: string;
   /** SVG strokeDasharray, e.g. "6 3"; solid when absent (ADR 0114). */
   dash?: string | undefined;
+  /** A line's width in px, 2 when absent; a thicker line is drawn on top (ADR 0280 §7). */
+  width?: number | undefined;
 }
 
 const MARGIN = { top: 6, right: 8, bottom: 0, left: 4 };
@@ -448,12 +479,14 @@ function tipFor(
     label: TipArgs["label"],
     payload: TipArgs["payload"],
   ) => Pick<ComponentProps<typeof Tip>, "items" | "total" | "resets">,
+  swatch: SwatchShape = "line",
 ): TipContent {
   return ({ active, label, payload }: TipArgs) => (
     <Tip
       active={active}
       year={label}
       point={payload?.[0]?.payload}
+      swatch={swatch}
       {...rest(label, payload)}
     />
   );
@@ -574,7 +607,7 @@ function LineBody({
           }}
         />
       ))}
-      {series.map((s) => (
+      {lineDrawOrder(series).map((s) => (
         <Line
           isAnimationActive={animate}
           key={s.key}
@@ -584,7 +617,7 @@ function LineBody({
           stroke={s.color}
           // Spread, not strokeDasharray={undefined}: exactOptionalPropertyTypes.
           {...(s.dash && { strokeDasharray: s.dash })}
-          strokeWidth={2}
+          strokeWidth={s.width ?? LINE_WIDTH}
           dot={false}
           activeDot={{ r: 3 }}
         />
@@ -619,7 +652,7 @@ function StackedBody({
                 }
               : undefined;
           return { items, total };
-        })}
+        }, "square")}
       />
       {series.map((s) => (
         <Bar
@@ -649,14 +682,17 @@ function SignedBody({ data, series, frame, surface, animate }: BodyProps) {
       {frame}
       {ZERO}
       <Tooltip
-        content={tipFor((_label, payload) => ({
-          items: (payload ?? []).map((p) => ({
-            label: name,
-            value: tipValue(p.value),
-            color: sign(p.value),
-            kind: "czk",
-          })),
-        }))}
+        content={tipFor(
+          (_label, payload) => ({
+            items: (payload ?? []).map((p) => ({
+              label: name,
+              value: tipValue(p.value),
+              color: sign(p.value),
+              kind: "czk",
+            })),
+          }),
+          "square",
+        )}
       />
       <Bar dataKey={key} name={name} isAnimationActive={animate}>
         {data.map((d, i) => (

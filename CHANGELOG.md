@@ -44,6 +44,11 @@ engine without the form, and remove it when the last part lands.
   9,4 M Kč") and stays on one row. Property detail's Market value, Debt and Equity show
   "Kč", its As-of row is slimmer, and below a 1,100 px window its section links take one
   row that scrolls sideways, as the Guide's. No figure changes (ADR 0282, #772).
+- Chart **colours and keys**: Loan-to-value is drawn in petrol, the lead colour; bar charts
+  show a filled square as their legend and tooltip key, line charts a line; in dark the
+  net-cash-flow bars are a calmer green and red (text keeps its colours); on Scenario
+  compare Base is a thicker line drawn on top, so a scenario along it no longer hides it
+  (ADR 0280, #773). No figure changes.
 
 ### Fixed
 

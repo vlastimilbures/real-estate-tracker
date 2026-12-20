@@ -33,6 +33,9 @@
   --series-3: #5a6b72;
   --series-4: #9c5b47;
   --series-5: #857b63; /* darkened sand: 3.78:1 on paper (clears 3:1 for chart lines) */
+  /* bar fills of the signed charts; text keeps --positive/--negative (ADR 0280) */
+  --chart-pos: #2e6f4e;
+  --chart-neg: #a23a2c;
 
   /* theme-aware surfaces (flip in dark) */
   --grain: rgba(28, 27, 25, 0.018); /* paper-grain dot color */
@@ -145,6 +148,10 @@
   --series-3: #8fa4ac;
   --series-4: #d18a72;
   --series-5: #c9c0ad; /* brightened sand: ~9.5:1 on --paper, ~7.9:1 on --surface (clears 3:1) */
+  /* darker than --positive/--negative so the bars do not outshine the KPI band:
+     4.82:1 and 4.44:1 on --surface (ADR 0280) */
+  --chart-pos: #4f9e74;
+  --chart-neg: #c9705f;
 
   /* theme-aware surfaces */
   --grain: rgba(255, 255, 255, 0.015);
