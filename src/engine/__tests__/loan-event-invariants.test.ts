@@ -14,7 +14,10 @@
 // which only the contract term, a recast or a `shortenTerm` sets; the balance never goes
 // negative and ends at zero. The last payment is no balloon (R1-01 was a 2.16 M Kč one)
 // unless the inputs ask for it: a recast to a maturity one or two payments away, a capped
-// or too-low agreed instalment, or a tranche in the last two payments.
+// or too-low agreed instalment, or a tranche in the last two payments. A development
+// loan's first amortizing payment has no amortizing one before it to compare with, so
+// when a prepayment on it repays the loan, its principal is bounded by the balance over
+// the payments left instead.
 import { describe, it, expect } from "vitest";
 import fc from "fast-check";
 import { D, type Decimal } from "../../lib/money";
@@ -279,6 +282,25 @@ function checkEnd(loan: RefLoan, base: string, extra: Extra = {}): void {
   // No balloon unless the inputs ask for one.
   const prev = paying.at(-2);
   if (!prev || prev.month !== last.month - 1) return;
+  // A development loan's first amortizing payment after interest-only ones (ADR 0031,
+  // ADR 0273 §3.9) has no amortizing predecessor to compare with when a prepayment on it
+  // repaid the rest. Its annuity is bounded instead: the principal of the first annuity
+  // payment is at most the balance over the payments left to maturity. Only a recast can
+  // move that maturity before the first amortizing payment (ADR 0273 §3.9).
+  if (
+    loan.completion !== undefined &&
+    prev.principal.isZero() &&
+    last.prepaid.gt(0)
+  ) {
+    if (recasts.length === 0)
+      expect(
+        last.principal
+          .times(contract - lastPayment + 1)
+          .lte(last.principal.plus(last.prepaid).plus(0.01)),
+        "first amortizing principal",
+      ).toBe(true);
+    return;
+  }
   const due = (p: number) => isoOf(edate(block.startDate, p));
   const asked =
     s.eventOutcomes.some(
@@ -611,6 +633,34 @@ describe("#130 R1-07: random loans end at the maturity in force", () => {
     },
     TIMEOUT,
   );
+
+  // The 2026-12-04 nightly (seed 20261204): a development loan, interest-only until its
+  // completion, is repaid by a prepayment on its first amortizing payment. That payment
+  // (103.92 Kč) is the new annuity, not a balloon over the 9.61 Kč interest before it.
+  it("a prepayment repays a development loan on its first amortizing payment", () => {
+    const loan: RefLoan = {
+      start: "2026-06-07",
+      principal: 300000,
+      ratePa: 0.005,
+      instalment: 5064,
+      fixationMonths: 36,
+      termMonths: 264,
+      draws: [{ date: "2028-12-01", amount: 15000 }],
+      completion: "2029-02-01",
+      prepayments: [
+        { date: "2026-07-07", amount: 123826, effect: "lowerInstalment" },
+        { date: "2026-07-07", amount: 168103, effect: "lowerInstalment" },
+        { date: "2029-02-07", amount: 22996, effect: "lowerInstalment" },
+      ],
+    };
+    const rows = run(loan, "2026-06-07").rows;
+    expect(rows[30]?.principal.isZero()).toBe(true);
+    const p32 = rows[31];
+    expect(p32 && paid(p32).toFixed(2)).toBe("103.92");
+    expect(p32?.prepaid.toFixed(2)).toBe("22976.69");
+    expect(lastPaying(rows)).toBe(32);
+    checkEnd(loan, "2026-06-07");
+  });
 
   // R1-01 (#109): a tranche on the payment after an instalment recast was never
   // re-amortized, and the last payment repaid ~2.16 M Kč (ADR 0120).
