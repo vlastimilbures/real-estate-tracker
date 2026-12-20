@@ -221,7 +221,9 @@ real** terms. Everything runs and stays on your Mac.
 
   These folders are readable only by your user (`0700`), and the data, backup and log
   files are `0600`. A log file the app starts mid-session (rotation) is `0644` inside the
-  `0700` folder until the next start. Nothing is encrypted beyond FileVault.
+  `0700` folder until the next start, and on the very first launch the app folder and
+  database keep default permissions until the second start (`~/Library` is already
+  private to your user). Nothing is encrypted beyond FileVault.
   How to back up and recover: [Data safety & recovery](docs/data-safety.md).
 
 Found a vulnerability? Please report it privately — see [SECURITY.md](SECURITY.md).

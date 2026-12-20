@@ -15,7 +15,9 @@ restore goes wrong. For what the figures mean, see
   folder inside it. The full list of locations is in
   [Where the app keeps data](release.md#where-the-app-keeps-data).
 - **Private to your user, not encrypted.** Only your macOS user can read these files. The app
-  does not encrypt them; turn on FileVault to encrypt the disk.
+  does not encrypt them; turn on FileVault to encrypt the disk. On the very first launch the
+  folder and database are created with default permissions and made private at the next
+  launch; `~/Library` is already private to your user, so this exposes nothing.
 
 To open the folder, in Finder choose **Go → Go to Folder…** (⇧⌘G) and paste the path.
 

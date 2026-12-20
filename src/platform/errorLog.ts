@@ -1,4 +1,4 @@
-// The `log_error` command (src-tauri/src/db.rs → tauri-plugin-log): appends one line to
+// The `log_error` command (src-tauri/src/error_log.rs → tauri-plugin-log): appends one line to
 // the app's rotating log file. What the line holds is data/errorLog.ts's business.
 import { call } from "./commands";
 

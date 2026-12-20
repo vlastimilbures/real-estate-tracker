@@ -17,3 +17,10 @@ Options considered for J-16 (Excel export library): (a) keep it if no high advis
 ## Consequences
 
 DR-001 becomes Medium. P5b applies the overrides, re-runs `pnpm audit --prod` and the export tests. `write-excel-file` stays a backlog alternative.
+
+## Note (2026-12-20)
+
+The shipped app loads exceljs through its prebuilt browser bundle (`exceljs.min`, reached
+by the lazy `import("exceljs")` in `src/ui/model/xlsxExport.ts`). That bundle has its
+dependencies baked in, so the `pnpm.overrides` above do not change shipped code. They keep
+the installed tree that `pnpm audit --prod` checks clean.
