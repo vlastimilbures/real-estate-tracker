@@ -4,9 +4,11 @@
 - Date: 2026-12-20
 - Source: the 2026-12 design review (night run 2026-12-20, tracking #744), unit U2: issue
   #772 (findings G8, G9, G10, G30). The owner delegated the decision for the night run.
-- Amends: [0222](0222-kpi-band.md) §1 and §2 (the cell's three rows; the Net worth foot
-  prints its unit once), [0274](0274-sections-current-rule.md) §1.4 and §1.5 (Property
-  detail's section links take one row in a narrow window, as the Guide's),
+- Amends: [0222](0222-kpi-band.md) §1, §2 and §3 (the cell's three rows; the Net worth
+  foot prints its unit once and keeps one row, its cell as wide as that needs),
+  [0274](0274-sections-current-rule.md) §1.4, §1.5 and §1.6 (Property detail's section
+  links take one row in a narrow window, as the Guide's; the clipping check applies from
+  1,100 px),
   [0198](0198-asof-hint-own-row.md) §5 (on Property detail the as-of hint shares the
   picker's row when it fits)
 - Related: [0272](0272-current-rule-likelihood-ui-rounds.md) §3 (a style round shares one
@@ -47,7 +49,9 @@ they share this record (ADR 0272 §3). Later PRs of the round append numbered it
    amount is in M without "Kč" (`fmtM`), the second keeps "M Kč", so the foot stays one
    row at 1280 × 800 in en, cs and ru. The dictionary text `dashboard.stripAssetsDebt` is
    unchanged; only the amount passed in changes. The undrawn note and the real-lens note
-   follow as before. Amends ADR 0222 §2.
+   follow as before and may wrap. The Net worth cell may take the width its one-row
+   assets · debt needs; the other cells share the rest. Amends ADR 0222 §2 and §3 (cells
+   share a group's width equally).
 3. **Property detail's stock figures carry their unit.** Market value, Debt and Equity show
    the full amount in crowns followed by a muted "Kč", in the size and colour of Net cash
    flow's "/mo" (the band's `.unit`). The figure itself is unchanged.

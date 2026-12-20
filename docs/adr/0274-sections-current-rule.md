@@ -14,8 +14,9 @@
   (decision 1), [0225](0225-sweep-round-2.md) (decision 2)
 - Amended by: [0278](0278-code-only-rules-in-current-rule-records.md) (decisions 10 to
   16: the rules only the code stated),
-  [0282](0282-pages-style-round-2026-12.md) (§1.4 and §1.5: Property detail's links take
-  one row in a narrow window, as the Guide's)
+  [0282](0282-pages-style-round-2026-12.md) (§1.4, §1.5 and §1.6: Property detail's
+  links take one row in a narrow window, as the Guide's; the clipping check applies from
+  1,100 px)
 - Related: [0118](0118-data-check.md) (the Data check and its fix links),
   [0119](0119-acquisition-funding.md) §9 (the Acquisition section),
   [0130](0130-interest-saved-refinance.md) §4, [0159](0159-excel-exports-carry-their-context.md),

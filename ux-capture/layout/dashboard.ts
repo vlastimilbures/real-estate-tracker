@@ -57,6 +57,9 @@ export async function expectKpiStrip(ux: Ux, maxHeight = 96) {
               height: tile.getBoundingClientRect().height,
               label: fits(":scope > .label"),
               value: fits(":scope > .value"),
+              foot: tile.querySelector(":scope > .foot")
+                ? fits(":scope > .foot")
+                : true,
             };
           }),
         };
@@ -88,6 +91,7 @@ export async function expectKpiStrip(ux: Ux, maxHeight = 96) {
     for (const t of g.tiles) {
       expect(t.label, `label "${t.text}" on one line`).toBe(true);
       expect(t.value, `value of "${t.text}" not cut off`).toBe(true);
+      expect(t.foot, `foot of "${t.text}" not cut off`).toBe(true);
       if (wide)
         expect(t.height, `"${t.text}" cell height`).toBeLessThanOrEqual(
           maxHeight,
@@ -239,12 +243,13 @@ export async function expectFinancingTimeline(
   }
 }
 
-/** The Dashboard band's Net worth foot, assets · debt, on one row (ADR 0282 §2). */
+/** The Dashboard band's Net worth foot, assets · debt, on one row (ADR 0282 §2); the
+ *  undrawn and real-lens notes after it may wrap. */
 export async function expectNetWorthFootOneRow(ux: Ux) {
   const foot = ux.page
     .getByTestId("kpi-networth")
     .locator("xpath=..")
-    .locator(":scope > .foot");
+    .locator(":scope > .foot > .foot-row");
   const lines = await foot.evaluate((el) => {
     const r = document.createRange();
     r.selectNodeContents(el);

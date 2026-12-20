@@ -105,7 +105,7 @@ export const propertyDetailScreens: Screen[] = [
   ),
   defineScreen(
     "20b-property-detail-asof-5y",
-    "Property detail at +5y: the as-of hint is one row under the picker, which does not move (ADR 0198)",
+    "Property detail at +5y: the as-of hint beside the picker when it fits, else under it; the picker does not move (ADR 0198, 0282 §4)",
     async (ux) => {
       await boot(ux.page);
       await openFirstProperty(ux);

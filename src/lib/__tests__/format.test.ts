@@ -61,6 +61,11 @@ describe("fmtM", () => {
     expect(fmtM(29_012_345)).toBe("29,0 M");
     expect(fmtM(-127_030.8)).toBe("−0,1 M");
   });
+  it("zero, under a million and thousands of millions", () => {
+    expect(fmtM(0)).toBe("0,0 M");
+    expect(fmtM(450_000)).toBe("0,5 M");
+    expect(fmtM(1_234_567_890)).toBe("1 234,6 M");
+  });
 });
 
 describe("fmtPp", () => {

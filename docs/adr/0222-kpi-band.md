@@ -8,8 +8,9 @@
 - Amends: [0200](0200-dashboard-kpi-strip.md) §1, §2 and §4 (six boxed tiles become one band in two
   groups; the basis and the horizon are named in the group captions),
   [0215](0215-property-detail-top.md) §3 (Property detail's tiles take the band look)
-- Amended by: [0282](0282-pages-style-round-2026-12.md) (§1 and §2: three rows, feet on one
-  line; the Net worth foot prints its unit once)
+- Amended by: [0282](0282-pages-style-round-2026-12.md) (§1, §2 and §3: three rows, feet on
+  one line; the Net worth foot prints its unit once and keeps one row, its cell as wide as
+  that needs)
 - Related: [0088](0088-asof-basis-labels.md) (the basis words and the horizon year, now in
   the captions), [0208](0208-key-figures-grouped.md) (the tiles' exact values, kept),
   [0169](0169-development-drawn-debt-display.md) (the undrawn note, kept),
