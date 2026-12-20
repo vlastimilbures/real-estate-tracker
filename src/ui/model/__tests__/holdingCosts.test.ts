@@ -3,6 +3,7 @@
 import { describe, it, expect } from "vitest";
 import { money, rate, type HoldingCost } from "../../../engine";
 import { assumptions } from "../../../engine/__tests__/support/seed";
+import { getDict } from "../../../i18n";
 import { en } from "../../../i18n/en";
 import { holdingCostsView } from "../holdingCosts";
 
@@ -83,4 +84,23 @@ describe("holdingCostsView (ADR 0207 §1)", () => {
     expect(v.every((r) => r.isDefault)).toBe(true);
     expect(v[0].value).toBe(defaults.propertyTaxYr);
   });
+});
+
+describe("the holding costs' read view in every language", () => {
+  // prettier-ignore
+  const LABELS = {
+    en: ["Property tax /yr", "Insurance /yr", "SVJ /mo", "Other /yr", "Management (% of collected rent)", "Maintenance (% of contracted rent)"],
+    cs: ["Daň z nemovitých věcí /rok", "Pojištění /rok", "SVJ /měs", "Ostatní /rok", "Správa (% z vybraného nájmu)", "Údržba (% ze sjednaného nájmu)"],
+    ru: ["Налог на недвижимость /год", "Страховка /год", "SVJ /мес", "Прочее /год", "Управление (% от собранной аренды)", "Обслуживание (% от договорной аренды)"],
+  } as const;
+  const KINDS = ["money", "money", "money", "money", "pct", "pct"];
+
+  it.each(["en", "cs", "ru"] as const)(
+    "%s: each field's label and kind",
+    (lang) => {
+      const rows = holdingCostsView(undefined, defaults, getDict(lang));
+      expect(rows.map((r) => r.label)).toEqual(LABELS[lang]);
+      expect(rows.map((r) => r.kind)).toEqual(KINDS);
+    },
+  );
 });

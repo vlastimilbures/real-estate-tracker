@@ -137,3 +137,68 @@ describe("changeText", () => {
       );
   });
 });
+
+// Every column an update can change, with a before and an after (the row keys,
+// valid_from and start_date, never differ on a matched row): text as typed, a yes/no in
+// the user's language, dates as dd.mm.yyyy, money and rates by their column, and other
+// numbers as typed.
+const NUMBERS: [string | null, string | null][] = [
+  ["0.0512", "0.05124"],
+  ["1250000", null],
+  ["1250000.4", "1250000.45"],
+];
+const DATES: [string | null, string | null][] = [
+  ["2026-01-01", "2027-02-03"],
+  [null, "2027-02-03"],
+];
+/** NUMBERS in a money column. Two sides that read the same in whole Kč are shown to the
+ *  haléř, and as stored when even that reads the same (ADR 0185 §4). */
+const MONEY = [
+  "0.0512 → 0.05124",
+  "1 250 000 Kč → —",
+  "1 250 000,40 Kč → 1 250 000,45 Kč",
+];
+/** NUMBERS in a rate column: two sides that read the same are shown to four decimals. */
+const RATE = [
+  "5,1200 % → 5,1240 %",
+  "125 000 000,00 % → —",
+  "125 000 040,00 % → 125 000 045,00 %",
+];
+
+describe("the import preview's change text", () => {
+  // prettier-ignore
+  const CHANGES: [string, [string | null, string | null][], string[]][] = [
+    ["name", [["Byt A", "Byt B"]], ["Byt A → Byt B"]],
+    ["address", [[null, "Praha"]], ["— → Praha"]],
+    ["type", [["2+kk", "3+kk"]], ["2+kk → 3+kk"]],
+    ["size_m2", NUMBERS, ["0.0512 → 0.05124", "1250000 → —", "1250000.4 → 1250000.45"]],
+    ["garage", [["0", "1"]], ["@garage"]],
+    ["purchase_date", DATES, ["01.01.2026 → 03.02.2027", "— → 03.02.2027"]],
+    ["purchase_price", NUMBERS, MONEY],
+    ["appreciation_override_pa", NUMBERS, RATE],
+    ["rent_index_override_pa", NUMBERS, RATE],
+    ["own_cash", NUMBERS, MONEY],
+    ["transaction_costs", NUMBERS, MONEY],
+    ["initial_works", NUMBERS, MONEY],
+    ["valid_to", DATES, ["01.01.2026 → 03.02.2027", "— → 03.02.2027"]],
+    ["market_value", NUMBERS, MONEY],
+    ["end_date", DATES, ["01.01.2026 → 03.02.2027", "— → 03.02.2027"]],
+    ["monthly_rent", NUMBERS, MONEY],
+    ["initial_principal", NUMBERS, MONEY],
+    ["fixation_years", NUMBERS, ["0.0512 → 0.05124", "1250000 → —", "1250000.4 → 1250000.45"]],
+    ["interest_rate_pa", NUMBERS, RATE],
+    ["monthly_instalment", NUMBERS, MONEY],
+    ["loan_term_years", NUMBERS, ["0.0512 → 0.05124", "1250000 → —", "1250000.4 → 1250000.45"]],
+    ["contract_maturity_date", DATES, ["01.01.2026 → 03.02.2027", "— → 03.02.2027"]],
+  ];
+  const GARAGE = { en: "No → Yes", cs: "Ne → Ano", ru: "Нет → Да" } as const;
+
+  it.each(["en", "cs", "ru"] as const)("%s", (lang) => {
+    const t = getDict(lang);
+    for (const [field, pairs, expected] of CHANGES)
+      expect(
+        pairs.map(([before, after]) => changeText(t, { field, before, after })),
+        field,
+      ).toEqual(expected.map((e) => (e === "@garage" ? GARAGE[lang] : e)));
+  });
+});
