@@ -1,6 +1,8 @@
 # 0096. CSV import preview: adds and updates before importing
 
 - Status: Accepted
+- Superseded in part by: [0290](0290-import-overwrite-preview-table.md) (§3: an update's
+  changes as a table; §4: the confirm's layout and its overwrite button's text)
 - Date: 2026-10-03
 - Source: issue #34 (pre-release review 2026-10, finding A10 and §6 "import dry run with
   separate additions and updates")

@@ -56,7 +56,8 @@
 }
 
 /* CSV import preview and report (ADR 0096): one block per file, records in a
-   disclosure list, an update's changed columns under its name. */
+   disclosure list without bullets, an update's changed columns as a Field / Current / New
+   table under its name (ADR 0290). */
 .import-summary {
   display: grid;
   gap: var(--s3);
@@ -71,12 +72,49 @@
   margin-left: var(--s2);
 }
 .import-summary ul {
+  list-style: none;
   margin: var(--s2) 0 0;
-  padding-left: var(--s4);
+  padding: 0;
+  display: grid;
+  gap: var(--s1);
 }
 .import-summary .changes {
   color: var(--ink-soft);
+  margin-top: var(--s1);
+  padding-left: var(--s4);
 }
 .import-summary .link-button {
   text-decoration: underline;
+}
+.import-updates {
+  display: grid;
+  gap: var(--s4);
+  margin-top: var(--s2);
+}
+/* As wide as its values, not the panel: Current and New sit next to their field. */
+table.data.import-changes {
+  width: auto;
+  min-width: min(100%, 36rem);
+}
+.import-changes caption {
+  caption-side: top;
+  text-align: left;
+  font-weight: 600;
+  padding-bottom: var(--s2);
+}
+.import-changes tbody th {
+  text-align: left;
+  font-weight: 400;
+  padding: var(--s-10px) var(--s3);
+  border-bottom: 1px solid var(--hairline);
+}
+.import-key {
+  color: var(--ink-soft);
+  font-size: var(--fs-12);
+  margin-left: var(--s1);
+}
+/* The overwrite confirm in Import's place: one bar (ADR 0290 §3). */
+.import-confirm {
+  border-top: none;
+  border-radius: var(--r-md);
 }

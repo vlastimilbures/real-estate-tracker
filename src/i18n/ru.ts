@@ -995,6 +995,8 @@ export const ru: Dictionary = {
     colRow: "Строка",
     colField: "Поле",
     colError: "Ошибка",
+    colCurrent: "Текущее значение",
+    colNew: "Новое значение",
     importTitle: "Импорт",
     fixErrors: "Исправьте все ошибки выше перед импортом.",
     importSelected: "Импортировать выбранные файлы",
@@ -1009,8 +1011,8 @@ export const ru: Dictionary = {
     importScope: (total, added, updated) =>
       `Импортировать ${total} ${ruPlural(total, ["запись", "записи", "записей"])} (новых: ${added}, обновлений: ${updated})`,
     nothingToImport: "Все записи в этих файлах уже актуальны.",
-    confirmOverwrite: (n) =>
-      `Перезаписать ${n} ${ruPlural(n, ["существующую запись", "существующие записи", "существующих записей"])}`,
+    confirmOverwrite: (n, total) =>
+      `Перезаписать ${n} и импортировать ${total} ${ruPlural(total, ["запись", "записи", "записей"])}`,
     confirmOverwriteMsg: (n) =>
       `Импорт изменит ${n} ${ruPlural(n, ["существующую запись", "существующие записи", "существующих записей"])}. Проверьте изменения выше.`,
     confirmReplaceMsg: (n) =>

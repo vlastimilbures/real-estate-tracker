@@ -180,7 +180,7 @@ describe("Import and stored loan events (ADR 0160)", () => {
     expect(screen.getByText(p.confirmOverwriteMsg(1))).toBeTruthy();
     expect(screen.getByText(p.confirmReplaceMsg(1))).toBeTruthy();
     expect(
-      screen.getByRole("button", { name: p.confirmOverwrite(1) }),
+      screen.getByRole("button", { name: p.confirmOverwrite(1, 2) }),
     ).toBeTruthy();
     expect(screen.queryByRole("button", { name: p.confirmReplace })).toBeNull();
   });

@@ -110,7 +110,7 @@ async function startImport(withUpdate = false) {
   );
   if (withUpdate)
     await userEvent.click(
-      screen.getByRole("button", { name: p.confirmOverwrite(1) }),
+      screen.getByRole("button", { name: p.confirmOverwrite(1, 2) }),
     );
   expect(importButton()).toHaveProperty("disabled", true);
   // The focus fixup for the disabled button (or the confirm that left), fired now.

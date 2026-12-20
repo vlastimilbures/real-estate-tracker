@@ -990,6 +990,8 @@ export const cs: Dictionary = {
     colRow: "Řádek",
     colField: "Pole",
     colError: "Chyba",
+    colCurrent: "Současná hodnota",
+    colNew: "Nová hodnota",
     importTitle: "Import",
     fixErrors: "Před importem opravte všechny chyby výše.",
     importSelected: "Importovat vybrané soubory",
@@ -1004,8 +1006,8 @@ export const cs: Dictionary = {
     importScope: (total, added, updated) =>
       `Importovat ${total} ${csPlural(total, ["záznam", "záznamy", "záznamů"])} (${added} ${csPlural(added, ["nový", "nové", "nových"])}, ${updated} ${csPlural(updated, ["aktualizace", "aktualizace", "aktualizací"])})`,
     nothingToImport: "Všechny záznamy v těchto souborech jsou už aktuální.",
-    confirmOverwrite: (n) =>
-      `Přepsat ${n} ${csPlural(n, ["existující záznam", "existující záznamy", "existujících záznamů"])}`,
+    confirmOverwrite: (n, total) =>
+      `Přepsat ${n} a importovat ${total} ${csPlural(total, ["záznam", "záznamy", "záznamů"])}`,
     confirmOverwriteMsg: (n) =>
       `Import změní ${n} ${csPlural(n, ["existující záznam", "existující záznamy", "existujících záznamů"])}. Zkontrolujte změny výše.`,
     confirmReplaceMsg: (n) =>

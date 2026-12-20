@@ -84,7 +84,7 @@ export const importScreens: Screen[] = [
         .click();
       await expect(
         ux.page.getByRole("button", {
-          name: ux.t.importPage.confirmOverwrite(1),
+          name: ux.t.importPage.confirmOverwrite(1, 2),
         }),
       ).toBeVisible();
       await ux.capture();

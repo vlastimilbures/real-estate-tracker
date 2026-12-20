@@ -152,14 +152,56 @@ function showExact(field: string, v: string | null): string {
   return v;
 }
 
-/** `before → after`, each value formatted for its column. When both sides would read the
- *  same, both at full precision, and as stored when even that reads the same (ADR 0185 §4). */
-export function changeText(t: Dictionary, change: FieldChange): string {
+/** A changed cell's Current and New text, each formatted for its column. When both sides
+ *  would read the same, both at full precision, and as stored when even that reads the
+ *  same (ADR 0185 §4). */
+export function changeValues(
+  t: Dictionary,
+  change: FieldChange,
+): { before: string; after: string } {
   const { field, before, after } = change;
   const shown = (f: string, v: string | null) => showValue(t, f, v);
   const show =
     [shown, showExact, (_: string, v: string | null) => v ?? EMPTY].find(
       (f) => f(field, before) !== f(field, after),
     ) ?? shown;
-  return `${show(field, before)} → ${show(field, after)}`;
+  return { before: show(field, before), after: show(field, after) };
+}
+
+type LabelDict = Pick<Dictionary, "propertyForm" | "propertyDetail">;
+
+/** Each CSV column's label in the record forms (ADR 0290 §1). */
+const LABELS = new Map<string, (t: LabelDict) => string>(
+  Object.entries({
+    name: (t) => t.propertyForm.name,
+    address: (t) => t.propertyForm.address,
+    type: (t) => t.propertyForm.type,
+    size_m2: (t) => t.propertyForm.size,
+    garage: (t) => t.propertyForm.garage,
+    purchase_date: (t) => t.propertyForm.purchaseDate,
+    purchase_price: (t) => t.propertyForm.purchasePrice,
+    appreciation_override_pa: (t) => t.propertyForm.appreciationOverride,
+    rent_index_override_pa: (t) => t.propertyForm.rentIndexOverride,
+    own_cash: (t) => t.propertyForm.ownCash,
+    transaction_costs: (t) => t.propertyForm.transactionCosts,
+    initial_works: (t) => t.propertyForm.initialWorks,
+    valid_from: (t) => t.propertyDetail.fieldValidFrom,
+    valid_to: (t) => t.propertyDetail.fieldValidTo,
+    market_value: (t) => t.propertyDetail.fieldMarketValue,
+    start_date: (t) => t.propertyDetail.fieldStartDate,
+    end_date: (t) => t.propertyDetail.fieldEndDate,
+    monthly_rent: (t) => t.propertyDetail.fieldMonthlyRent,
+    initial_principal: (t) => t.propertyDetail.fieldInitialPrincipal,
+    fixation_years: (t) => t.propertyDetail.fieldFixationYears,
+    interest_rate_pa: (t) => t.propertyDetail.fieldInterestRate,
+    monthly_instalment: (t) => t.propertyDetail.fieldMonthlyInstalment,
+    loan_term_years: (t) => t.propertyDetail.fieldLoanTermYears,
+    contract_maturity_date: (t: LabelDict) =>
+      t.propertyDetail.fieldContractMaturity,
+  } satisfies Record<string, (t: LabelDict) => string>),
+);
+
+/** A CSV column named as its record form names it; the column itself when no form does. */
+export function fieldLabel(t: LabelDict, field: string): string {
+  return LABELS.get(field)?.(t) ?? field;
 }

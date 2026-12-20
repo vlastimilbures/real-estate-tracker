@@ -158,7 +158,14 @@ describe("Import preview (ADR 0096)", () => {
     const { container } = renderWithPortfolio(<Import />, { route: "import" });
     await choosePropertiesFile(container);
 
-    expect(await screen.findByText("Lipova 5 → Lipova 7")).toBeTruthy();
+    // ADR 0290 §1: the change as a Field / Current / New row.
+    const changes = await screen.findByRole("table", { name: "Byt Lipova" });
+    const [, row] = within(changes).getAllByRole("row");
+    expect(
+      within(row!)
+        .getAllByRole("cell")
+        .map((c) => c.textContent),
+    ).toEqual(["Lipova 5", "Lipova 7"]);
     await userEvent.click(
       await screen.findByRole("button", { name: p.importScope(2, 1, 1) }),
     );
@@ -166,7 +173,7 @@ describe("Import preview (ADR 0096)", () => {
     expect(importCsv).not.toHaveBeenCalled();
 
     await userEvent.click(
-      screen.getByRole("button", { name: p.confirmOverwrite(1) }),
+      screen.getByRole("button", { name: p.confirmOverwrite(1, 2) }),
     );
     await waitFor(() => expect(importCsv).toHaveBeenCalledTimes(1));
     // The import is sent the chosen rows only and builds its own plan (ADR 0229).

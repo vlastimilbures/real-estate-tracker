@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import {
-  changeText,
+  changeValues,
+  fieldLabel,
   groupByFile,
   importCounts,
   itemLabel,
@@ -75,66 +76,119 @@ describe("itemLabel", () => {
   });
 });
 
-describe("changeText", () => {
+const pair = (before: string, after: string) => ({ before, after });
+
+describe("fieldLabel (ADR 0290 §1)", () => {
+  it("names a changed column by its form label in the UI language", () => {
+    expect(fieldLabel(en, "purchase_price")).toBe(
+      en.propertyForm.purchasePrice,
+    );
+    const cs = getDict("cs");
+    expect(fieldLabel(cs, "purchase_price")).toBe(
+      cs.propertyForm.purchasePrice,
+    );
+    expect(fieldLabel(en, "size_m2")).toBe(en.propertyForm.size);
+    expect(fieldLabel(en, "market_value")).toBe(
+      en.propertyDetail.fieldMarketValue,
+    );
+    expect(fieldLabel(en, "end_date")).toBe(en.propertyDetail.fieldEndDate);
+    expect(fieldLabel(en, "interest_rate_pa")).toBe(
+      en.propertyDetail.fieldInterestRate,
+    );
+    expect(fieldLabel(en, "contract_maturity_date")).toBe(
+      en.propertyDetail.fieldContractMaturity,
+    );
+  });
+
+  it("has a label for every column an update can change", () => {
+    const columns = [
+      ...["address", "type", "size_m2", "garage", "purchase_date"],
+      ...[
+        "purchase_price",
+        "appreciation_override_pa",
+        "rent_index_override_pa",
+      ],
+      ...["own_cash", "transaction_costs", "initial_works", "valid_to"],
+      ...["market_value", "end_date", "monthly_rent", "initial_principal"],
+      ...["fixation_years", "interest_rate_pa", "monthly_instalment"],
+      ...["loan_term_years", "contract_maturity_date"],
+    ];
+    for (const lang of ["en", "cs", "ru"] as const) {
+      const t = getDict(lang);
+      for (const c of columns) expect(fieldLabel(t, c), c).not.toBe(c);
+    }
+  });
+
+  it("falls back to the column's own name for a column it does not know", () => {
+    expect(fieldLabel(en, "no_such_column")).toBe("no_such_column");
+  });
+});
+
+describe("changeValues", () => {
   it("formats money, rates, dates, flags and empty values for display", () => {
     expect(
-      changeText(en, {
+      changeValues(en, {
         field: "purchase_price",
         before: "5000000",
         after: "5100000",
       }),
-    ).toBe(`${fmtCzk("5000000")} → ${fmtCzk("5100000")}`);
+    ).toEqual(pair(fmtCzk("5000000"), fmtCzk("5100000")));
     expect(
-      changeText(en, {
+      changeValues(en, {
         field: "interest_rate_pa",
         before: "0.0169",
         after: "0.0199",
       }),
-    ).toBe(`${fmtPct("0.0169", 2)} → ${fmtPct("0.0199", 2)}`);
+    ).toEqual(pair(fmtPct("0.0169", 2), fmtPct("0.0199", 2)));
     expect(
-      changeText(en, { field: "end_date", before: null, after: "2026-08-31" }),
-    ).toBe("— → 31.08.2026");
-    expect(changeText(en, { field: "garage", before: "0", after: "1" })).toBe(
-      "No → Yes",
-    );
-    expect(changeText(en, { field: "address", before: "A", after: null })).toBe(
-      "A → —",
-    );
+      changeValues(en, {
+        field: "end_date",
+        before: null,
+        after: "2026-08-31",
+      }),
+    ).toEqual(pair("—", "31.08.2026"));
+    expect(
+      changeValues(en, { field: "garage", before: "0", after: "1" }),
+    ).toEqual(pair("No", "Yes"));
+    expect(
+      changeValues(en, { field: "address", before: "A", after: null }),
+    ).toEqual(pair("A", "—"));
   });
 
   // ADR 0185 §4: a change must not read as "7 908 Kč → 7 908 Kč".
   it("shows both sides at full precision when they format alike", () => {
+    const instalment = changeValues(en, {
+      field: "monthly_instalment",
+      before: "7908",
+      after: "7908.4",
+    });
     expect(
-      changeText(en, {
-        field: "monthly_instalment",
-        before: "7908",
-        after: "7908.4",
-      }).replace(/\s/g, " "),
-    ).toBe("7 908,00 Kč → 7 908,40 Kč");
+      [instalment.before, instalment.after].map((v) => v.replace(/\s/g, " ")),
+    ).toEqual(["7 908,00 Kč", "7 908,40 Kč"]);
     expect(
-      changeText(en, {
+      changeValues(en, {
         field: "interest_rate_pa",
         before: "0.0169",
         after: "0.01694",
       }),
-    ).toBe(`${fmtPct("0.0169", 4)} → ${fmtPct("0.01694", 4)}`);
+    ).toEqual(pair(fmtPct("0.0169", 4), fmtPct("0.01694", 4)));
   });
 
   it("falls back to the stored text when even that precision reads the same", () => {
     expect(
-      changeText(en, {
+      changeValues(en, {
         field: "monthly_instalment",
         before: "7908",
         after: "7908.004",
       }),
-    ).toBe("7908 → 7908.004");
+    ).toEqual(pair("7908", "7908.004"));
   });
 
   it("formats the funding amounts as money (ADR 0119 §8)", () => {
     for (const field of ["own_cash", "transaction_costs", "initial_works"])
-      expect(changeText(en, { field, before: null, after: "850000" })).toBe(
-        `— → ${fmtCzk("850000")}`,
-      );
+      expect(
+        changeValues(en, { field, before: null, after: "850000" }),
+      ).toEqual(pair("—", fmtCzk("850000")));
   });
 });
 
@@ -197,7 +251,11 @@ describe("the import preview's change text", () => {
     const t = getDict(lang);
     for (const [field, pairs, expected] of CHANGES)
       expect(
-        pairs.map(([before, after]) => changeText(t, { field, before, after })),
+        // The Current and New cells, pinned as one "before → after" line (ADR 0290).
+        pairs.map(([before, after]) => {
+          const v = changeValues(t, { field, before, after });
+          return `${v.before} → ${v.after}`;
+        }),
         field,
       ).toEqual(expected.map((e) => (e === "@garage" ? GARAGE[lang] : e)));
   });

@@ -1086,6 +1086,9 @@ export const en = {
     colRow: "Row",
     colField: "Field",
     colError: "Error",
+    // ADR 0290 §1: an update's changes table.
+    colCurrent: "Current",
+    colNew: "New",
     importTitle: "Import",
     fixErrors: "Fix all errors above before importing.",
     importSelected: "Import selected files",
@@ -1100,8 +1103,9 @@ export const en = {
     importScope: (total: number, added: number, updated: number) =>
       `Import ${total} ${enPlural(total, ["record", "records"])} (${added} new, ${updated} ${enPlural(updated, ["update", "updates"])})`,
     nothingToImport: "Every record in these files is already up to date.",
-    confirmOverwrite: (n: number) =>
-      `Overwrite ${n} existing ${enPlural(n, ["record", "records"])}`,
+    // ADR 0290 §3: the confirm's one danger button, with both counts.
+    confirmOverwrite: (n: number, total: number) =>
+      `Overwrite ${n} and import ${total} ${enPlural(total, ["record", "records"])}`,
     confirmOverwriteMsg: (n: number) =>
       `This import changes ${n} existing ${enPlural(n, ["record", "records"])}. Review the changes above.`,
     // ADR 0160: loan events stored on a mortgage block (set in the mortgage form).
