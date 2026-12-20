@@ -3,7 +3,8 @@
 - Status: Accepted (owner-delegated, night run 2026-12-20; owner review pending)
 - Date: 2026-12-20
 - Source: the 2026-12 design review (night run 2026-12-20, tracking #744), unit U2: issue
-  #772 (findings G8, G9, G10, G30). The owner delegated the decision for the night run.
+  #772 (findings G8, G9, G10, G30); unit U4: issue #780 (G34, G35; item 6). The
+  owner delegated the decision for the night run.
 - Amends: [0222](0222-kpi-band.md) §1, §2 and §3 (the cell's three rows; the Net worth
   foot prints its unit once and keeps one row, its cell as wide as that needs),
   [0274](0274-sections-current-rule.md) §1.4, §1.5 and §1.6 (Property detail's section
@@ -13,7 +14,9 @@
   picker's row when it fits)
 - Related: [0272](0272-current-rule-likelihood-ui-rounds.md) §3 (a style round shares one
   record), [0215](0215-property-detail-top.md) §3 (Property detail's tiles and as-of
-  picker), [0158](0158-layouts-hold-in-czech-and-russian.md) (section navs wrap; its section-nav
+  picker), [0097](0097-compare-delta-view.md) and [0178](0178-display-follows-rounded-value.md)
+  (the Δ vs Base view; its zero follows the printed text, item 6),
+  [0158](0158-layouts-hold-in-czech-and-russian.md) (section navs wrap; its section-nav
   part is now 0274's), [0225](0225-sweep-round-2.md) §2 (the Guide's one row)
 - Topic: Layout: pages style round
 - Trigger: n/a (layout and styling; adds no handling)
@@ -66,6 +69,16 @@ they share this record (ADR 0272 §3). Later PRs of the round append numbered it
    they wrap as before and every link is in view. Amends ADR 0274 §1.4 ("Property detail
    wraps at every width") and §1.5, which now cover both pages; §1.6's clipping check
    applies at 1,100 px and wider.
+6. **Scenario compare: a zero Δ reads faint.** In the Δ vs Base view, a cell whose
+   printed text is the formatted zero (`0,0 M Kč`, `0,00x`, `0,0 pp`, `0y`) is set in
+   `--ink-faint`; a difference that rounds to zero counts, as its sign does (ADR 0178). The
+   text does not change. The model flags the cell beside its text; the page only adds the
+   class. On a hovered row the cell takes `--ink-soft`: `--ink-faint` over the hover wash is
+   3.81:1 in the dark theme, under 4.5:1 (plain rows: 4.98:1 light, 4.55:1 dark; hovered
+   with `--ink-soft`: 4.92:1 light, 5.27:1 dark). A dash (Base's column, a missing value)
+   and a non-zero difference keep the ink. No good/bad colour: which direction is good
+   differs per row. The Values view, its Δ net worth row included, and the Excel export
+   are unchanged. Source: issue #780 (unit U4, finding G34).
 
 ## Consequences
 
@@ -76,3 +89,6 @@ they share this record (ADR 0272 §3). Later PRs of the round append numbered it
   link clear of the fade (`20-property-detail`, `27-property-section-nav-focus` at `min`).
 - Component tests pin the `Kč` unit of the three stock figures, the `one-row` class on
   Property detail's section nav and the one "Kč" at the end of the Net worth foot.
+- Item 6: `compare.test.ts` pins the zero flag (a zero, a rounded zero, not a dash or a
+  non-zero value); the page test pins the `ct-zero` class and unchanged text;
+  `contrast.test.ts` keeps both inks at 4.5:1 on a plain and a hovered row in both themes.

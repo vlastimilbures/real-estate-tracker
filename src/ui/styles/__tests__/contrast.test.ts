@@ -139,6 +139,18 @@ describe.each([
   it("faint text on the surface", () => {
     expect(ratio(t("--ink-faint"), surface)).toBeGreaterThanOrEqual(AA);
   });
+
+  // ADR 0282 §6: a zero Δ cell is faint on a plain row and a step darker on a hovered
+  // one, where --ink-faint falls under AA in the dark theme.
+  it("a zero Δ cell on a plain and a hovered row", () => {
+    expect(ruleColour(".compare-table td.ct-zero")).toBe("--ink-faint");
+    expect(
+      ratio(t(ruleColour(".compare-table td.ct-zero")), surface),
+    ).toBeGreaterThanOrEqual(AA);
+    expect(
+      ratio(t(ruleColour(".compare-table tr:hover td.ct-zero")), hovered),
+    ).toBeGreaterThanOrEqual(AA);
+  });
 });
 
 // ADR 0195 §5 (#373): a health marker is a graphic that carries meaning, so each band's

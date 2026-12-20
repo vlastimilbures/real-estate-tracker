@@ -391,6 +391,66 @@ describe("Δ vs Base view (ADR 0097)", () => {
     );
   });
 
+  // ADR 0282 §6: a Δ cell that prints the formatted zero is flagged, so the page can
+  // set it faint. The flag follows the printed text, as the sign does (ADR 0178).
+  describe("the zero flag", () => {
+    const zero = (label: string, r: CompareResult, b = base) =>
+      row(label, "nominal", b).zero?.(r) ?? false;
+
+    it("flags a zero and not a non-zero value", () => {
+      expect(row(sc.kpiStartingEquity).fmt(shocked)).toBe("0,0 M Kč");
+      expect(zero(sc.kpiStartingEquity, shocked)).toBe(true);
+      expect(row(sc.kpiNetWorthMultiple).fmt(shocked)).toBe("0,00x");
+      expect(zero(sc.kpiNetWorthMultiple, shocked)).toBe(true);
+      expect(row(sc.kpiCagrNominal).fmt(shocked)).toBe(`0,0 ${sc.ppSuffix}`);
+      expect(zero(sc.kpiCagrNominal, shocked)).toBe(true);
+      expect(row(sc.kpiDebtFreeYear).fmt(shocked)).toBe("0y");
+      expect(zero(sc.kpiDebtFreeYear, shocked)).toBe(true);
+      expect(zero(sc.kpiStartingEquity, crash)).toBe(false);
+      expect(zero(sc.kpiNetWorthMultiple, crash)).toBe(false);
+      expect(zero(sc.kpiCagrNominal, crash)).toBe(false);
+      expect(zero(sc.kpiFirstCfPositiveYear, rateShock)).toBe(false);
+    });
+
+    it("does not flag a dash: the Base column or a missing value", () => {
+      for (const r of rowsOf()) expect(r.zero?.(base) ?? false).toBe(false);
+      const noIrr: CompareResult = {
+        ...base,
+        id: "noirr",
+        kpis: { ...base.kpis, leveredIrrNominal: null, debtFreeYear: null },
+      };
+      expect(row(sc.kpiLeveredIrrNominal).fmt(noIrr)).toBe("—");
+      expect(zero(sc.kpiLeveredIrrNominal, noIrr)).toBe(false);
+      expect(zero(sc.kpiDebtFreeYear, noIrr)).toBe(false);
+      expect(zero(sc.kpiLeveredIrrNominal, crash, noIrr)).toBe(false);
+      expect(zero(sc.kpiDebtFreeYear, crash, noIrr)).toBe(false);
+    });
+
+    it("flags a difference that rounds to the formatted zero, either way", () => {
+      const off = (id: string, cf: number): CompareResult => ({
+        ...base,
+        id,
+        kpis: {
+          ...base.kpis,
+          cumulativeNetCashFlow: base.kpis.cumulativeNetCashFlow.plus(cf),
+        },
+      });
+      expect(zero(sc.kpiCumulativeCashToOwner, off("up", 20_000))).toBe(true);
+      expect(zero(sc.kpiCumulativeCashToOwner, off("down", -20_000))).toBe(
+        true,
+      );
+      expect(zero(sc.kpiCumulativeCashToOwner, off("more", 200_000))).toBe(
+        false,
+      );
+    });
+
+    it("the Values view flags nothing", () => {
+      for (const r of compareKpiRows(en, "nominal", base, "values"))
+        for (const c of [base, crash, shocked])
+          expect(r.zero?.(c) ?? false).toBe(false);
+    });
+  });
+
   it("keeps the rebased-returns marks", () => {
     const marked = rowsOf()
       .filter((k) => k.mark?.(crash))

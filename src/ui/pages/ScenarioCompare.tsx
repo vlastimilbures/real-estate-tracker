@@ -149,6 +149,7 @@ export function ScenarioCompareView({
                     text: row.fmt(r),
                     note: row.note?.(r),
                     describedBy: row.mark?.(r) ? footnoteId : undefined,
+                    zero: row.zero?.(r) ?? false,
                   }))}
                 />
               ))}
@@ -243,6 +244,8 @@ function ComparisonRow({
     note: string | undefined;
     /** The footnote id when the cell is marked (ADR 0089). */
     describedBy: string | undefined;
+    /** The Δ cell prints the formatted zero (ADR 0282 §6). */
+    zero: boolean;
   }[];
 }) {
   return (
@@ -251,7 +254,12 @@ function ComparisonRow({
         {label}
       </th>
       {cells.map((c, i) => (
-        <td key={i} title={c.note} aria-describedby={c.describedBy}>
+        <td
+          key={i}
+          className={c.zero ? "ct-zero" : undefined}
+          title={c.note}
+          aria-describedby={c.describedBy}
+        >
           {c.text}
           {c.describedBy && (
             <sup className="ct-mark" aria-hidden="true">

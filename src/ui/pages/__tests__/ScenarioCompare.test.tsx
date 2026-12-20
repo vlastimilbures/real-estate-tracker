@@ -202,6 +202,33 @@ describe("the Values / Δ vs Base toggle", () => {
   });
 });
 
+// ADR 0282 §6: a Δ cell that prints the formatted zero is faint; its text is unchanged.
+// The flag is the model's (compare.test.ts); the class is how the page shows it.
+describe("faint zero deltas", () => {
+  it("sets the zero cells faint and leaves the others and the Base dashes alone", async () => {
+    const shocked = compareResult("shock", "Inflation shock", {
+      inflationShock: { deltaPa: rate("0.06"), durationYears: 3 },
+    });
+    results = [base, crash, shocked];
+    render(<ScenarioCompareView selected={[]} />);
+    const faint = (label: string) =>
+      cellsOf(label).map((c) => c.classList.contains("ct-zero"));
+    expect(faint(sc.kpiNetWorthNominal)).toEqual([false, false, false]);
+
+    await userEvent.click(
+      screen.getByRole("button", { name: sc.viewDeltaVsBase }),
+    );
+    expect(textsOf(sc.kpiNetWorthNominal)).toEqual([
+      "—",
+      "−18,6 M Kč",
+      "0,0 M Kč",
+    ]);
+    expect(faint(sc.kpiNetWorthNominal)).toEqual([false, false, true]);
+    expect(textsOf(sc.kpiDebtFreeYear)).toEqual(["—", "0y", "0y"]);
+    expect(faint(sc.kpiDebtFreeYear)).toEqual([false, true, true]);
+  });
+});
+
 // ADR 0089: with Base and a price crash at Today, the key figures show starting equity
 // and Δ net worth vs Base, and mark the crash's rebased returns with a footnote. A
 // scenario with Base's starting equity gets no marker and no footnote.
