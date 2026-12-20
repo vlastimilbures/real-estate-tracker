@@ -34,8 +34,8 @@ change](ux-capture/README.md#proving-a-ui-change)).
 ## Checks
 
 A change is done when `pnpm check` passes. It runs these gates in order and stops at the
-first failure (the list is `scripts/gates.mjs`; `pnpm gates:docs` regenerates this table and
-the [README](README.md#quality)'s). CI runs the same commands on Linux, and the built-menu
+first failure (the list is `scripts/gates.mjs`; `pnpm gates:docs` regenerates the tables
+below, the scheduled runs included). CI runs the same commands on Linux, and the built-menu
 test on a macOS runner, because the Linux run skips it.
 
 <!-- gates:start -->
@@ -77,6 +77,16 @@ CI also runs:
 | `bash scripts/check-vendored-sqlx-sqlite.sh`                                                                                                        | Cargo.lock uses the vendored sqlx-sqlite, crates.io 0.8.6 plus one line (ADR 0196)                     | downloads the published crate                                            |
 | `cargo build --manifest-path src-tauri/Cargo.toml`                                                                                                  | the Rust shell builds                                                                                  | the release builds the app anyway                                        |
 | `cargo test --manifest-path src-tauri/Cargo.toml --test menu_built`                                                                                 | the AppKit menu as built matches src-tauri/tests/menu_built.txt, on a macOS runner (fails if it skips) | `pnpm check` runs it on a Mac (cargo test); the Linux CI runner skips it |
+
+Scheduled runs (`nightly.yml`, `e2e.yml`):
+
+| Command                                                             | What it checks                                                             | When    |
+| ------------------------------------------------------------------- | -------------------------------------------------------------------------- | ------- |
+| `pnpm mutation`                                                     | Stryker mutation score on the engine                                       | Weekly  |
+| `pnpm bench --outputJson bench.json && pnpm bench:check bench.json` | engine performance budgets (`pnpm bench:check`)                            | Nightly |
+| `FC_RUNS=2000 pnpm exec vitest run`                                 | every fast-check property test with a new seed                             | Nightly |
+| `pnpm coverage:ratchet --raise`                                     | lists, in one issue, each coverage floor more than 3 points below measured | Nightly |
+| `pnpm test:e2e`                                                     | Playwright smoke tests (optional, ADR 0006; e2e.yml)                       | Nightly |
 
 <!-- gates:end -->
 
