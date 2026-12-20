@@ -141,7 +141,7 @@ export const propertyRecordsScreens: Screen[] = [
       const p = panel(ux, d.mortgagesTitle);
       await p.getByRole("button", { name: d.addMortgage }).click();
       await expect(p.getByText(d.successorNote)).toBeVisible();
-      await p.getByRole("button", { name: d.loanTypeDevelopment }).click();
+      await p.getByRole("radio", { name: d.loanTypeDevelopment }).click();
       const schedule = p.getByRole("group", { name: d.fieldDraws });
       await expect(schedule).toBeVisible();
       await p

@@ -95,7 +95,7 @@ describe("the page boundary's fallback on every route (#483, ADR 0146)", () => {
       expect(alert.textContent).toContain(en.errorBoundary.title);
       expect(document.querySelector(".page-title")?.textContent).toBe(title);
       expect(
-        screen.queryByRole("group", { name: en.shell.nominalOrReal }),
+        screen.queryByRole("radiogroup", { name: en.shell.nominalOrReal }),
       ).toBeNull();
       const sidebar = document.querySelector<HTMLElement>("aside.sidebar")!;
       expect(

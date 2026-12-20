@@ -27,7 +27,7 @@ describe("empty Dashboard (UX-035)", () => {
     expect(screen.getByText(en.common.noPortfolioBody)).toBeTruthy();
     expect(en.common.noPortfolioBody).not.toMatch(/seed/i);
     expect(
-      screen.queryByRole("group", { name: en.shell.nominalOrReal }),
+      screen.queryByRole("radiogroup", { name: en.shell.nominalOrReal }),
     ).toBeNull();
   });
 

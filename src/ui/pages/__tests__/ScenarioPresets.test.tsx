@@ -198,13 +198,13 @@ describe("ScenarioPresetsCollapse", () => {
 // ADR 0101 (#51): the price-crash timing is a labelled setting ("When"), and each level
 // button shows the timing it uses.
 describe("ScenarioCrashTiming", () => {
-  const timing = () => screen.getByRole("group", { name: sc.crashWhen });
+  const timing = () => screen.getByRole("radiogroup", { name: sc.crashWhen });
 
   describe("crash timing is a setting (#51)", () => {
     it("is a labelled toggle with Start pressed", () => {
       render(<Harness onAddPreset={vi.fn()} />);
-      const start = within(timing()).getByRole("button", { name: sc.atStart });
-      expect(start.getAttribute("aria-pressed")).toBe("true");
+      const start = within(timing()).getByRole("radio", { name: sc.atStart });
+      expect(start.getAttribute("aria-checked")).toBe("true");
       expect(screen.getByText(sc.crashWhen)).toBeTruthy();
       expect(screen.getByRole("button", { name: "−20,0 %" })).toBeTruthy();
     });
@@ -213,7 +213,7 @@ describe("ScenarioCrashTiming", () => {
       const onAddPreset = vi.fn();
       render(<Harness onAddPreset={onAddPreset} />);
       await userEvent.click(
-        within(timing()).getByRole("button", { name: en.common.plusYears(5) }),
+        within(timing()).getByRole("radio", { name: en.common.plusYears(5) }),
       );
       const level = screen.getByRole("button", { name: "−20,0 % @ +5y" });
       await userEvent.click(level);
@@ -267,9 +267,9 @@ describe("ScenarioCombinedPresets", () => {
     it("the combined crash follows the When timing", async () => {
       const onAddPreset = vi.fn();
       render(<Harness onAddPreset={onAddPreset} />);
-      const timing = screen.getByRole("group", { name: sc.crashWhen });
+      const timing = screen.getByRole("radiogroup", { name: sc.crashWhen });
       await userEvent.click(
-        within(timing).getByRole("button", { name: en.common.plusYears(5) }),
+        within(timing).getByRole("radio", { name: en.common.plusYears(5) }),
       );
       const mild = screen.getByRole("button", { name: "Mild @ +5y" });
       expect(mild.getAttribute("title")).toBe(`${MILD} @ +5y`);

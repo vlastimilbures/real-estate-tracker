@@ -2,7 +2,7 @@
 //
 // ADR 0285: with Real selected, the lens segment names the year whose prices it shows
 // (Assumptions' base date) and takes the brass wash; with Nominal selected it reads
-// "Real" as before. A button's name is its text; the year suffix gives way in a narrow window but stays in the name.
+// "Real" as before. A radio's name is its text (ADR 0291); the year suffix gives way in a narrow window but stays in the name.
 import { describe, it, expect, beforeEach } from "vitest";
 import { act, render, screen, within } from "@testing-library/react";
 import { PageFrame } from "../PageFrame";
@@ -25,10 +25,10 @@ function lens(language: Language, mode: "nominal" | "real") {
       <p>page</p>
     </PageFrame>,
   );
-  const group = screen.getByRole("group", {
+  const group = screen.getByRole("radiogroup", {
     name: getDict(language).shell.nominalOrReal,
   });
-  return within(group).getAllByRole("button");
+  return within(group).getAllByRole("radio");
 }
 
 beforeEach(() => {
@@ -41,9 +41,9 @@ describe("the Real segment names its price base year (ADR 0285)", () => {
       const [nominal, real] = lens(language, "real");
       expect(real.textContent).toBe(NAMES[language]);
       expect(
-        screen.getByRole("button", { name: NAMES[language], pressed: true }),
+        screen.getByRole("radio", { name: NAMES[language], checked: true }),
       ).toBe(real);
-      expect(real.getAttribute("aria-pressed")).toBe("true");
+      expect(real.getAttribute("aria-checked")).toBe("true");
       expect([...real.classList]).toEqual(["on", "lens-real"]);
       expect(nominal.textContent).toBe(getDict(language).common.nominal);
       expect(nominal.className).toBe("");

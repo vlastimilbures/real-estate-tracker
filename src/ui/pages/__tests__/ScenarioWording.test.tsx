@@ -73,18 +73,18 @@ describe("Scenarios wording (ADR 0090)", () => {
         onAddPreset={() => undefined}
       />,
     );
-    const start = screen.getByRole("button", { name: en.scenarios.atStart });
-    expect(start.getAttribute("aria-pressed")).toBe("true");
+    const start = screen.getByRole("radio", { name: en.scenarios.atStart });
+    expect(start.getAttribute("aria-checked")).toBe("true");
     // The start date moved from the timing button to the level tooltip (ADR 0101).
     const level = screen.getByRole("button", { name: "−20,0 %" });
     expect(level.getAttribute("title")).toContain(
       en.scenarios.atStartTitle(startDate),
     );
     expect(level.getAttribute("title")).toContain("projection start");
-    const later = screen.getByRole("button", {
+    const later = screen.getByRole("radio", {
       name: en.common.plusYears(5),
     });
-    expect(later.getAttribute("aria-pressed")).toBe("false");
+    expect(later.getAttribute("aria-checked")).toBe("false");
     expect(screen.queryByRole("button", { name: en.common.today })).toBeNull();
   });
 
@@ -146,12 +146,14 @@ describe("Scenarios wording (ADR 0090)", () => {
   it("the lens toggle on Scenarios switches the compare rows", async () => {
     act(() => usePortfolioStore.setState({ assumptions, scenarios: [] }));
     render(<Scenarios />);
-    const lens = screen.getByRole("group", { name: en.shell.nominalOrReal });
+    const lens = screen.getByRole("radiogroup", {
+      name: en.shell.nominalOrReal,
+    });
     expect(
       screen.getByRole("rowheader", { name: en.scenarios.kpiCagrNominal }),
     ).toBeTruthy();
     await userEvent.click(
-      within(lens).getByRole("button", { name: en.common.real }),
+      within(lens).getByRole("radio", { name: en.common.real }),
     );
     expect(
       screen.getByRole("rowheader", { name: en.scenarios.kpiCagrReal }),

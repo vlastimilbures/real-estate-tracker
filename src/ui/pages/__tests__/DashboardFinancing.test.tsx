@@ -74,10 +74,10 @@ describe("Financing & upcoming panel (ADR 0103)", () => {
   it("the window toggle changes the debt resetting figure", async () => {
     const user = userEvent.setup();
     const { out } = renderPanel(portfolio);
-    const group = screen.getByRole("group", {
+    const group = screen.getByRole("radiogroup", {
       name: en.dashboard.financingWindow,
     });
-    await user.click(within(group).getByRole("button", { name: "5 y" }));
+    await user.click(within(group).getByRole("radio", { name: "5 y" }));
     const five = debtResettingWithin(out.financing, 5);
     expect(
       screen.getByText(en.dashboard.financingResettingWithin(5)),
@@ -124,14 +124,14 @@ describe("Financing & upcoming panel (ADR 0103)", () => {
     );
     // The window sets the span of those dates (ADR 0204 §4).
     expect(
-      screen.getByRole("group", { name: en.dashboard.financingWindow }),
+      screen.getByRole("radiogroup", { name: en.dashboard.financingWindow }),
     ).toBeTruthy();
   });
 
   it("no loans and no dates: the note only, no toggle", () => {
     renderPanel({ ...portfolio, mortgages: [] });
     expect(screen.getByText(en.dashboard.financingNoLoans)).toBeTruthy();
-    expect(screen.queryByRole("group")).toBeNull();
+    expect(screen.queryByRole("radiogroup")).toBeNull();
     expect(screen.queryByRole("list")).toBeNull();
   });
 
@@ -299,7 +299,7 @@ describe("fixation timeline (ADR 0204)", () => {
       );
     expect(ticks()).toEqual(["2027", "2028", "2029"]);
     expect(items()[0].textContent).toContain("31.05.2028");
-    await user.click(screen.getByRole("button", { name: "1 y" }));
+    await user.click(screen.getByRole("radio", { name: "1 y" }));
     expect(ticks()).toEqual(["2027"]);
     expect(items(1)[0].textContent).not.toContain("31.05.2028");
   });

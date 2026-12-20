@@ -185,7 +185,7 @@ export const financingScreens: Screen[] = [
       await openFirstProperty(ux);
       const m = panel(ux, d.mortgagesTitle);
       await m.getByRole("button", { name: ux.t.common.edit }).first().click();
-      await m.getByRole("button", { name: d.loanTypeDevelopment }).click();
+      await m.getByRole("radio", { name: d.loanTypeDevelopment }).click();
       await m.getByLabel(d.fieldLoanTermYears, { exact: false }).fill("30");
       const schedule = m.getByRole("group", { name: d.fieldDraws });
       const tranches: [string, string][] = [
