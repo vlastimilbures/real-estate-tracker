@@ -1,15 +1,1 @@
-{
-  "src/ui/pages/Guide.tsx": {
-    "lines": {
-      "Function 'Guide'": 195
-    }
-  },
-  "src/ui/pages/ScenarioForm.tsx": {
-    "complexity": {
-      "Arrow function (ScenarioForm > [initialDraft]: useState)": 20
-    },
-    "lines": {
-      "Function 'ScenarioForm'": 165
-    }
-  }
-}
+{}

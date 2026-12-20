@@ -6,6 +6,7 @@ import { useT } from "../hooks/useT";
 import { useSectionSpy } from "../hooks/useSectionSpy";
 import { SectionNav } from "../components/SectionNav";
 import { guideSectionId, guideSections } from "../model/guideSections";
+import type { Dictionary } from "../../i18n";
 import "../styles/guide.css";
 
 // Static, dependency-free reference page. Pure presentation — no engine imports; the only
@@ -57,6 +58,239 @@ function Defs({ rows, egLabel }: { rows: Def[]; egLabel: string }) {
   );
 }
 
+/** One section of the page: its anchor and its panel. */
+function Section({
+  id,
+  title,
+  hint,
+  children,
+}: {
+  id: Parameters<typeof guideSectionId>[0];
+  title: string;
+  hint?: string;
+  children: ReactNode;
+}) {
+  return (
+    <div className="pd-section" id={guideSectionId(id)}>
+      <Panel title={title} hint={hint}>
+        {children}
+      </Panel>
+    </div>
+  );
+}
+
+type SectionProps = { t: Dictionary };
+
+function HowItWorksSection({ t }: SectionProps) {
+  const g = t.guide;
+  return (
+    <Section id="howItWorks" title={g.howItWorksTitle} hint={g.howItWorksHint}>
+      <div className="guide-cards">
+        <div className="guide-card">
+          <h3>{g.cardFlowTitle}</h3>
+          <p>{g.cardFlowBody}</p>
+        </div>
+        <div className="guide-card">
+          <h3>{g.cardAsOfTitle}</h3>
+          <p>{g.cardAsOfBody}</p>
+        </div>
+        <div className="guide-card">
+          <h3>{g.cardEffectiveTitle}</h3>
+          <p>{g.cardEffectiveBody}</p>
+        </div>
+        <div className="guide-card">
+          <h3>{g.cardDataCheckTitle}</h3>
+          <p>{g.cardDataCheckBody}</p>
+        </div>
+      </div>
+      {/* ADR 0105: the same line as About — language never changes Kč or the formats. */}
+      <p className="guide-prose spaced">{t.about.formatsNote}</p>
+    </Section>
+  );
+}
+
+function SnapshotSection({ t }: SectionProps) {
+  const g = t.guide;
+  const sd = g.snapshotDefs;
+  const rows: Def[] = [
+    sd.value,
+    sd.debt,
+    sd.equity,
+    sd.ltv,
+    sd.grossRent,
+    sd.effectiveIncome,
+    sd.holdingCosts,
+    sd.noi,
+    sd.debtService,
+    sd.netCashFlow,
+    sd.dscr,
+    sd.grossYield,
+    sd.netYield,
+    sd.weightedAvgRate,
+  ];
+  return (
+    <Section id="snapshot" title={g.snapshotTitle} hint={g.snapshotHint}>
+      <Defs rows={rows} egLabel={g.eg} />
+      <p className="guide-prose spaced">{g.snapshotProse}</p>
+    </Section>
+  );
+}
+
+function MortgagesSection({ t }: SectionProps) {
+  const g = t.guide;
+  return (
+    <Section id="mortgages" title={g.mortgagesTitle} hint={g.mortgagesHint}>
+      <p className="guide-prose">
+        {g.mortgagesProse1Pre}
+        <strong>{g.mortgagesProse1Annuities}</strong>
+        {g.mortgagesProse1Mid}
+        <F wrap>{g.fInterest}</F> <F wrap>{g.fPrincipal}</F>{" "}
+        <F wrap>{g.fNewBalance}</F>
+        {g.mortgagesProse1Post}
+      </p>
+      <p className="guide-prose">
+        {g.mortgagesProse2Pre}
+        <strong>{g.mortgagesProse2Fixation}</strong>
+        {g.mortgagesProse2Mid}
+        <strong>{g.mortgagesProse2Resets}</strong>
+        {g.mortgagesProse2Mid2}
+        <strong>{g.mortgagesProse2Reamortizes}</strong>
+        {g.mortgagesProse2Post}
+      </p>
+      <p className="guide-prose">{g.mortgagesProse3}</p>
+    </Section>
+  );
+}
+
+function ProjectionSection({ t }: SectionProps) {
+  const g = t.guide;
+  const pd = g.projectionDefs;
+  const rows: Def[] = [
+    pd.value,
+    pd.rent,
+    pd.vacancy,
+    pd.costs,
+    pd.debt,
+    pd.nextReset,
+    pd.debtResetting,
+    pd.totalInterest,
+  ];
+  return (
+    <Section id="projection" title={g.projectionTitle} hint={g.projectionHint}>
+      <p className="guide-prose">{g.projectionProse1}</p>
+      <Defs rows={rows} egLabel={g.eg} />
+      <p className="guide-prose spaced">{g.projectionProse2}</p>
+    </Section>
+  );
+}
+
+function NominalRealSection({ t }: SectionProps) {
+  const g = t.guide;
+  return (
+    <Section
+      id="nominalReal"
+      title={g.nominalRealTitle}
+      hint={g.nominalRealHint}
+    >
+      <p className="guide-prose">
+        {g.nominalRealProsePre}
+        <F wrap>{g.fCpi}</F> <F wrap>{g.fReal}</F>
+        {g.nominalRealProsePost}
+      </p>
+      <p className="guide-prose spaced">{g.nominalRealTodayNote}</p>
+    </Section>
+  );
+}
+
+function ReturnsSection({ t }: SectionProps) {
+  const g = t.guide;
+  const rd = g.returnsDefs;
+  const rows: Def[] = [
+    rd.multiple,
+    rd.cagr,
+    rd.irr,
+    rd.cashInvested,
+    rd.sourcesUses,
+  ];
+  return (
+    <Section id="returns" title={g.returnsTitle} hint={g.returnsHint}>
+      <Defs rows={rows} egLabel={g.eg} />
+    </Section>
+  );
+}
+
+function ScenariosSection({ t }: SectionProps) {
+  const g = t.guide;
+  const cd = g.scenarioDefs;
+  return (
+    <Section id="scenarios" title={g.scenariosTitle} hint={g.scenariosHint}>
+      <p className="guide-prose">{g.scenariosProse}</p>
+      <Defs
+        rows={[cd.inflationShock, cd.rateShock, cd.valueCrash]}
+        egLabel={g.eg}
+      />
+    </Section>
+  );
+}
+
+function DevelopmentSection({ t }: SectionProps) {
+  const g = t.guide;
+  return (
+    <Section
+      id="development"
+      title={g.developmentTitle}
+      hint={g.developmentHint}
+    >
+      <p className="guide-prose">
+        {g.developmentProsePre}
+        <strong>{g.developmentTranches}</strong>
+        {g.developmentProseMid}
+        <strong>{g.developmentInterestOnly}</strong>
+        {g.developmentProsePost}
+      </p>
+    </Section>
+  );
+}
+
+function GlossarySection({ t }: SectionProps) {
+  const g = t.guide;
+  const glossary = Object.entries(g.glossary).map(([key, v]) => ({
+    key,
+    ...v,
+  }));
+  return (
+    <Section id="glossary" title={g.glossaryTitle}>
+      <div className="guide-glossary">
+        {glossary.map((gl) => (
+          <div
+            className="guide-gloss"
+            key={gl.key}
+            id={`glossary-${gl.key}`}
+            tabIndex={-1}
+          >
+            <span className="guide-gloss-term">{gl.term}</span>{" "}
+            <span className="guide-gloss-def">— {gl.def}</span>
+          </div>
+        ))}
+      </div>
+    </Section>
+  );
+}
+
+function LimitsSection({ t }: SectionProps) {
+  return (
+    <Section id="limits" title={t.guide.limitsTitle}>
+      <p className="guide-prose">{t.guide.limitsProse}</p>
+      <dl className="guide-docs">
+        <dt>{t.about.limitsLabel}</dt>
+        <dd>{t.about.limitsText}</dd>
+        <dt>{t.about.dataSafetyLabel}</dt>
+        <dd>{t.about.dataSafetyText}</dd>
+      </dl>
+    </Section>
+  );
+}
+
 export function Guide() {
   const t = useT();
   const g = t.guide;
@@ -74,48 +308,6 @@ export function Guide() {
   const [currentSection, setCurrentSection] = useSectionSpy(
     sections.map((s) => s.id),
   );
-  const sd = g.snapshotDefs;
-  const pd = g.projectionDefs;
-  const rd = g.returnsDefs;
-  const cd = g.scenarioDefs;
-
-  const SNAPSHOT: Def[] = [
-    sd.value,
-    sd.debt,
-    sd.equity,
-    sd.ltv,
-    sd.grossRent,
-    sd.effectiveIncome,
-    sd.holdingCosts,
-    sd.noi,
-    sd.debtService,
-    sd.netCashFlow,
-    sd.dscr,
-    sd.grossYield,
-    sd.netYield,
-    sd.weightedAvgRate,
-  ];
-  const PROJECTION: Def[] = [
-    pd.value,
-    pd.rent,
-    pd.vacancy,
-    pd.costs,
-    pd.debt,
-    pd.nextReset,
-    pd.debtResetting,
-    pd.totalInterest,
-  ];
-  const RETURNS: Def[] = [
-    rd.multiple,
-    rd.cagr,
-    rd.irr,
-    rd.cashInvested,
-    rd.sourcesUses,
-  ];
-  const GLOSSARY = Object.entries(g.glossary).map(([key, v]) => ({
-    key,
-    ...v,
-  }));
 
   return (
     <PageFrame
@@ -133,137 +325,16 @@ export function Guide() {
         />
       }
     >
-      <div className="pd-section" id={guideSectionId("howItWorks")}>
-        <Panel title={g.howItWorksTitle} hint={g.howItWorksHint}>
-          <div className="guide-cards">
-            <div className="guide-card">
-              <h3>{g.cardFlowTitle}</h3>
-              <p>{g.cardFlowBody}</p>
-            </div>
-            <div className="guide-card">
-              <h3>{g.cardAsOfTitle}</h3>
-              <p>{g.cardAsOfBody}</p>
-            </div>
-            <div className="guide-card">
-              <h3>{g.cardEffectiveTitle}</h3>
-              <p>{g.cardEffectiveBody}</p>
-            </div>
-            <div className="guide-card">
-              <h3>{g.cardDataCheckTitle}</h3>
-              <p>{g.cardDataCheckBody}</p>
-            </div>
-          </div>
-          {/* ADR 0105: the same line as About — language never changes Kč or the formats. */}
-          <p className="guide-prose spaced">{t.about.formatsNote}</p>
-        </Panel>
-      </div>
-
-      <div className="pd-section" id={guideSectionId("snapshot")}>
-        <Panel title={g.snapshotTitle} hint={g.snapshotHint}>
-          <Defs rows={SNAPSHOT} egLabel={g.eg} />
-          <p className="guide-prose spaced">{g.snapshotProse}</p>
-        </Panel>
-      </div>
-
-      <div className="pd-section" id={guideSectionId("mortgages")}>
-        <Panel title={g.mortgagesTitle} hint={g.mortgagesHint}>
-          <p className="guide-prose">
-            {g.mortgagesProse1Pre}
-            <strong>{g.mortgagesProse1Annuities}</strong>
-            {g.mortgagesProse1Mid}
-            <F wrap>{g.fInterest}</F> <F wrap>{g.fPrincipal}</F>{" "}
-            <F wrap>{g.fNewBalance}</F>
-            {g.mortgagesProse1Post}
-          </p>
-          <p className="guide-prose">
-            {g.mortgagesProse2Pre}
-            <strong>{g.mortgagesProse2Fixation}</strong>
-            {g.mortgagesProse2Mid}
-            <strong>{g.mortgagesProse2Resets}</strong>
-            {g.mortgagesProse2Mid2}
-            <strong>{g.mortgagesProse2Reamortizes}</strong>
-            {g.mortgagesProse2Post}
-          </p>
-          <p className="guide-prose">{g.mortgagesProse3}</p>
-        </Panel>
-      </div>
-
-      <div className="pd-section" id={guideSectionId("projection")}>
-        <Panel title={g.projectionTitle} hint={g.projectionHint}>
-          <p className="guide-prose">{g.projectionProse1}</p>
-          <Defs rows={PROJECTION} egLabel={g.eg} />
-          <p className="guide-prose spaced">{g.projectionProse2}</p>
-        </Panel>
-      </div>
-
-      <div className="pd-section" id={guideSectionId("nominalReal")}>
-        <Panel title={g.nominalRealTitle} hint={g.nominalRealHint}>
-          <p className="guide-prose">
-            {g.nominalRealProsePre}
-            <F wrap>{g.fCpi}</F> <F wrap>{g.fReal}</F>
-            {g.nominalRealProsePost}
-          </p>
-          <p className="guide-prose spaced">{g.nominalRealTodayNote}</p>
-        </Panel>
-      </div>
-
-      <div className="pd-section" id={guideSectionId("returns")}>
-        <Panel title={g.returnsTitle} hint={g.returnsHint}>
-          <Defs rows={RETURNS} egLabel={g.eg} />
-        </Panel>
-      </div>
-
-      <div className="pd-section" id={guideSectionId("scenarios")}>
-        <Panel title={g.scenariosTitle} hint={g.scenariosHint}>
-          <p className="guide-prose">{g.scenariosProse}</p>
-          <Defs
-            rows={[cd.inflationShock, cd.rateShock, cd.valueCrash]}
-            egLabel={g.eg}
-          />
-        </Panel>
-      </div>
-
-      <div className="pd-section" id={guideSectionId("development")}>
-        <Panel title={g.developmentTitle} hint={g.developmentHint}>
-          <p className="guide-prose">
-            {g.developmentProsePre}
-            <strong>{g.developmentTranches}</strong>
-            {g.developmentProseMid}
-            <strong>{g.developmentInterestOnly}</strong>
-            {g.developmentProsePost}
-          </p>
-        </Panel>
-      </div>
-
-      <div className="pd-section" id={guideSectionId("glossary")}>
-        <Panel title={g.glossaryTitle}>
-          <div className="guide-glossary">
-            {GLOSSARY.map((gl) => (
-              <div
-                className="guide-gloss"
-                key={gl.key}
-                id={`glossary-${gl.key}`}
-                tabIndex={-1}
-              >
-                <span className="guide-gloss-term">{gl.term}</span>{" "}
-                <span className="guide-gloss-def">— {gl.def}</span>
-              </div>
-            ))}
-          </div>
-        </Panel>
-      </div>
-
-      <div className="pd-section" id={guideSectionId("limits")}>
-        <Panel title={g.limitsTitle}>
-          <p className="guide-prose">{g.limitsProse}</p>
-          <dl className="guide-docs">
-            <dt>{t.about.limitsLabel}</dt>
-            <dd>{t.about.limitsText}</dd>
-            <dt>{t.about.dataSafetyLabel}</dt>
-            <dd>{t.about.dataSafetyText}</dd>
-          </dl>
-        </Panel>
-      </div>
+      <HowItWorksSection t={t} />
+      <SnapshotSection t={t} />
+      <MortgagesSection t={t} />
+      <ProjectionSection t={t} />
+      <NominalRealSection t={t} />
+      <ReturnsSection t={t} />
+      <ScenariosSection t={t} />
+      <DevelopmentSection t={t} />
+      <GlossarySection t={t} />
+      <LimitsSection t={t} />
     </PageFrame>
   );
 }

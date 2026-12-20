@@ -6,11 +6,11 @@ import { useId, useState } from "react";
 import { Button } from "../components/Button";
 import { Modal } from "../components/Modal";
 import { Field, TextInput } from "../components/fields";
-import { percentDraft } from "../model/formParse";
 import { fmtDate } from "../../lib/format";
 import { isDirty } from "../model/dirty";
 import {
   parseScenarioDraft,
+  scenarioDraft,
   scenarioWriteErrors,
   type ScenarioDraftFields,
   type LevelKey,
@@ -43,23 +43,7 @@ export function ScenarioForm({
   onCancel: () => void;
 }) {
   const t = useT();
-  const o = scenario?.overrides;
-  const [initialDraft] = useState<ScenarioDraftFields>(() => ({
-    name: scenario?.name ?? "",
-    appreciationPa: percentDraft(o?.appreciationPa),
-    rentIndexationPa: percentDraft(o?.rentIndexationPa),
-    vacancyAllowance: percentDraft(o?.vacancyAllowance),
-    postFixationResetRatePa: percentDraft(o?.postFixationResetRatePa),
-    inflationPa: percentDraft(o?.inflationPa),
-    inflationShockDelta: percentDraft(o?.inflationShock?.deltaPa),
-    inflationShockYears: o?.inflationShock
-      ? String(o.inflationShock.durationYears)
-      : "",
-    rateShockDelta: percentDraft(o?.rateShock?.deltaPa),
-    rateShockYears: o?.rateShock ? String(o.rateShock.durationYears) : "",
-    valueShockPct: percentDraft(o?.valueShock?.pct),
-    valueShockYear: o?.valueShock ? String(o.valueShock.atYear) : "",
-  }));
+  const [initialDraft] = useState(() => scenarioDraft(scenario));
   const [draft, setDraft] = useState(initialDraft);
   // One id per form, so a retry after a failed save cannot add a second scenario.
   const [id] = useState(() => scenario?.id ?? newId());
