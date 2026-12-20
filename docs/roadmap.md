@@ -90,14 +90,10 @@ product's positioning changes.
 - **Mutation score.** The engine scores ~98.7 % under Stryker (the weekly run breaks below 98 %).
   The surviving mutants are equivalent (no observable difference), defaults no caller can
   reach, or the text of engine error messages, which the UI never shows.
-- **Bundle size.** Startup JavaScript is ~275 kB gzip plus the active UI dictionary (~22–29 kB),
-  as `vite build` reports for the entry chunk and the chunks `dist/index.html` preloads
-  (2026-11-26). That is up from the ~234 kB plus ~19–24 kB recorded on 2026-10-04, after lazy
-  pages, the calendar and the dictionaries had brought it down from ~329 kB. Every page but the
-  Dashboard and Properties, and the date picker calendar, load on first use, and the other
-  dictionaries load only on a language switch. More than half of it is the entry chunk (~159 kB),
-  which includes Recharts (the Dashboard needs it at start). The largest chunk is the lazy-loaded
-  spreadsheet export library (~257 kB gzip). (ADR 0066)
+- **Bundle size.** Every page but the Dashboard and Properties, the date picker calendar and
+  the spreadsheet export library load on first use, and the other UI dictionaries only on a
+  language switch; the entry chunk includes Recharts, because the Dashboard needs it at
+  start. Measure with `pnpm exec vite build`, which prints each chunk's size (ADR 0066).
 - **Type tightening.** A few helpers still take loose `Record<string, string>` drafts; stored
   boolean flags are typed as numbers at the database boundary; `D()` still accepts a
   JS `number` (ADR 0075).
