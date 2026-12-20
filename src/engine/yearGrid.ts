@@ -26,7 +26,8 @@ export function yearSlice(schedule: AmortizationRow[], t: number) {
     prepaid = prepaid.plus(row.prepaid);
     prepaymentFees = prepaymentFees.plus(row.prepaymentFee);
     balance = row.endBalance;
-    if (row.principal.plus(row.interest).isPositive()) {
+    // Strictly positive: decimal.js counts 0 as positive (ADR 0279, as ADR 0121).
+    if (row.principal.plus(row.interest).greaterThan(ZERO)) {
       lastRate = row.ratePa;
     }
   }

@@ -344,6 +344,7 @@ amend it.
 | [0276](0276-coverage-floors-raised-nightly.md)                 | Coverage floors: a PR fails only on a broken floor; the nightly run lists the raises          | CI: coverage floors              | Accepted                                                                       | #499                                               |
 | [0277](0277-migration-error-details-masked.md)                 | A stopped upgrade's error details are logged with their numbers masked                        | Logging: migration error details | Accepted                                                                       |                                                    |
 | [0278](0278-code-only-rules-in-current-rule-records.md)        | Code-only rules in the three current-rule records                                             | Records: code-only rules         | Accepted                                                                       | #498                                               |
+| [0279](0279-year-rate-needs-a-payment.md)                      | A projection year's rate needs a month with a payment                                         | Engine: projection-year rate     | Accepted (owner-delegated, night run 2026-12-20; owner review pending)         | #731, #728                                         |
 
 <!-- adr-index:end -->
 

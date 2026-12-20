@@ -13,6 +13,12 @@ None. While this list is not empty, do not tag a release (docs/release.md, check
 feature here when part of it is merged but it must not ship yet, for example schema and
 engine without the form, and remove it when the last part lands.
 
+### Fixed
+
+- Inside the engine, a property's projection year after its loan is repaid no longer carries
+  a mortgage rate: the year's rate now needs a month with a payment, as documented. No
+  screen, export or figure changes (ADR 0279, #731).
+
 ### Security
 
 - The app ships serde_json 1.0.157, which fixes RUSTSEC-2026-0649, RUSTSEC-2026-0650 and
