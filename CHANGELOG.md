@@ -13,6 +13,13 @@ None. While this list is not empty, do not tag a release (docs/release.md, check
 feature here when part of it is merged but it must not ship yet, for example schema and
 engine without the form, and remove it when the last part lands.
 
+### Security
+
+- The app ships serde_json 1.0.157, which fixes RUSTSEC-2026-0649, RUSTSEC-2026-0650 and
+  RUSTSEC-2026-0659. Install-time floors raise unzipper to 0.12.5 (GHSA-2756-j7rr-9464),
+  cross-spawn to 7.1.2, minimatch 11 to 11.0.19 and semver 7 to 7.8.6; none of these ships
+  in the app bundle.
+
 ## [1.6.0] - 2026-11-27
 
 ### Added
