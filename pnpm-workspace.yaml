@@ -17,6 +17,13 @@ overrides:
   # ADR 0015, under exceljs; ships in the bundle, approved under ADR 0002. The advisory is not
   # recorded.
   uuid@<11.1.1: ^11.1.1
+  # ADR 0015, under exceljs (which asks for ^0.10.11). GHSA-2756-j7rr-9464 (Dependabot
+  # alert 54), fixed in 0.12.5. The app ships exceljs's prebuilt browser bundle
+  # (dist/exceljs.min.js, loaded by the lazy `import("exceljs")` in `buildWorkbook`,
+  # src/ui/model/xlsxExport.ts), which does not contain unzipper, so this floor covers the
+  # audit and the installed tree, not the shipped bundle. 0.12 also drops
+  # fstream > rimraf > glob@7 from the tree.
+  unzipper@<0.12.5: ^0.12.5
   # Dev toolchain (2026-10, commit 97eb4fb2) from here on.
   # GHSA-3jxr-9vmj-r5cp, GHSA-mh99-v99m-4gvg, GHSA-rgw5-rvv9-x895, GHSA-6j4f-fj2g-mc7p,
   # GHSA-qhr7-859c-m2p7, GHSA-q2hr-2g5m-vwhr.
@@ -30,7 +37,15 @@ overrides:
   # GHSA-q8mj-m7cp-5q26, GHSA-4mjr-xmp4-gh2g, GHSA-x5fp-wj9c-mxmx (the last two fixed in
   # 6.16.0). Dev only, under @stryker-mutator/core > typed-rest-client.
   qs@6: ^6.16.0
+  # GHSA-ghv9-86vm-4v8m, GHSA-m6qr-m48x-3xhh, GHSA-w3gc-668g-rf8f (Dependabot alerts 51,
+  # 55), under eslint and @stryker-mutator/core > execa.
+  cross-spawn@7: ^7.1.1
+  # GHSA-3924-r96c-gp9w (Dependabot alert 50), under eslint and @stryker-mutator/core.
+  minimatch@11: ^11.0.10
+  # GHSA-rfgr-cjwv-66j6, under @stryker-mutator/core.
+  semver@7: ^7.8.6
   # GHSA-g3hv-75wg-m249 (Dependabot alert 47), under @stryker-mutator/core, which pins
-  # minimatch ~10.2.4 in its latest release 10.1.1. The patched line is 11.0.1; the
-  # other minimatch 3, 5 and 10 consumers stay on their own ranges.
-  "@stryker-mutator/core>minimatch": ^11.0.1
+  # minimatch ~10.2.4 in its latest release 10.1.1. The patched line is 11.0.1; the floor
+  # 11.0.10 also fixes GHSA-3924-r96c-gp9w. The other minimatch 3 and 5 consumers stay on
+  # their own ranges.
+  "@stryker-mutator/core>minimatch": ^11.0.10
