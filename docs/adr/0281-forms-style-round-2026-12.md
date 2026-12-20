@@ -47,7 +47,7 @@ These change no rule, limit, stored data or export, so they share this record (A
    Dashboard's rule: one per row below a 640 px container. The breakpoint table in
    `layout.css` lists the new container rule and drops the window rules.
 4. **Numeric controls are capped by field kind.** A field's `data-width` (from its kind)
-   caps its control: money 220 px; percent, whole number and size 140 px; date 180 px. The
+   caps its control: money 220 px; percent, whole number and size 160 px; date 180 px. The
    two-column grid stays and the label keeps the column; only the control stops
    stretching. Text fields (name, address, type, note) keep the full column. The mapping
    from kind to cap is `fieldWidth` in `src/ui/model/fieldWidth.ts`.
@@ -59,9 +59,9 @@ These change no rule, limit, stored data or export, so they share this record (A
   row there (their containers are under 640 px).
 - The scenario list's checkboxes and every other native control turn petrol; in dark a
   checkbox is dark with a visible border.
-- A long placeholder in a capped field can be cut at the control's edge; the placeholders
-  today ("default", "unknown", "inherit", "none" and their cs/ru texts) fit or lose at most
-  a letter's width in Russian.
+- No current placeholder is cut in en, cs or ru: the 160 px cap fits the longest, the
+  Russian "по умолчанию" in a percent or years field with its suffix (ADR 0158: layout
+  must not depend on string length).
 - Tests: `src/ui/styles/__tests__/formsRound.test.ts` (no 920 px rule, the theme
   declarations, the select, the container rule, the caps) and
   `src/ui/components/__tests__/FieldWidth.test.tsx` (which fields carry which cap).

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 //
 // ADR 0281 item 4: a numeric control is capped by its field's kind (money 220 px; percent,
-// whole numbers and size 140 px; date 180 px). The caps key on the field's `data-width`;
+// whole numbers and size 160 px; date 180 px). The caps key on the field's `data-width`;
 // a text field has none and keeps the full column.
 import { describe, it, expect } from "vitest";
 import { render, screen } from "@testing-library/react";
@@ -65,8 +65,11 @@ describe("numeric fields carry their width cap (ADR 0281 item 4)", () => {
         onCancel={() => undefined}
       />,
     );
-    expect(widthOf(en.scenarios.name)).toBeNull();
-    const levels = document.querySelectorAll(".field[data-width='short']");
-    expect(levels.length).toBeGreaterThan(0);
+    const s = en.scenarios;
+    expect(widthOf(s.name)).toBeNull();
+    expect(widthOf(s.fieldInflationShock)).toBe("short");
+    expect(widthOf(s.fieldRateShock)).toBe("short");
+    expect(widthOf(s.fieldValueCrash)).toBe("short");
+    expect(widthOf(s.atYear)).toBe("short");
   });
 });

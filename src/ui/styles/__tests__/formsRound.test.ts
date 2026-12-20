@@ -94,7 +94,7 @@ describe("forms style round (ADR 0281)", () => {
           r.selector.startsWith(`.field[data-width="${w}"]`),
       );
     expect(value(cap("money")!, "max-width")).toBe("220px");
-    expect(value(cap("short")!, "max-width")).toBe("140px");
+    expect(value(cap("short")!, "max-width")).toBe("160px");
     expect(value(cap("date")!, "max-width")).toBe("180px");
   });
 });
