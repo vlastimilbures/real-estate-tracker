@@ -382,3 +382,59 @@ describe("files git ignores", () => {
     }
   });
 });
+
+describe("ids listed in a Decisions line", () => {
+  const SUPERSEDED = new Map([["0049", "0226"]]);
+  const cites = (text, path = "SPEC.md") =>
+    problemsIn(text, path, ADRS, OPEN, SUPERSEDED).map((p) => [
+      p.line,
+      p.message,
+    ]);
+
+  it("refuses a listed id with no file, on the line it sits", () => {
+    expect(cites("Text.\n\nDecisions: ADR 0017, 0226,\n0999.")).toEqual([
+      [4, "ADR 0999 has no file in docs/adr"],
+    ]);
+  });
+
+  it("refuses a listed id that is superseded", () => {
+    expect(cites("   Decisions: ADR 0017 and 0049.")).toEqual([
+      [1, "ADR 0049 is superseded by ADR 0226: cite the current record"],
+    ]);
+  });
+
+  it("accepts a list of current ADRs", () => {
+    expect(cites("Decisions: ADR 0017, 0226 and 0017.")).toEqual([]);
+  });
+
+  const MISSING = "ADR 0999 has no file in docs/adr";
+  it.each([
+    ["an Oxford comma", "Decisions: ADR 0017, 0226, and 0999.", 1],
+    ["a mixed ADR prefix", "Decisions: ADR 0017, ADR 0226, 0999.", 1],
+    ["a § pointer", "Decisions: ADR 0226 §2, 0999.", 1],
+    ["a wrapped first id", "Decisions: ADR\n0999, 0017.", 2],
+    ["CRLF line ends", "Decisions: ADR 0017,\r\n0999.\r\n\r\n1900 rows.", 2],
+  ])("refuses a missing id after %s", (_, text, line) => {
+    expect(cites(text)).toEqual([[line, MISSING]]);
+  });
+
+  it("ends the list at a blank line", () => {
+    expect(cites("Decisions: ADR 0017,\n\n1900 rows.")).toEqual([]);
+  });
+
+  it("skips a number inside a link path", () => {
+    expect(
+      cites("Decisions: ADR 0017 ([record](docs/adr/0999-x.md)), 0226."),
+    ).toEqual([]);
+  });
+
+  it("reports a superseded first id once", () => {
+    expect(cites("Decisions: ADR 0049, 0017.")).toEqual([
+      [1, "ADR 0049 is superseded by ADR 0226: cite the current record"],
+    ]);
+  });
+
+  it("reads lists only in a Decisions line", () => {
+    expect(cites("Between ADR 0017, 0999 rows and 1900, 0049 Kč.")).toEqual([]);
+  });
+});
