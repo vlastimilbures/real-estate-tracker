@@ -53,7 +53,7 @@ function DscrCell({ dscr }: { dscr: Decimal | null }) {
 }
 
 /** The drawn debt, with the tranches still to draw on a short line under it (ADR 0169,
- *  ADR 0205): the line wraps inside the column, it never widens it. */
+ *  ADR 0205): the line does not wrap; the column grows to fit it (ADR 0282 §8). */
 function DebtCell({ debt, undrawn }: { debt: Decimal; undrawn: Decimal }) {
   const t = useT();
   return (

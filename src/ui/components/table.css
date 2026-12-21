@@ -100,16 +100,14 @@ table.data.wrap-head .cell-name {
 table.data.wrap-head td .health-marker {
   margin-left: var(--s-6px);
 }
-/* A note under a figure (the undrawn debt, ADR 0205 §3) wraps inside its column instead
-   of widening it: it takes no width of its own. */
+/* A note under a figure (the undrawn debt) stays on one line; its column grows by the
+   width it needs (ADR 0282 §8, amending ADR 0205 §3). */
 table.data td .cell-note {
-  width: 0;
-  min-width: 100%;
-  white-space: normal;
+  white-space: nowrap;
   text-align: right;
 }
-/* So does a pending purchase's badge and date under the name (ADR 0205 §6): the name
-   sets the column's width. */
+/* A pending purchase's badge and date under the name (ADR 0205 §6) wrap inside the name
+   column instead: the name sets the column's width. */
 table.data.wrap-head td.sticky-col .cell-sub {
   width: 0;
   min-width: 100%;

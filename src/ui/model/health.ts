@@ -48,15 +48,17 @@ export function ltvBandWord(
   return band === "warn" ? t.dashboard.badgeModerate : t.dashboard.badgeHigh;
 }
 
-/** The DSCR band in words: rent covers the debt service (≥ 1) or falls short. No debt
- *  (null) has no word. */
+/** The DSCR band in words, one word per band (ADR 0289): rent covers the debt service
+ *  with room (good), only just (warn), or falls short (bad). No debt (null) has no word. */
 export function dscrBandWord(
   t: Pick<Dictionary, "dashboard">,
   value: Decimal | null,
 ): string | null {
   if (value === null) return null;
-  return value.greaterThanOrEqualTo(1)
-    ? t.dashboard.badgeCoversDebt
+  const band = dscrBand(value);
+  if (band === "good") return t.dashboard.badgeCoversDebt;
+  return band === "warn"
+    ? t.dashboard.badgeThinCover
     : t.dashboard.badgeShortfall;
 }
 

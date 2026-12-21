@@ -47,9 +47,26 @@ describe("band words", () => {
   });
   it("dscrBandWord names the DSCR band; no debt has no word", () => {
     expect(dscrBandWord(en, D(1.3))).toBe("Covers debt");
-    expect(dscrBandWord(en, D(1.05))).toBe("Covers debt");
+    expect(dscrBandWord(en, D(1.05))).toBe("Thin cover");
     expect(dscrBandWord(en, D(0.9))).toBe("Shortfall");
     expect(dscrBandWord(en, null)).toBeNull();
+  });
+});
+
+// ADR 0289 §1: the warn band has its own word, so the amber triangle is not called
+// "Covers debt".
+describe("DSCR band words (ADR 0289)", () => {
+  it("names each of the three bands at their edges", () => {
+    expect(dscrBandWord(en, D("1.00"))).toBe("Thin cover");
+    expect(dscrBandWord(en, D("1.19"))).toBe("Thin cover");
+    expect(dscrBandWord(en, D("1.20"))).toBe("Covers debt");
+    expect(dscrBandWord(en, D("0.99"))).toBe("Shortfall");
+  });
+  it("the warn band's badge carries the new word", () => {
+    expect(dscrBadge(en, D("1.1"))).toEqual({
+      band: "warn",
+      text: en.dashboard.badgeThinCover,
+    });
   });
 });
 

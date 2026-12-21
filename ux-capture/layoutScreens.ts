@@ -10,6 +10,7 @@ export const LAYOUT_SCREENS: readonly string[] = [
   "01-dashboard",
   "03-dashboard-asof-5y",
   "03b-dashboard-real-asof-5y",
+  "10d-properties-undrawn",
   "14-properties-long-name",
   "20-property-detail",
   "20b-property-detail-asof-5y",

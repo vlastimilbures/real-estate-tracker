@@ -39,6 +39,11 @@ engine without the form, and remove it when the last part lands.
   announces a radio group with the checked option. From page load, 12 Tab stops come
   before the page's first control instead of 17; the focus ring sits inside the control.
   Nothing else looks different (ADR 0291, #782).
+- **DSCR has a word for each band:** between 1,0 and 1,2 it reads **Thin cover** beside the
+- **DSCR has a word for each band:** from 1,0 to below 1,2 it reads **Thin cover** beside the
+  amber triangle instead of "Covers debt", on the Dashboard and Property detail tiles and in
+  the Properties list, whose legend now lists three DSCR entries. The Properties list's
+  flow headers name their basis: **Net cash flow /yr** and **NOI /yr** (ADR 0289, #775).
 - On **Scenarios**, the Δ vs Base view prints a zero difference (`0,0 M Kč`, `0,00x`,
   `0,0 pp`, `0y`) in a fainter ink than a real one; the text is unchanged. With **Base
   alone**, the key figures are a compact table at most 560 px wide instead of one column
@@ -48,6 +53,8 @@ engine without the form, and remove it when the last part lands.
   figures are in (**Real · 2026 prices**, the year of the base date in Assumptions) and
   takes the brass wash; below 1100 px the year gives way to keep the top bar on one row
   (ADR 0285, #778). No figure changes.
+- In the Properties list a development loan's **undrawn note stays on one line** under the
+  debt; in Czech it wrapped to three (ADR 0282, #775).
 - Form fields open with **Czech-formatted numbers**: grouped thousands and a decimal comma
   (`3 034 500`, `21 576,4`, `4,49`), as everywhere else in the app. Every stored decimal is
   kept, so saving a form untouched writes the same amount or rate (ADR 0287, #769). The
