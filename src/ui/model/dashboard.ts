@@ -138,6 +138,12 @@ export function asOfView(dates: AsOfDates, isToday: boolean): AsOfBasis {
   return { kind: "snapshot", date: asOf };
 }
 
+/** The year the projection charts mark as the as-of (ADR 0286): the calendar year of
+ *  the projection year the as-of rounds to, the one the KPI band names; none in year 0. */
+export function asOfChartYear(basis: AsOfBasis): number | undefined {
+  return basis.kind === "projection" ? basis.calendarYear : undefined;
+}
+
 /**
  * Whether a property counts as owned under `basis` (ADR 0150): in a projection year, by
  * that year's end, the date its balances are read at (as the projection turns a purchase

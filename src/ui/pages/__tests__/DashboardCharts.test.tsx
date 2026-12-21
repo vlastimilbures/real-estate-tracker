@@ -14,8 +14,12 @@ import {
 } from "vitest";
 import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { portfolioProjection } from "../../../engine";
-import { assumptions, portfolio } from "../../../engine/__tests__/support/seed";
+import { edate, portfolioProjection } from "../../../engine";
+import {
+  assumptions,
+  BASE_DATE,
+  portfolio,
+} from "../../../engine/__tests__/support/seed";
 import { mixed } from "../../../engine/__tests__/support/mixed";
 import { usePortfolioStore } from "../../../state/portfolioStore";
 import { useUiStore } from "../../../state/uiStore";
@@ -209,7 +213,7 @@ describe("DashboardResetMarkers", () => {
     vi.stubGlobal("ResizeObserver", NoObserver);
   });
 
-  function renderWith(ids: string[]) {
+  function renderWith(ids: string[], asOf: Date | null = null) {
     act(() => {
       usePortfolioStore.setState({
         portfolio,
@@ -220,7 +224,7 @@ describe("DashboardResetMarkers", () => {
         language: "en",
         route: "dashboard",
         mode: "nominal",
-        asOf: null,
+        asOf,
         dashboardPropertyIds: ids,
       });
     });
@@ -240,6 +244,25 @@ describe("DashboardResetMarkers", () => {
     it("Byt Lipova alone: its one reset", () => {
       const { container } = renderWith(["lipova"]);
       expect(heroMarkers(container)).toBe(1);
+    });
+  });
+
+  // ADR 0286: an as-of date after year 0 is marked on all six charts; today, on none.
+  describe("the as-of year on every chart (ADR 0286)", () => {
+    const asOfMarkers = (c: HTMLElement) =>
+      [...c.querySelectorAll(".recharts-reference-line.asof-marker")].map(
+        (m) => m.textContent,
+      );
+
+    it("+5 years: six lines labelled with that year", () => {
+      const { container } = renderWith([], edate(BASE_DATE, 60));
+      const year = String(BASE_DATE.getUTCFullYear() + 5);
+      expect(asOfMarkers(container)).toEqual(Array(6).fill(year));
+    });
+
+    it("today: none", () => {
+      const { container } = renderWith([]);
+      expect(asOfMarkers(container)).toEqual([]);
     });
   });
 });

@@ -15,6 +15,12 @@ engine without the form, and remove it when the last part lands.
 
 ### Changed
 
+- With **As of** set past the first projection year, every chart on the **Dashboard** and
+  on **Property detail** marks that year with a thin solid line labelled with the calendar
+  year, and the legend names it "As of". There is no line while the as-of date, today
+  included, is in the first projection year.
+  The dashed rate-reset markers stay as they are; tooltips and chart tables do not change
+  (ADR 0286, #779).
 - **Record editors mark the row being edited**: a petrol-washed row with a petrol edge,
   and while adding, the form is headed by its Add text. The loan's prepayment and
   maturity-change lists show their **column labels once** in a wide window and lose their

@@ -227,3 +227,19 @@ describe.each([
     expect(ratio(t("--brass-text"), t("--chip-bg"))).toBeGreaterThanOrEqual(AA);
   });
 });
+
+// ADR 0286: the as-of marker on the projection charts is a solid 1 px line and its year
+// label in --ink-soft, on the chart card's --surface; a graphic that carries meaning, so
+// at least 3:1 (WCAG 1.4.11) in both themes.
+describe.each([
+  ["light", light],
+  ["dark", dark],
+] as const)("chart as-of marker contrast, %s (ADR 0286)", (_n, theme) => {
+  it("--ink-soft is at least 3:1 on the chart card's surface", () => {
+    const t = (name: string) => token(theme, name);
+    expect(block(".chart-card")).toMatch(/background:\s*var\(--surface\)/);
+    expect(ratio(t("--ink-soft"), t("--surface"))).toBeGreaterThanOrEqual(
+      GRAPHIC,
+    );
+  });
+});

@@ -20,6 +20,7 @@ import type { ResolvedAsOf } from "./asOf";
 import { toChartRows, type ChartRow } from "./chartData";
 import { resetMarkerHeading } from "./chartSeries";
 import {
+  asOfChartYear,
   asOfHint,
   asOfView,
   propertyTilesForAsOf,
@@ -63,6 +64,8 @@ export interface PropertyDetailBodyView {
   modeWord: string;
   markers: ResetMarker[];
   markerHeading: string;
+  /** The as-of year both charts mark, none in year 0 (ADR 0286). */
+  asOfYear: number | undefined;
   /** The loan's next reset and payoff, right after the charts (ADR 0224 §1). */
   outlook: LoanOutlook | null;
   /** The picker's hint, by the same basis as the tiles (ADR 0088). */
@@ -196,6 +199,7 @@ export function propertyBodyView(
       new Map([[property.id, property.name]]),
     ),
     markerHeading: resetMarkerHeading(t, mode),
+    asOfYear: asOfChartYear(basis),
     outlook: out.financing
       ? loanOutlook(out.financing, mortgages, t.propertyDetail)
       : null,

@@ -1,6 +1,12 @@
 // #484: Property detail's view, built from the engine's output without rendering the page.
 import { describe, expect, it } from "vitest";
-import { isoDate, money, type Portfolio, type Property } from "../../../engine";
+import {
+  edate,
+  isoDate,
+  money,
+  type Portfolio,
+  type Property,
+} from "../../../engine";
 import { assumptions, portfolio } from "../../../engine/__tests__/support/seed";
 import { mixed } from "../../../engine/__tests__/support/mixed";
 import { getEngineModel } from "../../../state/engineModel";
@@ -66,6 +72,26 @@ describe("splitResult (DR-146)", () => {
 });
 
 describe("propertyDetailView (#484)", () => {
+  it("marks the as-of year on the charts, none today (ADR 0286)", () => {
+    expect(viewOf(portfolio, owner.id).body!.asOfYear).toBeUndefined();
+    const asOf = edate(assumptions.baseDate, 60);
+    const { out } = splitResult(
+      getEngineModel(portfolio, assumptions).property(owner.id, asOf),
+    );
+    const body = propertyDetailView({
+      out,
+      property: owner,
+      portfolio,
+      assumptions,
+      mortgages: portfolio.mortgages.filter((m) => m.propertyId === owner.id),
+      mode: "nominal",
+      view: { date: asOf, isToday: false },
+      t: en,
+    }).body!;
+    expect(body.basis).toMatchObject({ kind: "projection", year: 5 });
+    expect(body.asOfYear).toBe(assumptions.baseDate.getUTCFullYear() + 5);
+  });
+
   it("an owned property: tiles, outlook, both exports and the Data check", () => {
     const v = viewOf(portfolio, owner.id);
     const body = v.body!;

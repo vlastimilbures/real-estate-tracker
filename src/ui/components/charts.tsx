@@ -41,6 +41,7 @@ import {
   tooltipTotal,
   seriesTipItems,
   lineDrawOrder,
+  asOfLabelSide,
   LINE_WIDTH,
   type TipItem,
 } from "../model/chartData";
@@ -99,6 +100,64 @@ function MarkerSwatch() {
         strokeDasharray={MARKER_DASH}
       />
       <path d="M 8 1 L 11 4 L 8 7 L 5 4 Z" fill={MARKER_COLOR} />
+    </svg>
+  );
+}
+
+/** The as-of marker (ADR 0286): a solid 1 px line in the reset marker's soft ink, so
+ *  only the dash and the diamond tell the two apart, with the calendar year at the top
+ *  of the plot, right of the line in the first half of the years and left of it after. */
+function asOfLine(year: number, rows: readonly Record<string, unknown>[]) {
+  const left = asOfLabelSide(year, rows) === "left";
+  return (
+    <ReferenceLine
+      key="asof"
+      className="asof-marker"
+      x={year}
+      stroke={MARKER_COLOR}
+      strokeWidth={1}
+      label={({ viewBox }: { viewBox?: { x?: number; y?: number } }) => (
+        <text
+          className="asof-marker-label"
+          x={(viewBox?.x ?? 0) + (left ? -ASOF_LABEL_GAP : ASOF_LABEL_GAP)}
+          y={(viewBox?.y ?? 0) + ASOF_LABEL_DROP}
+          textAnchor={left ? "end" : "start"}
+          fill={MARKER_COLOR}
+          // A halo in the card's colour keeps the year legible over a bar or a line.
+          paintOrder="stroke"
+          stroke="var(--surface)"
+          strokeWidth={3}
+        >
+          {year}
+        </text>
+      )}
+    />
+  );
+}
+/** Clear of a reset marker's 5 px half-diamond on the same year. */
+const ASOF_LABEL_GAP = 7;
+/** The label's baseline under the plot's top edge. */
+const ASOF_LABEL_DROP = 10;
+
+/** The as-of marker's key (ADR 0286 §4): one vertical solid line, like the marker
+ *  itself, so it reads neither as a series nor as a dashed reset marker. */
+function AsOfSwatch() {
+  return (
+    <svg
+      className="series-swatch"
+      width={16}
+      height={10}
+      aria-hidden="true"
+      focusable="false"
+    >
+      <line
+        x1={8}
+        y1={0}
+        x2={8}
+        y2={10}
+        stroke={MARKER_COLOR}
+        strokeWidth={1.5}
+      />
     </svg>
   );
 }
@@ -201,6 +260,7 @@ export function ChartCard({
   legend,
   height = CHART_HEIGHT,
   yearStep = 5,
+  asOfYear,
 }: {
   title: string;
   sub?: string | undefined;
@@ -215,13 +275,14 @@ export function ChartCard({
   height?: number | undefined;
   /** Years between X ticks: 5, or 10 on Scenario compare's narrow cards (ADR 0280). */
   yearStep?: 5 | 10 | undefined;
+  /** The as-of year to mark, none in year 0 or on a page without an as-of (ADR 0286). */
+  asOfYear?: number | undefined;
 }) {
   const t = useT();
   const [asTable, setAsTable] = useState(false);
   // Markers are drawn on a line chart only (ADR 0210).
   const marked = shape.type === "lines" && (shape.markers?.length ?? 0) > 0;
-  const showLegend = legend ?? (series.length > 1 || marked);
-  const swatch = swatchOf(shape);
+  const keyed = legend ?? (series.length > 1 || marked);
   // A signed chart plots its first series only (SignedBody).
   const plotted = shape.type === "signed" ? series.slice(0, 1) : series;
   const axes = chartAxes(
@@ -269,24 +330,64 @@ export function ChartCard({
               rows={rows}
               series={series}
               axes={axes}
+              asOfYear={asOfYear}
             />
           </ResponsiveContainer>
         </SurfaceLabel.Provider>
       )}
-      {showLegend && !asTable && (
-        <div className="legend">
-          {series.map((s) => (
-            <span key={s.key}>
-              <SeriesSwatch color={s.color} dash={s.dash} shape={swatch} />{" "}
-              {s.name}
-            </span>
-          ))}
-          {marked && (
-            <span>
-              <MarkerSwatch /> {t.charts.rateReset}
-            </span>
-          )}
-        </div>
+      {(keyed || asOfYear !== undefined) && !asTable && (
+        <ChartLegend
+          series={legendSeries(shape, series, keyed)}
+          swatch={swatchOf(shape)}
+          marked={marked}
+          asOf={asOfYear !== undefined}
+        />
+      )}
+    </div>
+  );
+}
+
+/** The series a legend keys. The as-of marker adds a legend to a one-series chart
+ *  (ADR 0286 §4); a signed chart's bars are green and red, so a one-colour key would
+ *  misname them and it shows the As-of entry alone. */
+function legendSeries(
+  shape: ChartShape,
+  series: readonly SeriesDef[],
+  keyed: boolean,
+): readonly SeriesDef[] {
+  return keyed || shape.type !== "signed" ? series : [];
+}
+
+/** The card's legend: the series, then the reset markers (ADR 0210) and the as-of
+ *  marker (ADR 0286) when drawn. */
+function ChartLegend({
+  series,
+  swatch,
+  marked,
+  asOf,
+}: {
+  series: readonly SeriesDef[];
+  swatch: SwatchShape;
+  marked: boolean;
+  asOf: boolean;
+}) {
+  const t = useT();
+  return (
+    <div className="legend">
+      {series.map((s) => (
+        <span key={s.key}>
+          <SeriesSwatch color={s.color} dash={s.dash} shape={swatch} /> {s.name}
+        </span>
+      ))}
+      {marked && (
+        <span>
+          <MarkerSwatch /> {t.charts.rateReset}
+        </span>
+      )}
+      {asOf && (
+        <span>
+          <AsOfSwatch /> {t.common.asOfLabel}
+        </span>
       )}
     </div>
   );
@@ -493,7 +594,7 @@ function tipFor(
 }
 
 /** The chart inside a card: one grid and axis frame for every shape, on the card's ticks
- *  (ADR 0280). The first and last years stay, moved inside the plot when they would
+ *  (ADR 0280), with the as-of marker when there is one (ADR 0286). The first and last years stay, moved inside the plot when they would
  *  overhang it; `minTickGap` drops a year between them only on a very narrow card. A
  *  percent chart's axis starts at 0 and its tooltip keeps a null LTV, read as n/a
  *  (ADR 0133). */
@@ -503,6 +604,7 @@ function ChartBody({
   rows,
   series,
   axes,
+  asOfYear,
 }: {
   kind: "czk" | "pct";
   shape: ChartShape;
@@ -510,6 +612,7 @@ function ChartBody({
   series: readonly SeriesDef[];
   /** The ticks; a CZK chart's unit, none for a percent chart. */
   axes: { y: number[]; x: number[]; unit: CzkAxisUnit | undefined };
+  asOfYear: number | undefined;
 }) {
   // Reduce motion: no entry animation.
   const animate = !usePrefersReducedMotion();
@@ -540,6 +643,7 @@ function ChartBody({
         tickFormatter={tick}
         width="auto"
       />,
+      ...(asOfYear === undefined ? [] : [asOfLine(asOfYear, rows)]),
     ],
   };
   switch (shape.type) {

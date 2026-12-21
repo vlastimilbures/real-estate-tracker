@@ -109,6 +109,23 @@ describe("dashboardView", () => {
     expect(v.toReview).toBeGreaterThan(0);
   });
 
+  it("marks the as-of year on the charts, none today (ADR 0286)", () => {
+    expect(
+      dashboardView(engineOf(portfolio), "nominal", today, en, filter).charts
+        .asOfYear,
+    ).toBeUndefined();
+    const asOf = edate(BASE_DATE, 60);
+    const v = dashboardView(
+      engineOf(portfolio, [], asOf),
+      "nominal",
+      { date: asOf, isToday: false },
+      en,
+      filter,
+    );
+    expect(v.strip.basis).toMatchObject({ kind: "projection", year: 5 });
+    expect(v.charts.asOfYear).toBe(BASE_DATE.getUTCFullYear() + 5);
+  });
+
   it("marks the fixation ends of the properties in view (ADR 0210)", () => {
     const v = dashboardView(engineOf(portfolio), "nominal", today, en, filter);
     expect(v.charts.markers?.length).toBeGreaterThan(0);

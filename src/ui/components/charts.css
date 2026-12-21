@@ -170,3 +170,8 @@ table.chart-table tbody th.sticky-col {
   padding-top: var(--s1);
   border-top: 1px solid var(--hairline);
 }
+
+/* The as-of marker's year label (ADR 0286), the tick labels' size. */
+.asof-marker-label {
+  font-size: var(--fs-11);
+}

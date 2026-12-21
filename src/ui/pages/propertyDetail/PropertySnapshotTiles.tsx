@@ -22,6 +22,7 @@ export function PropertySnapshotTiles({
   purchaseDate,
   markers = [],
   markerHeading,
+  asOfYear,
 }: {
   s: PropertySnapshot;
   chartRows: ChartRow[];
@@ -31,6 +32,8 @@ export function PropertySnapshotTiles({
   /** This property's upcoming fixation ends on its value chart (ADR 0210). */
   markers?: readonly ResetMarker[] | undefined;
   markerHeading?: string | undefined;
+  /** The as-of year both charts mark, none in year 0 (ADR 0286). */
+  asOfYear?: number | undefined;
   /** Shown instead of the tiles while `s` is not owned. */
   purchaseDate?: Date | undefined;
 }) {
@@ -63,6 +66,7 @@ export function PropertySnapshotTiles({
             sub={t.propertyDetail.subMKcMode(modeWord)}
             kind="czk"
             rows={chartRows}
+            asOfYear={asOfYear}
             series={series}
             shape={{ type: "lines", markers, markerHeading }}
           />
@@ -71,6 +75,7 @@ export function PropertySnapshotTiles({
             sub={t.propertyDetail.subMKcMode(modeWord)}
             kind="czk"
             rows={chartRows}
+            asOfYear={asOfYear}
             shape={{ type: "signed" }}
             series={cashFlowSeries}
           />

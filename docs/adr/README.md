@@ -88,7 +88,7 @@ part of it and the ADRs that amend it.
 
 <!-- prettier-ignore-start -->
 
-Areas: [CI](#ci) (2) · [Charts](#charts) (1) · [Data check](#data-check) (10) · [Engine](#engine) (1) · [Layout](#layout) (11) · [Loans](#loans) (6) · [Logging](#logging) (2) · [Process](#process) (3) · [Projections](#projections) (2) · [Records](#records) (1) · [Shell](#shell) (1) · [UI](#ui) (4) · [Other](#other) (206) · [Superseded records](#superseded-records) (17)
+Areas: [CI](#ci) (2) · [Charts](#charts) (2) · [Data check](#data-check) (10) · [Engine](#engine) (1) · [Layout](#layout) (11) · [Loans](#loans) (6) · [Logging](#logging) (2) · [Process](#process) (3) · [Projections](#projections) (2) · [Records](#records) (1) · [Shell](#shell) (1) · [UI](#ui) (4) · [Other](#other) (206) · [Superseded records](#superseded-records) (17)
 
 ### CI
 
@@ -102,6 +102,7 @@ Areas: [CI](#ci) (2) · [Charts](#charts) (1) · [Data check](#data-check) (10) 
 | ADR | Title | Topic | Status |
 | --- | --- | --- | --- |
 | [0280](0280-charts-style-round-2026-12.md) | Charts style round, 2026-12 | axes and style | Accepted (owner-delegated, night run 2026-12-20; owner review pending) |
+| [0286](0286-asof-marker-on-charts.md) | The As-of year is marked on the projection charts | as-of marker | Accepted (owner-delegated, night run 2026-12-20; owner review pending) |
 
 ### Data check
 
