@@ -150,6 +150,24 @@ describe("MortgageLoanType", () => {
       expect(firstTrancheAmount()).toBe("500 000");
     });
 
+    // ADR 0291: an arrow key asks the same question; the refused switch leaves focus and
+    // the group's one Tab stop on Development, still checked.
+    it("an arrow key to Standard with development data asks, and keeps Development focused", async () => {
+      await openEdit([plain, dev], 1);
+      const development = typeButton(d.loanTypeDevelopment);
+      development.focus();
+      await userEvent.keyboard("{ArrowLeft}");
+      expect(screen.getByText(d.loanTypeClearWarning)).toBeTruthy();
+      expect(document.activeElement).toBe(development);
+      expect(development.getAttribute("aria-checked")).toBe("true");
+      expect(
+        within(typeGroup())
+          .getAllByRole("radio")
+          .map((r) => r.tabIndex),
+      ).toEqual([-1, 0]);
+      expect(drawsField()).toBeTruthy();
+    });
+
     it("Clear and switch empties the development fields and hides them", async () => {
       await openEdit([plain, dev], 1);
       await userEvent.click(typeButton(d.loanTypeStandard));

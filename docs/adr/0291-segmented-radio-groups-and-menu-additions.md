@@ -36,7 +36,12 @@ looks in File for import and export, in View for the sidebar, and in Help for th
 2. **One tab stop per group** (roving `tabindex`): the checked option has `tabindex="0"`,
    the others `-1`. Left / Up and Right / Down move to the previous / next option and
    select it, wrapping at the ends; Home and End go to the first and last option. The key
-   logic is `radioKeyTarget` (`src/ui/model/radioKeys.ts`). A click still selects.
+   logic is `radioKeyTarget` (`src/ui/model/rovingKeys.ts`), which shares its rule with
+   the tab strip's `tabKeyTarget`. A click still selects. Focus follows the checked
+   option once a change lands, so a change the caller refuses (the loan type's
+   Development → Standard confirm, ADR 0098) leaves focus and the one tab stop on the
+   option that stays checked; a language moves focus once its dictionary has loaded.
+   Every group must have a name (`ariaLabel` is required).
 3. **Names are unchanged.** A text option's name is its text (the Real segment's year
    suffix included, ADR 0285); an icon-only option (appearance) keeps its label as name
    and tooltip. No dictionary entry changes.
@@ -48,9 +53,10 @@ looks in File for import and export, in View for the sidebar, and in Help for th
 5. **Looks do not change**, except the keyboard focus ring: it sits inside the option
    (`outline-offset: -2px`, pill radius), because the capsule clips what overflows it
    (`.segmented[role="radiogroup"] button:focus-visible`, `controls.css`).
-6. **Checked:** `SegmentedToggle.test.tsx` and `radioKeys.test.ts`; the capture screen
-   `90-keyboard-focus` asserts at most 12 stops before the page's first control (the skip
-   link, collapse, seven pages, one each for language, appearance and Nominal / Real).
+6. **Checked:** `SegmentedToggle.test.tsx` and `rovingKeys.test.ts`; the capture screen
+   `90-keyboard-focus` asserts exactly 12 stops before the page's first control (the
+   skip link, collapse, seven pages, then the checked radio of language, appearance and
+   Nominal / Real).
 
 ### Part (b), menu additions
 

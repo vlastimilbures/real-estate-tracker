@@ -3,9 +3,9 @@
 // ADR 0291: a segmented control is a radio group. One option is a tab stop (the checked
 // one); the arrow keys move and select, wrapping; Home and End go to the ends; an
 // icon-only option keeps its label as name and tooltip; the checked one keeps `on`.
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import { useState } from "react";
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Sun, Moon } from "lucide-react";
 import { SegmentedToggle } from "../Button";
@@ -17,7 +17,14 @@ const OPTIONS = [
   { value: "c" as const, label: "Gamma" },
 ];
 
-function Harness({ initial = "a" as V }: { initial?: V }) {
+function Harness({
+  initial = "a" as V,
+  refuse = false,
+}: {
+  initial?: V;
+  /** Ignore every change, as a caller's guard may (the loan type's). */
+  refuse?: boolean;
+}) {
   const [value, setValue] = useState<V>(initial);
   return (
     <>
@@ -25,7 +32,9 @@ function Harness({ initial = "a" as V }: { initial?: V }) {
       <SegmentedToggle
         options={OPTIONS}
         value={value}
-        onChange={setValue}
+        onChange={(v) => {
+          if (!refuse) setValue(v);
+        }}
         ariaLabel="Letters"
       />
       <button type="button">after</button>
@@ -123,5 +132,54 @@ describe("SegmentedToggle is a radio group (ADR 0291)", () => {
     expect(
       screen.getByRole("radio", { name: "Light", checked: false }).title,
     ).toBe("Light");
+  });
+});
+
+describe("SegmentedToggle keys (ADR 0291)", () => {
+  it("a refused change leaves focus and the one tab stop on the checked option", async () => {
+    const user = userEvent.setup();
+    render(<Harness initial="b" refuse />);
+    radios()[1]!.focus();
+    for (const key of ["{ArrowRight}", "{ArrowLeft}", "{Home}", "{End}"]) {
+      await user.keyboard(key);
+      expect([key, document.activeElement]).toEqual([key, radios()[1]]);
+      expect(radios().map((r) => r.tabIndex)).toEqual([-1, 0, -1]);
+      expect(state().map((s) => s.checked)).toEqual(["false", "true", "false"]);
+    }
+  });
+
+  it("the group's keys are taken from the page (no scroll), others are not", () => {
+    render(<Harness initial="b" />);
+    for (const key of [
+      "ArrowLeft",
+      "ArrowRight",
+      "ArrowUp",
+      "ArrowDown",
+      "Home",
+      "End",
+    ])
+      expect([key, fireEvent.keyDown(radios()[1]!, { key })]).toEqual([
+        key,
+        false,
+      ]);
+    expect(fireEvent.keyDown(radios()[1]!, { key: "a" })).toBe(true);
+  });
+
+  it("onChange fires once per real change, never for the checked option", async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    render(
+      <SegmentedToggle
+        options={OPTIONS}
+        value="a"
+        onChange={onChange}
+        ariaLabel="Letters"
+      />,
+    );
+    radios()[0]!.focus();
+    await user.keyboard("{Home}");
+    expect(onChange).not.toHaveBeenCalled();
+    await user.keyboard("{ArrowRight}");
+    expect(onChange.mock.calls).toEqual([["b"]]);
   });
 });

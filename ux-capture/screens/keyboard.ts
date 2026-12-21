@@ -55,12 +55,16 @@ export const keyboardScreens: Screen[] = [
       ux.writeJson("90-keyboard-focus-order.json", order);
       // ADR 0114: the first stop is the skip link, and every chart surface has a name.
       expect(order[0]).toBe(`button.skip-link "${ux.t.shell.skipToContent}"`);
-      // ADR 0291: each segmented control is one stop, so at most 12 come before the
+      // ADR 0291: each segmented control is one stop, so 12 come before the
       // page's first control: the skip link, the collapse button, the seven pages, and
       // one each for language, appearance and Nominal/Real (17 with a stop per option).
-      const beforePage = chrome.indexOf(false);
-      expect(beforePage).toBeGreaterThan(0);
-      expect(beforePage).toBeLessThanOrEqual(12);
+      expect(chrome.indexOf(false)).toBe(12);
+      // Stops 10–12 are the three groups' checked radios, Nominal last, so a detector
+      // that drifts fails here instead of passing.
+      expect(order.slice(9, 12).map((at) => at.split(" ")[0])).toEqual(
+        Array(3).fill("button.on[role=radio]"),
+      );
+      expect(order[11]).toBe(`button.on[role=radio] "${ux.t.common.nominal}"`);
       // Every chart surface on the page, not only those within the Tab walk.
       const surfaces = await ux.page
         .locator("svg.recharts-surface")

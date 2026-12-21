@@ -111,6 +111,7 @@ describe("the left bar's language and appearance controls", () => {
             );
             return;
           }
+          expect(within(foot).queryAllByRole("group")).toEqual([]);
           expect(within(foot).queryAllByRole("radiogroup")).toEqual([]);
           expect(within(foot).queryAllByRole("radio")).toEqual([]);
           const next = <T,>(list: readonly T[], v: T) =>
@@ -151,6 +152,27 @@ describe("the left bar's language and appearance controls", () => {
     });
     await user.click(within(lang).getByRole("radio", { name: "CS" }));
     await vi.waitFor(() => expect(useUiStore.getState().language).toBe("cs"));
+  });
+
+  // ADR 0291: a language shows once its dictionary has loaded; the arrow key's choice
+  // keeps focus in the group and lands it on the new language when it is checked.
+  it("an arrow key picks the next language; focus follows once it has loaded", async () => {
+    const user = userEvent.setup();
+    const foot = footer();
+    const lang = within(foot).getByRole("radiogroup", {
+      name: en.shell.language,
+    });
+    within(lang).getByRole("radio", { name: "EN" }).focus();
+    await user.keyboard("{ArrowRight}");
+    await vi.waitFor(() => expect(useUiStore.getState().language).toBe("cs"));
+    const cs = within(lang).getByRole("radio", { name: "CS" });
+    await vi.waitFor(() => expect(document.activeElement).toBe(cs));
+    expect(cs.getAttribute("aria-checked")).toBe("true");
+    expect(
+      within(lang)
+        .getAllByRole("radio")
+        .map((r) => r.tabIndex),
+    ).toEqual([-1, 0, -1]);
   });
 
   it("collapsed, each button moves on to the next language and theme", async () => {

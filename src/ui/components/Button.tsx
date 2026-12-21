@@ -1,13 +1,19 @@
 // The app's buttons: one look per role (ADR 0201), and a segmented choice.
-import { useRef, type KeyboardEvent, type ReactNode } from "react";
+import {
+  useLayoutEffect,
+  useRef,
+  type KeyboardEvent,
+  type ReactNode,
+} from "react";
 import type { LucideIcon } from "lucide-react";
 import { cx } from "../../lib/cx";
-import { radioKeyTarget } from "../model/radioKeys";
+import { radioKeyTarget } from "../model/rovingKeys";
 
 /**
  * A segmented choice: a radio group, one radio per option (ADR 0291). Only the checked
- * option is a tab stop; the arrow keys move and select, wrapping, and Home and End go
- * to the ends. An option with an icon shows only the icon, its label as the radio's
+ * option is a tab stop; the arrow keys select the next option, wrapping, and Home and
+ * End the ends. Focus follows the checked option, so a change the caller refuses leaves
+ * it where it was. An option with an icon shows only the icon, its label as the radio's
  * name and tooltip; `className` adds to "segmented". An option's `suffix` follows its
  * label in a top-bar `.narrow-hide` span: hidden in a narrow window, still in the name.
  * Its `onClass` styles it while it is checked (ADR 0285).
@@ -22,19 +28,25 @@ export function SegmentedToggle<T extends string>({
   options: SegmentOption<T>[];
   value: T;
   onChange: (v: T) => void;
-  ariaLabel?: string | undefined;
+  ariaLabel: string;
   className?: string | undefined;
 }) {
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
+  const checked = options.findIndex((o) => o.value === value);
+  // Focus follows the checked option once the change lands (a language waits for its
+  // dictionary); while it is pending or refused, focus stays put.
+  useLayoutEffect(() => {
+    if (refs.current.some((r) => r !== null && r === document.activeElement))
+      refs.current[checked]?.focus();
+  }, [checked]);
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
-    const at = options.findIndex((o) => o.value === value);
-    const to = radioKeyTarget(e.key, Math.max(at, 0), options.length);
-    if (to === null) return;
-    const next = options[to];
+    const focused = refs.current.findIndex((r) => r === document.activeElement);
+    const at = focused >= 0 ? focused : Math.max(checked, 0);
+    const to = radioKeyTarget(e.key, at, options.length);
+    const next = to === null ? undefined : options[to];
     if (next === undefined) return;
     e.preventDefault();
-    refs.current[to]?.focus();
-    if (to !== at) onChange(next.value);
+    if (next.value !== value) onChange(next.value);
   };
   return (
     <div

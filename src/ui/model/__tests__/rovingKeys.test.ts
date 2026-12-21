@@ -1,7 +1,8 @@
 // ADR 0291: the arrow keys of a radio group move the choice and wrap; Home and End go
-// to the ends; any other key leaves it alone.
+// to the ends; any other key leaves it alone. A tab strip (ADR 0157, 0221) shares the
+// rule with Left and Right only.
 import { describe, it, expect } from "vitest";
-import { radioKeyTarget } from "../radioKeys";
+import { radioKeyTarget, tabKeyTarget } from "../rovingKeys";
 
 describe("radioKeyTarget (ADR 0291)", () => {
   it("Right and Down move forward, wrapping from the last to the first", () => {
@@ -33,5 +34,20 @@ describe("radioKeyTarget (ADR 0291)", () => {
   it("any other key is not the group's", () => {
     for (const key of ["Tab", "Enter", " ", "a", "PageDown"])
       expect(radioKeyTarget(key, 1, 3)).toBeNull();
+  });
+});
+
+describe("tabKeyTarget (ADR 0157, 0221)", () => {
+  it("Left and Right move and wrap; Home and End go to the ends", () => {
+    expect(tabKeyTarget("ArrowRight", 2, 3)).toBe(0);
+    expect(tabKeyTarget("ArrowLeft", 0, 3)).toBe(2);
+    expect(tabKeyTarget("ArrowRight", 0, 3)).toBe(1);
+    expect(tabKeyTarget("Home", 2, 3)).toBe(0);
+    expect(tabKeyTarget("End", 0, 3)).toBe(2);
+  });
+
+  it("Up and Down are not a horizontal strip's", () => {
+    for (const key of ["ArrowUp", "ArrowDown", "Enter", " "])
+      expect(tabKeyTarget(key, 1, 3)).toBeNull();
   });
 });

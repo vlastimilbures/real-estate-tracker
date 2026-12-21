@@ -131,6 +131,7 @@ describe("Financing & upcoming panel (ADR 0103)", () => {
   it("no loans and no dates: the note only, no toggle", () => {
     renderPanel({ ...portfolio, mortgages: [] });
     expect(screen.getByText(en.dashboard.financingNoLoans)).toBeTruthy();
+    expect(screen.queryByRole("group")).toBeNull();
     expect(screen.queryByRole("radiogroup")).toBeNull();
     expect(screen.queryByRole("list")).toBeNull();
   });
