@@ -1,4 +1,4 @@
-import { useEffect, useId } from "react";
+import { useEffect, useId, useRef } from "react";
 import { usePortfolioStore } from "../../state/portfolioStore";
 import { useUiStore, type OutcomeAction } from "../../state/uiStore";
 import { Button } from "../components/Button";
@@ -66,18 +66,21 @@ function LastBackup() {
   );
 }
 
-/** The last File ▸ Export Backup… request run: module-wide, as switching the Settings tab
- *  away and back remounts the panel within the same visit. Ids are unique per store. */
-let lastMenuExport: number | null = null;
-
 /** File ▸ Export Backup… (⇧⌘E) lands here with a request: run the page's own export
- *  once, when the button would be enabled (ADR 0291). */
-function useMenuExport(run: () => void, free: boolean) {
+ *  once (ADR 0291). A request that finds an export running is used up, so a second
+ *  press while the save sheet is open runs nothing; one that finds whole-database work
+ *  waits for it, unless a tab switch drops it first (ADR 0269). */
+function useMenuExport(
+  run: () => void,
+  exporting: boolean,
+  replacing: boolean,
+) {
   const id = usePageRequest("settings")?.id ?? null;
+  const done = useRef<number | null>(null);
   useEffect(() => {
-    if (id === null || id === lastMenuExport || !free) return;
-    lastMenuExport = id;
-    run();
+    if (id === null || id === done.current || replacing) return;
+    done.current = id;
+    if (!exporting) run();
   });
 }
 
@@ -146,7 +149,7 @@ export function BackupRestorePanel() {
     }
   }
 
-  useMenuExport(() => void handleExport(), !exporting && !replacing);
+  useMenuExport(() => void handleExport(), exporting, replacing);
 
   return (
     <>

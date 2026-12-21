@@ -58,7 +58,10 @@ export function navigationSlice({ set, get }: SliceCtx): NavigationSlice {
           ? { route: "settings", settingsTab: tab, request: null }
           : { route: "settings", request: null },
       ),
-    setSettingsTab: (settingsTab) => guarded(get, set, { settingsTab }),
+    // Another tab is another visit: it drops the request (ADR 0269 §1); the same tab
+    // keeps it.
+    setSettingsTab: (settingsTab) =>
+      guarded(get, set, { settingsTab, request: null }),
     openGuide: (term) =>
       guarded(get, set, {
         route: "guide",

@@ -82,9 +82,11 @@ which `useNativeMenu` maps to an action the app already has. No item opens a URL
 9. **Export Backup…** reuses the page's handler instead of copying it. The menu goes to
    Settings ▸ Backup & Restore with a one-off request (`requestBackupExport`, the
    pattern ⌘N uses for the Add form, ADR 0269). The panel runs its own export once, as
-   if its button had been pressed, when that button would be enabled; whole-database
-   work in progress makes it wait (ADR 0154). The save dialog, toast, failure notice and
-   last-backup line are the button's.
+   if its button had been pressed. A request that finds an export already running (the
+   save sheet open) is used up and runs nothing. One that finds whole-database work in
+   progress waits for it (ADR 0154), unless the owner switches the Settings tab first:
+   another tab is another visit and drops the request (ADR 0269 §1, `setSettingsTab`).
+   The save dialog, toast, failure notice and last-backup line are the button's.
 10. **Guards.** Like the existing items, none acts while a dialog is open or the app is
     not ready (ADR 0157, 0228). Import CSV…, Export Backup… and the Guide leave the page,
     so with an unsaved form they wait for the leave guard (ADR 0142); Discard carries the
@@ -94,6 +96,8 @@ which `useNativeMenu` maps to an action the app already has. No item opens a URL
     `MenuLabels` gains `importCsv`, `exportBackup`, `sidebar`, `lens` and `guide`; each
     is checked like the others and an invalid one is refused by name. The lens item also
     works on a page that hides the toggle (ADR 0265); the lens is kept for the next page.
+    The sidebar item uses Apple's menu term, Hide / Show Sidebar; the app's own button
+    for the same action reads Collapse / Expand sidebar.
 12. **Checked:** the Rust table, events, labels and the built macOS menu
     (`tests/menu.rs`, `tests/menu_built.rs`), `MenuRoutesInSync.test.ts` (events and
     label fields match the Rust side), `menu.test.ts`, `MenuLanguage.test.tsx` and
@@ -106,8 +110,8 @@ The labels are accessible names, so they are recorded here (dictionary `menu.*`)
 | ----------------- | ------------------------- | ------------------------------------- | ------------------------------- |
 | Import            | Import CSV…               | Importovat CSV…                       | Импортировать CSV…              |
 | Export            | Export Backup…            | Exportovat zálohu…                    | Экспортировать резервную копию… |
-| Sidebar (shown)   | Hide Sidebar              | Skrýt boční panel                     | Скрыть боковую панель           |
-| Sidebar (hidden)  | Show Sidebar              | Zobrazit boční panel                  | Показать боковую панель         |
+| Sidebar (shown)   | Hide Sidebar              | Skrýt boční panel                     | Скрыть боковое меню             |
+| Sidebar (hidden)  | Show Sidebar              | Zobrazit boční panel                  | Показать боковое меню           |
 | Lens (in Nominal) | Show Real Values          | Zobrazit reálné hodnoty               | Показать реальные значения      |
 | Lens (in Real)    | Show Nominal Values       | Zobrazit nominální hodnoty            | Показать номинальные значения   |
 | Guide             | Real Estate Tracker Guide | Průvodce aplikací Real Estate Tracker | Справка Real Estate Tracker     |
@@ -116,6 +120,8 @@ Changed from the issue's drafts:
 
 - cs "boční panel", not "postranní panel": the term macOS uses in Czech for
   "Sidebar".
+- ru "Скрыть / Показать боковое меню", not "боковую панель": the term macOS uses in
+  Russian for "Sidebar".
 - ru "Справка Real Estate Tracker", not "Руководство …": the app's Guide page is
   "Справка" in Russian, and macOS names its Help items this way ("Справка Finder").
 

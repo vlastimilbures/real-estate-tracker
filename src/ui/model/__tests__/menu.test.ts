@@ -62,7 +62,7 @@ describe("menuLabels", () => {
       newProperty: "Новый объект…",
       importCsv: "Импортировать CSV…",
       exportBackup: "Экспортировать резервную копию…",
-      sidebar: "Скрыть боковую панель",
+      sidebar: "Скрыть боковое меню",
       lens: "Показать реальные значения",
       guide: "Справка Real Estate Tracker",
       pages: { dashboard: "Обзор", import: "Импорт" },
@@ -86,7 +86,7 @@ describe("menuLabels follow the sidebar and the lens (ADR 0291)", () => {
   const cases = [
     ["en", "Show Sidebar", "Show Nominal Values"],
     ["cs", "Zobrazit boční panel", "Zobrazit nominální hodnoty"],
-    ["ru", "Показать боковую панель", "Показать номинальные значения"],
+    ["ru", "Показать боковое меню", "Показать номинальные значения"],
   ] as const;
   for (const [lang, sidebar, lens] of cases)
     it(`${lang}: collapsed and Real`, () => {

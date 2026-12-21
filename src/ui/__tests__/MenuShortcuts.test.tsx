@@ -5,6 +5,7 @@
 // dialog is open they do nothing (the dialog may hold unsaved input), and every item does
 // nothing while the app is not ready (ADR 0228).
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
+import { StrictMode } from "react";
 import { act, render, screen } from "@testing-library/react";
 import { App } from "../App";
 import { Modal } from "../components/Modal";
@@ -18,7 +19,10 @@ const handlers = vi.hoisted(() => new Map<string, Handler>());
 vi.mock("@tauri-apps/api/event", () => ({
   listen: vi.fn(async (name: string, h: Handler) => {
     handlers.set(name, h);
-    return () => handlers.delete(name);
+    // Only its own listener: StrictMode's second mount has replaced it by then.
+    return () => {
+      if (handlers.get(name) === h) handlers.delete(name);
+    };
   }),
 }));
 
@@ -230,6 +234,87 @@ describe("File, View and Help items (ADR 0291)", () => {
     expect(
       screen.getByRole("button", { name: en.backup.exportButton }),
     ).toBeTruthy();
+    emit("menu://export-backup");
+    await act(async () => {});
+    expect(exportBackup).toHaveBeenCalledTimes(2);
+  });
+
+  /** An export that stays open (the save sheet) until `finish` is called. */
+  function pendingExport() {
+    let finish = () => {};
+    const exportBackup = vi.fn(
+      () =>
+        new Promise<{ ok: true; value: { kind: "cancelled" } }>((resolve) => {
+          finish = () => resolve({ ok: true, value: { kind: "cancelled" } });
+        }),
+    );
+    act(() => usePortfolioStore.setState({ exportBackup } as never));
+    return { exportBackup, finish: () => finish() };
+  }
+
+  it("a second press while the save sheet is open runs no second export", async () => {
+    const { exportBackup, finish } = pendingExport();
+    render(<App />);
+    await act(async () => {});
+    emit("menu://export-backup");
+    await act(async () => {});
+    emit("menu://export-backup");
+    await act(async () => {});
+    await act(async () => finish());
+    await act(async () => {});
+    expect(exportBackup).toHaveBeenCalledOnce();
+  });
+
+  it("waits for whole-database work, then exports once", async () => {
+    const exportBackup = stubExport();
+    act(() => usePortfolioStore.setState({ replacing: 1 }));
+    render(<App />);
+    await act(async () => {});
+    emit("menu://export-backup");
+    await act(async () => {});
+    expect(exportBackup).not.toHaveBeenCalled();
+    act(() => usePortfolioStore.setState({ replacing: 0 }));
+    await act(async () => {});
+    expect(exportBackup).toHaveBeenCalledOnce();
+  });
+
+  it("a press waiting for whole-database work is dropped by a tab switch", async () => {
+    const exportBackup = stubExport();
+    act(() => usePortfolioStore.setState({ replacing: 1 }));
+    render(<App />);
+    await act(async () => {});
+    emit("menu://export-backup");
+    await act(async () => {});
+    act(() => useUiStore.getState().setSettingsTab("assumptions"));
+    act(() => usePortfolioStore.setState({ replacing: 0 }));
+    act(() => useUiStore.getState().setSettingsTab("backup"));
+    await act(async () => {});
+    expect(exportBackup).not.toHaveBeenCalled();
+  });
+
+  it("tabbing away and back runs no second export", async () => {
+    const exportBackup = stubExport();
+    render(<App />);
+    await act(async () => {});
+    emit("menu://export-backup");
+    await act(async () => {});
+    act(() => useUiStore.getState().setSettingsTab("assumptions"));
+    act(() => useUiStore.getState().setSettingsTab("backup"));
+    await act(async () => {});
+    expect(exportBackup).toHaveBeenCalledOnce();
+  });
+
+  it("in StrictMode, one export per press", async () => {
+    const exportBackup = stubExport();
+    render(
+      <StrictMode>
+        <App />
+      </StrictMode>,
+    );
+    await act(async () => {});
+    emit("menu://export-backup");
+    await act(async () => {});
+    expect(exportBackup).toHaveBeenCalledOnce();
     emit("menu://export-backup");
     await act(async () => {});
     expect(exportBackup).toHaveBeenCalledTimes(2);

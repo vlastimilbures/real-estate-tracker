@@ -59,6 +59,33 @@ describe("requestNewProperty", () => {
   });
 });
 
+// ADR 0291 / ADR 0269 §1: File ▸ Export Backup…'s request lives only for its visit to the
+// Backup tab; another Settings tab is another visit, the same tab keeps it.
+describe("requestBackupExport", () => {
+  it("goes to Settings ▸ Backup & Restore with a new request each time", () => {
+    useUiStore.setState({ route: "dashboard", unsavedSources: [] });
+    useUiStore.getState().requestBackupExport();
+    const s = useUiStore.getState();
+    expect([s.route, s.settingsTab, s.request?.page]).toEqual([
+      "settings",
+      "backup",
+      "settings",
+    ]);
+    const first = s.request?.id;
+    useUiStore.getState().requestBackupExport();
+    expect(useUiStore.getState().request?.id).not.toBe(first);
+  });
+
+  it("a switch to another Settings tab drops it; the same tab keeps it", () => {
+    useUiStore.getState().requestBackupExport();
+    const asked = useUiStore.getState().request;
+    useUiStore.getState().setSettingsTab("backup");
+    expect(useUiStore.getState().request).toBe(asked);
+    useUiStore.getState().setSettingsTab("assumptions");
+    expect(useUiStore.getState().request).toBeNull();
+  });
+});
+
 // Several forms can hold unsaved edits at once; each registers under its own key.
 describe("setUnsavedChanges", () => {
   it("stays unsaved until every form is clean", () => {
