@@ -115,6 +115,11 @@ export const test = base.extend<{ ux: Ux }>({
     };
 
     const capture: Ux["capture"] = async (id, opts) => {
+      // ADR 0293: <html lang> names the UI language on every screen.
+      await expect(page.locator("html"), `${id}: html[lang]`).toHaveAttribute(
+        "lang",
+        meta.lang,
+      );
       await shot(id, opts);
       // ADR 0214: a panel header holds context on one line at 1280 × 800 and wider.
       if ((page.viewportSize()?.width ?? 0) >= 1280) {

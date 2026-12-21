@@ -325,3 +325,4 @@ Each ADR's programme ids (its `Source IDs` line), the issue numbers on its `Sour
 | [0287](0287-czech-form-drafts.md)                              | A form drafts a stored amount or rate in Czech notation                                       | #769, #744                                         |
 | [0288](0288-projection-grid-shows-dscr.md)                     | The year-by-year grid shows DSCR at 1280 px; the app opens at 1280 × 800                      | #770, #744                                         |
 | [0290](0290-csv-import-preview-current-rule.md)                | CSV import preview, confirm and report: the current rule                                      | #777, #744                                         |
+| [0293](0293-document-language.md)                              | `<html lang>` follows the UI language                                                         | #840, #838, #744                                   |
