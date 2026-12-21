@@ -328,3 +328,4 @@ Each ADR's programme ids (its `Source IDs` line), the issue numbers on its `Sour
 | [0290](0290-csv-import-preview-current-rule.md)                | CSV import preview, confirm and report: the current rule                                      | #777, #744                                         |
 | [0291](0291-segmented-radio-groups-and-menu-additions.md)      | Segmented controls are radio groups; File, View and Help menu items                           | #782, #744                                         |
 | [0293](0293-document-language.md)                              | `<html lang>` follows the UI language                                                         | #840, #838, #744                                   |
+| [0298](0298-when-a-change-needs-an-adr.md)                     | When a change needs an ADR, and when an ADR gets a test                                       | #798                                               |

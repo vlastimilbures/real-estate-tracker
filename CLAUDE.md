@@ -128,7 +128,12 @@ baseline (ADR 0081, 0174).
   dictionary entries, except text used as an accessible name or a live-region announcement)
   needs the owner's OK and a failing test written first, but an entry in
   `docs/decisions/wording.md` instead of an ADR (ADR 0152). ADRs cite dictionary keys, not translated strings. Refactors are
-  behaviour-neutral. A round of layout or styling adjustments that changes no rule, limit,
+  behaviour-neutral. A change that leaves `pnpm ux:diff` against the main baseline empty and
+  changes no computed number, rule, limit, stored data, export, keyboard or focus behaviour, or
+  accessible name is a refactor, also when it edits CSS or markup: no ADR and no changelog
+  entry. An ADR gets a behaviour test; it does not get a test that reads source text (a
+  stylesheet, a component file) when a behaviour test or the capture diff shows the same thing.
+  A round of layout or styling adjustments that changes no rule, limit,
   stored data or export shares one ADR with numbered items (ADR 0272). A record that adds
   handling states its Trigger and Likelihood; practically-never cases get a refusal or nothing.
 - **ADR index** is generated: run `pnpm adr:index`, never edit the table by hand; numbers are

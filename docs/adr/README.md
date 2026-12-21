@@ -23,7 +23,7 @@ new ADR" section, which is edited by hand.
 3. What needs a decision:
    - A change to a computed number or any other user-visible behaviour (limits, rejections,
      exports, stored data, layout, UI) needs an accepted ADR and a failing test written
-     first (ADR 0001).
+     first (ADR 0001), except as below.
    - A copy-only change (the text of existing dictionary entries, except text used as an
      accessible name or a live-region announcement) needs no ADR: the owner approves it in
      the PR, a failing test is written first, and it gets a dated entry in
@@ -35,7 +35,16 @@ new ADR" section, which is edited by hand.
      owner (ADR 0002); dev-only tools are fine without one. Dependabot opens grouped weekly updates: patch and minor upgrades
      of runtime dependencies pass on green CI; a major runtime upgrade gets the owner's
      review in its PR (ADR 0152).
-   - Refactors are behaviour-neutral and need no ADR.
+   - Refactors are behaviour-neutral and need no ADR. A change that leaves `pnpm ux:diff`
+     against the main baseline empty and changes no computed number, rule, limit, stored
+     data, export, keyboard or focus behaviour, or accessible name is a refactor, also when
+     it edits CSS or markup: no ADR and no changelog entry (ADR 0298).
+   - A pixel-level adjustment (spacing, size, colour within the tokens) that changes no rule
+     gets a changelog entry, not a record of its own (ADR 0298); for a round of several, see
+     step 7.
+   - An ADR gets a behaviour test, not a test that reads source text (a stylesheet, a
+     component file) when a behaviour test or the capture diff shows the same thing
+     (ADR 0298).
 4. Run `pnpm adr:index` to regenerate the index below (also after changing an existing
    ADR's header); `pnpm adr:check` (in CI) fails on a
    stale index or a one-sided link. Never edit the index table by hand.
@@ -88,7 +97,7 @@ part of it and the ADRs that amend it.
 
 <!-- prettier-ignore-start -->
 
-Areas: [CI](#ci) (2) · [Charts](#charts) (2) · [Data check](#data-check) (10) · [Engine](#engine) (1) · [Health marker](#health-marker) (2) · [Layout](#layout) (12) · [Loans](#loans) (6) · [Logging](#logging) (2) · [Process](#process) (3) · [Projections](#projections) (2) · [Records](#records) (1) · [Shell](#shell) (2) · [UI](#ui) (5) · [Other](#other) (204) · [Superseded records](#superseded-records) (17)
+Areas: [CI](#ci) (2) · [Charts](#charts) (2) · [Data check](#data-check) (10) · [Engine](#engine) (1) · [Health marker](#health-marker) (2) · [Layout](#layout) (12) · [Loans](#loans) (6) · [Logging](#logging) (2) · [Process](#process) (4) · [Projections](#projections) (2) · [Records](#records) (1) · [Shell](#shell) (2) · [UI](#ui) (5) · [Other](#other) (204) · [Superseded records](#superseded-records) (17)
 
 ### CI
 
@@ -171,9 +180,10 @@ Areas: [CI](#ci) (2) · [Charts](#charts) (2) · [Data check](#data-check) (10) 
 
 | ADR | Title | Topic | Status |
 | --- | --- | --- | --- |
-| [0001](0001-behaviour-change-gate.md) | Behaviour changes need an approval gate |  | Accepted · amended by 0152, 0272 |
+| [0001](0001-behaviour-change-gate.md) | Behaviour changes need an approval gate |  | Accepted · amended by 0152, 0272, 0298 |
 | [0152](0152-wording-log-and-generated-index.md) | Copy-only changes go to a wording log; the ADR index is generated |  | Accepted · amended by 0272 |
-| [0272](0272-current-rule-likelihood-ui-rounds.md) | Decision records state the current rule, their likelihood, and group UI rounds | decision records | Accepted |
+| [0272](0272-current-rule-likelihood-ui-rounds.md) | Decision records state the current rule, their likelihood, and group UI rounds | decision records | Accepted · amended by 0298 |
+| [0298](0298-when-a-change-needs-an-adr.md) | When a change needs an ADR, and when an ADR gets a test | when a change needs a record | Accepted |
 
 ### Projections
 

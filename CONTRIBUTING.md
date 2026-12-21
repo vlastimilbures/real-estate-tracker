@@ -146,6 +146,10 @@ owner's OK, a failing test and a dated entry in
 [`docs/decisions/wording.md`](docs/decisions/wording.md) instead (ADR 0152). Refactors need
 none. The full process: [Writing a new ADR](docs/adr/README.md#writing-a-new-adr).
 
+A pixel-level adjustment (spacing, size, colour within the tokens) that changes no rule is
+recorded in the changelog and, when a round has several, in that round's one record (ADR
+0272). It does not get a record of its own.
+
 ## Commits and pull requests
 
 - [Conventional Commits](https://www.conventionalcommits.org/): `feat`, `fix`, `refactor`,
