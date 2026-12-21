@@ -54,7 +54,12 @@
 
    The cs Net cash flow header has a no-break space inside the compound
    (`Čistý cash\u00a0flow /rok`), so when the header wraps it breaks after "Čistý" and
-   never inside "cash flow". The context line keeps "flows per year".
+   never inside "cash flow". The ru Net cash flow header has two
+   (`Чистый\u00a0денежный поток\u00a0/год`), so its one break is after "денежный": it
+   reads "Чистый денежный / поток /год" and never takes three lines. Without them, the
+   Linux fonts of CI's capture wrapped it to three lines beside a long property name
+   (`14-properties-long-name`), over ADR 0158's limit of two. The context line keeps
+   "flows per year".
 
 4. **Unchanged:** the DSCR info tip and the Guide ("Above 1 = rent covers the
    mortgage") stay true for the warn band, so their text does not change; LTV's words;

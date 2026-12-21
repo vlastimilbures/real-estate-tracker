@@ -512,7 +512,7 @@ export const ru: Dictionary = {
     colEquity: "Капитал",
     colLtv: "LTV",
     colNoi: "NOI /год",
-    colNetCashFlow: "Чистый денежный поток /год",
+    colNetCashFlow: "Чистый\u00a0денежный поток\u00a0/год",
     colDscr: "DSCR",
     badgePending: "Ожидает",
     notOwnedCell: "ещё не в собственности",

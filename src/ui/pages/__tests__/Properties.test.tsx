@@ -189,7 +189,8 @@ describe("Properties", () => {
         "NOI /rok",
       ]);
       expect([ru.properties.colNetCashFlow, ru.properties.colNoi]).toEqual([
-        "Чистый денежный поток /год",
+        // One break opportunity, so the header never takes three lines (ADR 0289 §3).
+        "Чистый\u00a0денежный поток\u00a0/год",
         "NOI /год",
       ]);
     });
