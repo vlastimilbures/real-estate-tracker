@@ -28,6 +28,11 @@ engine without the form, and remove it when the last part lands.
   whole at the minimum window. "Calc" reads **Calculate**, the holding-costs form saves
   with **Save changes**, the Assumptions **error summary sits above the first panel**, and
   Clear sample in Settings ▸ Backup & Restore is a normal-size button (ADR 0281, #774).
+- The **macOS menu** has more items: **File ▸ Import CSV…** and **Export Backup…** (⇧⌘E,
+  the same export as Settings ▸ Backup & Restore), **View ▸ Hide / Show Sidebar** (⌃⌘S)
+  and **Show Real / Nominal Values** (⇧⌘R), whose names follow the current state, and
+  **Help ▸ Real Estate Tracker Guide**. With an unsaved form, the items that leave the
+  page ask first, as ⌘1–⌘5 do (ADR 0291, #782).
 - Every **segmented control** (language, appearance, Nominal / Real, the financing window,
   Values / Δ vs Base, the price-crash timing, the loan type) is one Tab stop: the arrow
   keys move the choice and wrap, Home and End go to the ends, and a screen reader

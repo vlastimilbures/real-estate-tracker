@@ -1,6 +1,7 @@
 //! The native macOS menu: the items this app adds, from one table (`ITEMS`), and the
-//! webview event each one sends. The webview turns the events into navigation, and sends
-//! the labels of these items in the UI language (`set_menu_labels`).
+//! webview event each one sends. The webview turns the events into actions it already
+//! has (navigation, export, the sidebar and the lens), and sends the labels of these
+//! items in the UI language (`set_menu_labels`).
 
 use crate::error::AppError;
 use serde::Deserialize;
@@ -18,6 +19,16 @@ pub const ABOUT: &str = "about";
 pub const SETTINGS: &str = "settings";
 /// File ▸ New Property… (⌘N).
 pub const NEW_PROPERTY: &str = "new-property";
+/// File ▸ Import CSV… (ADR 0291).
+pub const IMPORT_CSV: &str = "import-csv";
+/// File ▸ Export Backup… (⇧⌘E, ADR 0291).
+pub const EXPORT_BACKUP: &str = "export-backup";
+/// View ▸ Hide / Show Sidebar (⌃⌘S, ADR 0291); the webview sends the label for the state.
+pub const TOGGLE_SIDEBAR: &str = "toggle-sidebar";
+/// View ▸ Show Real / Nominal Values (⇧⌘R, ADR 0291); the label follows the lens.
+pub const TOGGLE_LENS: &str = "toggle-lens";
+/// Help ▸ Real Estate Tracker Guide (ADR 0291).
+pub const GUIDE: &str = "guide";
 /// Id prefix of the View ▸ page items; the rest of the id is the page's route.
 pub const NAV_PREFIX: &str = "nav:";
 
@@ -27,6 +38,7 @@ pub enum Parent {
     App,
     File,
     View,
+    Help,
 }
 
 /// One item this app adds to the menu.
@@ -52,8 +64,9 @@ const fn page(id: &'static str, label: &'static str, accelerator: &'static str) 
 }
 
 /// Every item this app adds, in menu order within its submenu. View ▸ pages follow the
-/// sidebar; position n gets ⌘n.
-pub const ITEMS: [Item; 8] = [
+/// sidebar; position n gets ⌘n. ⌃⌘S is macOS's usual Show / Hide Sidebar key; ⇧⌘E and
+/// ⇧⌘R are free in the app and the standard menus (ADR 0291).
+pub const ITEMS: [Item; 13] = [
     Item {
         id: ABOUT,
         event: "menu://about",
@@ -75,11 +88,46 @@ pub const ITEMS: [Item; 8] = [
         accelerator: Some("CmdOrCtrl+N"),
         parent: Parent::File,
     },
+    Item {
+        id: IMPORT_CSV,
+        event: "menu://import-csv",
+        default_label: "Import CSV…",
+        accelerator: None,
+        parent: Parent::File,
+    },
+    Item {
+        id: EXPORT_BACKUP,
+        event: "menu://export-backup",
+        default_label: "Export Backup…",
+        accelerator: Some("CmdOrCtrl+Shift+E"),
+        parent: Parent::File,
+    },
+    Item {
+        id: TOGGLE_SIDEBAR,
+        event: "menu://toggle-sidebar",
+        default_label: "Hide Sidebar",
+        accelerator: Some("Ctrl+Cmd+S"),
+        parent: Parent::View,
+    },
+    Item {
+        id: TOGGLE_LENS,
+        event: "menu://toggle-lens",
+        default_label: "Show Real Values",
+        accelerator: Some("CmdOrCtrl+Shift+R"),
+        parent: Parent::View,
+    },
     page("nav:dashboard", "Dashboard", "CmdOrCtrl+1"),
     page("nav:properties", "Properties", "CmdOrCtrl+2"),
     page("nav:projections", "Projections", "CmdOrCtrl+3"),
     page("nav:scenarios", "Scenarios", "CmdOrCtrl+4"),
     page("nav:import", "Import", "CmdOrCtrl+5"),
+    Item {
+        id: GUIDE,
+        event: "menu://guide",
+        default_label: "Real Estate Tracker Guide",
+        accelerator: None,
+        parent: Parent::Help,
+    },
 ];
 
 /// The table entry for a menu item id, or None for a native item.
@@ -116,6 +164,13 @@ pub struct MenuLabels {
     pub about: String,
     pub settings: String,
     pub new_property: String,
+    pub import_csv: String,
+    pub export_backup: String,
+    /// "Hide Sidebar" or "Show Sidebar", as the sidebar is.
+    pub sidebar: String,
+    /// "Show Real Values" or "Show Nominal Values", as the lens is.
+    pub lens: String,
+    pub guide: String,
     pub pages: BTreeMap<String, String>,
 }
 
@@ -132,6 +187,11 @@ pub fn label_updates(labels: &MenuLabels) -> Result<Vec<(String, String)>, AppEr
         (ABOUT, "about", &labels.about),
         (SETTINGS, "settings", &labels.settings),
         (NEW_PROPERTY, "newProperty", &labels.new_property),
+        (IMPORT_CSV, "importCsv", &labels.import_csv),
+        (EXPORT_BACKUP, "exportBackup", &labels.export_backup),
+        (TOGGLE_SIDEBAR, "sidebar", &labels.sidebar),
+        (TOGGLE_LENS, "lens", &labels.lens),
+        (GUIDE, "guide", &labels.guide),
     ] {
         if !valid(label) {
             return Err(AppError::InvalidMenuLabel(field));
@@ -232,8 +292,17 @@ pub fn build<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<(Menu<R>, MenuItem
         pre(PredefinedMenuItem::paste(app, None))?,
         pre(PredefinedMenuItem::select_all(app, None))?,
     ];
-    let mut view = of(Parent::View);
+    // The sidebar and lens items, then the pages, each group set off (ADR 0291).
+    let (pages, toggles): (Vec<_>, Vec<_>) = ITEMS
+        .iter()
+        .zip(ours.iter().cloned())
+        .filter(|(i, _)| i.parent == Parent::View)
+        .partition(|(i, _)| i.id.starts_with(NAV_PREFIX));
+    let mut view: Vec<MenuItemKind<R>> = toggles.into_iter().map(|(_, k)| k).collect();
+    view.push(sep()?);
+    view.extend(pages.into_iter().map(|(_, k)| k));
     view.extend([sep()?, pre(PredefinedMenuItem::fullscreen(app, None))?]);
+    let help = of(Parent::Help);
     let window = [
         pre(PredefinedMenuItem::minimize(app, None))?,
         pre(PredefinedMenuItem::maximize(app, None))?,
@@ -250,7 +319,7 @@ pub fn build<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<(Menu<R>, MenuItem
             &Submenu::with_items(app, "Edit", true, &refs(&edit))?,
             &Submenu::with_items(app, "View", true, &refs(&view))?,
             &Submenu::with_id_and_items(app, WINDOW_SUBMENU_ID, "Window", true, &refs(&window))?,
-            &Submenu::with_id_and_items(app, HELP_SUBMENU_ID, "Help", true, &[])?,
+            &Submenu::with_id_and_items(app, HELP_SUBMENU_ID, "Help", true, &refs(&help))?,
         ],
     )?;
     Ok((menu, MenuItems(ours)))

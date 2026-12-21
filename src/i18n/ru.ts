@@ -267,6 +267,13 @@ export const ru: Dictionary = {
     about: `О программе ${APP_NAME}`,
     settings: "Настройки…",
     newProperty: "Новый объект…",
+    importCsv: "Импортировать CSV…",
+    exportBackup: "Экспортировать резервную копию…",
+    hideSidebar: "Скрыть боковое меню",
+    showSidebar: "Показать боковое меню",
+    showReal: "Показать реальные значения",
+    showNominal: "Показать номинальные значения",
+    guide: `Справка ${APP_NAME}`,
   },
 
   charts: {

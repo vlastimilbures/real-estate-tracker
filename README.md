@@ -173,8 +173,9 @@ real** terms. Everything runs and stays on your Mac.
 
 - English, Czech and Russian UI; Czech number, date and currency formatting
 - Light, dark and system themes; keyboard navigation and macOS menu shortcuts: ⌘N new
-  property; ⌘1–⌘5 Dashboard, Properties, Projections, Scenarios, Import; ⌘, Settings; ⌘W
-  hides the window (⌘Q quits)
+  property; ⌘1–⌘5 Dashboard, Properties, Projections, Scenarios, Import; ⌘, Settings; ⇧⌘E
+  export backup; ⌃⌘S hide or show the sidebar; ⇧⌘R Real or Nominal values; ⌘W hides the
+  window (⌘Q quits)
 - Automated accessibility checks: axe (WCAG 2.2 AA rules) on every screen in CI, in English,
   light and dark — see [Quality](#quality)
 

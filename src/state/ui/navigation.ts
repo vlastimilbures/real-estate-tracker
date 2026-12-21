@@ -29,6 +29,9 @@ export interface NavigationSlice {
   openGuide: (term: string) => void;
   /** Go to Properties and open the Add form (File ▸ New Property…). */
   requestNewProperty: () => void;
+  /** Go to Settings ▸ Backup & Restore and run its export (File ▸ Export Backup…,
+   *  ADR 0291). */
+  requestBackupExport: () => void;
 }
 
 export function navigationSlice({ set, get }: SliceCtx): NavigationSlice {
@@ -55,7 +58,10 @@ export function navigationSlice({ set, get }: SliceCtx): NavigationSlice {
           ? { route: "settings", settingsTab: tab, request: null }
           : { route: "settings", request: null },
       ),
-    setSettingsTab: (settingsTab) => guarded(get, set, { settingsTab }),
+    // Another tab is another visit: it drops the request (ADR 0269 §1); the same tab
+    // keeps it.
+    setSettingsTab: (settingsTab) =>
+      guarded(get, set, { settingsTab, request: null }),
     openGuide: (term) =>
       guarded(get, set, {
         route: "guide",
@@ -65,6 +71,12 @@ export function navigationSlice({ set, get }: SliceCtx): NavigationSlice {
       guarded(get, set, {
         route: "properties",
         request: { page: "properties", id: nextId() },
+      }),
+    requestBackupExport: () =>
+      guarded(get, set, {
+        route: "settings",
+        settingsTab: "backup",
+        request: { page: "settings", action: "exportBackup", id: nextId() },
       }),
   };
 }

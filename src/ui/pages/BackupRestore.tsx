@@ -1,4 +1,4 @@
-import { useId } from "react";
+import { useEffect, useId, useRef } from "react";
 import { usePortfolioStore } from "../../state/portfolioStore";
 import { useUiStore, type OutcomeAction } from "../../state/uiStore";
 import { Button } from "../components/Button";
@@ -15,6 +15,7 @@ import { RestoreConfirm } from "../components/RestoreConfirm";
 import { logBackupFailure } from "../components/restoreFailure";
 import { useRestoreFlow, useRevealDataFolder } from "../hooks/useRestoreFlow";
 import { useLoadSample } from "../hooks/useLoadSample";
+import { usePageRequest } from "../hooks/usePageRequest";
 import {
   KEEP,
   pressed,
@@ -63,6 +64,24 @@ function LastBackup() {
       <p className="text-soft fs-13">{t.backup.offDevice}</p>
     </div>
   );
+}
+
+/** File ▸ Export Backup… (⇧⌘E) lands here with a request: run the page's own export
+ *  once (ADR 0291). A request that finds an export running is used up, so a second
+ *  press while the save sheet is open runs nothing; one that finds whole-database work
+ *  waits for it, unless a tab switch drops it first (ADR 0269). */
+function useMenuExport(
+  run: () => void,
+  exporting: boolean,
+  replacing: boolean,
+) {
+  const id = usePageRequest("settings")?.id ?? null;
+  const done = useRef<number | null>(null);
+  useEffect(() => {
+    if (id === null || id === done.current || replacing) return;
+    done.current = id;
+    if (!exporting) run();
+  });
 }
 
 /** Backup/restore body without a PageFrame — embedded in the Settings page sub-tabs. */
@@ -129,6 +148,8 @@ export function BackupRestorePanel() {
       setExporting(false);
     }
   }
+
+  useMenuExport(() => void handleExport(), exporting, replacing);
 
   return (
     <>

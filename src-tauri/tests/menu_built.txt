@@ -14,6 +14,8 @@ test
   Quit {process} (icon) [⌘q]
 File
   New Property… [⌘n]
+  Import CSV…
+  Export Backup… [⌘⇧e]
   ---
   Close Window (icon) [⌘w]
 Edit
@@ -25,6 +27,9 @@ Edit
   Paste (icon) [⌘v]
   Select All (icon) [⌘a]
 View
+  Hide Sidebar [⌘⌃s]
+  Show Real Values [⌘⇧r]
+  ---
   Dashboard [⌘1]
   Properties [⌘2]
   Projections [⌘3]
@@ -38,3 +43,4 @@ Window
   ---
   Close Window (icon) [⌘w]
 Help
+  Real Estate Tracker Guide
