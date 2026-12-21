@@ -8,8 +8,8 @@
   color: var(--accent);
   background: var(--accent-wash);
   border-radius: var(--r-sm);
-  padding: 1px var(--s-7px);
-  font-size: var(--fs-13);
+  padding: 1px var(--s2);
+  font-size: var(--fs-table);
   line-height: 1.5;
   font-feature-settings: var(--num);
   white-space: nowrap;
@@ -31,13 +31,13 @@
   background: var(--surface);
 }
 .guide-card h3 {
-  font-size: var(--fs-14);
+  font-size: var(--fs-body);
   margin: 0 0 var(--s2);
   color: var(--ink);
 }
 .guide-card p {
   margin: 0;
-  font-size: var(--fs-13);
+  font-size: var(--fs-table);
   line-height: 1.5;
   color: var(--ink-soft);
 }
@@ -65,28 +65,28 @@
 }
 .guide-def-name {
   font-weight: 600;
-  font-size: var(--fs-14);
+  font-size: var(--fs-body);
   color: var(--ink);
 }
 .guide-def-desc {
   padding: var(--s3) 0;
   border-top: 1px solid var(--hairline);
-  font-size: var(--fs-14);
+  font-size: var(--fs-body);
   line-height: 1.5;
   color: var(--ink);
 }
 .guide-caveat {
   display: block;
-  margin-top: var(--s-2px);
-  font-size: var(--fs-13);
+  margin-top: var(--s-half);
+  font-size: var(--fs-table);
   font-style: italic;
   color: var(--ink-soft);
 }
 .guide-eg {
   display: block;
-  margin-top: var(--s-2px);
-  font-size: var(--fs-13);
-  color: var(--ink-faint);
+  margin-top: var(--s-half);
+  font-size: var(--fs-table);
+  color: var(--ink-soft);
   font-feature-settings: var(--num);
 }
 
@@ -102,11 +102,11 @@
 }
 .guide-gloss-term {
   font-weight: 600;
-  font-size: var(--fs-13);
+  font-size: var(--fs-table);
   color: var(--ink);
 }
 .guide-gloss-def {
-  font-size: var(--fs-13);
+  font-size: var(--fs-table);
   line-height: 1.45;
   color: var(--ink-soft);
 }
@@ -114,7 +114,7 @@
 /* Tight prose blocks within sections */
 .guide-prose {
   color: var(--ink-soft);
-  font-size: var(--fs-14);
+  font-size: var(--fs-body);
   line-height: 1.55;
   max-width: 72ch;
   margin: 0 0 var(--s3);
@@ -138,10 +138,10 @@
   column-gap: var(--s5);
   row-gap: var(--s2);
   margin: 0;
-  font-size: var(--fs-14);
+  font-size: var(--fs-body);
 }
 .guide-docs dt {
-  color: var(--ink-faint);
+  color: var(--ink-soft);
 }
 .guide-docs dd {
   margin: 0;

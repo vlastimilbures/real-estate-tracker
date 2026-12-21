@@ -11,7 +11,6 @@
   --surface: #fbfaf7;
   --ink: #1c1b19;
   --ink-soft: #6b6862;
-  --ink-faint: #726c62; /* WCAG-AA: 4.69:1 on paper, 4.98:1 on surface; 4.41:1 on paper-2 — use --ink-soft (4.7:1) there */
   --hairline: #e2ddd3;
   --hairline-strong: #d2ccbf;
   --surface-raised: #efece4; /* inset/confirmation rows that sit above --surface */
@@ -58,19 +57,14 @@
   --font-text: "Public Sans Variable", "Public Sans", system-ui, sans-serif;
   --num: "tnum" 1, "lnum" 1; /* tabular, lining figures */
 
-  /* font sizes, named by value until a type scale is chosen */
-  --fs-11: 11px;
-  --fs-12: 12px;
-  --fs-13: 13px;
-  --fs-14: 14px;
-  --fs-15: 15px;
-  --fs-16: 16px;
-  --fs-18: 18px;
-  --fs-19: 19px;
-  --fs-20: 20px;
-  --fs-22: 22px;
-  --fs-29: 29px;
-  --fs-h3: 1.17em; /* the UA default for <h3> */
+  /* type scale, by role (ADR 0292, docs/design/ui-system.md) */
+  --fs-micro: 11px; /* eyebrows, table heads, axis ticks */
+  --fs-small: 12px; /* hints, help, legends, the compact grid */
+  --fs-table: 13px; /* tables, buttons, chart titles */
+  --fs-body: 14px; /* body text, inputs */
+  --fs-panel: 16px; /* panel, section and modal headings */
+  --fs-title: 20px; /* page titles, empty-state and error titles, the brand */
+  --fs-figure: 24px; /* KPI figures */
 
   /* spacing scale (4px base) */
   --s1: 4px;
@@ -80,13 +74,9 @@
   --s5: 24px;
   --s6: 32px;
   --s7: 48px;
-  /* off-scale spacing, named by value until a snap is decided */
-  --s-2px: 2px;
-  --s-5px: 5px;
-  --s-6px: 6px;
-  --s-7px: 7px;
-  --s-10px: 10px;
-  --s-14px: 14px;
+  /* half steps, for the gap inside a chip or a dense row (ADR 0292) */
+  --s-half: 2px;
+  --s1h: 6px;
 
   /* radii & shadow */
   --r-sm: 6px;
@@ -129,7 +119,6 @@
   --surface: #202427;
   --ink: #e9e6df;
   --ink-soft: #a8a49b;
-  --ink-faint: #8f8a80; /* WCAG-AA: 5.18:1 on paper, 4.55:1 on surface */
   --hairline: #2c3033;
   --hairline-strong: #3a3f43;
   --surface-raised: #262b2e; /* inset/confirmation rows that sit above --surface */

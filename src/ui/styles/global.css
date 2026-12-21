@@ -27,7 +27,7 @@ body {
   background-size: 3px 3px;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
-  font-size: var(--fs-14);
+  font-size: var(--fs-body);
   line-height: 1.45;
 }
 
@@ -81,11 +81,11 @@ button {
 /* utility */
 .eyebrow {
   font-family: var(--font-text);
-  font-size: var(--fs-11);
+  font-size: var(--fs-micro);
   font-weight: 600;
   letter-spacing: 0.09em;
   text-transform: uppercase;
-  color: var(--ink-faint);
+  color: var(--ink-soft);
 }
 
 /* staggered reveal for dashboard load */

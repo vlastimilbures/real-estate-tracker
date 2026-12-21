@@ -2,7 +2,7 @@
 /* The scenario form groups (levels, shocks, crash) are .form-group (forms.css). */
 .form-group-help {
   margin: 0 0 var(--s3);
-  font-size: var(--fs-12);
+  font-size: var(--fs-small);
   color: var(--ink-soft);
 }
 .preset-bar {
@@ -13,14 +13,14 @@
 .preset-group {
   display: flex;
   flex-direction: column;
-  gap: var(--s-6px);
+  gap: var(--s1h);
 }
 .preset-label {
-  font-size: var(--fs-11);
+  font-size: var(--fs-micro);
   font-weight: 600;
   letter-spacing: 0.02em;
   text-transform: uppercase;
-  color: var(--ink-faint);
+  color: var(--ink-soft);
 }
 /* The presets above the scenario list, opened by "Add from preset" (ADR 0220). */
 .preset-drawer {
@@ -34,7 +34,7 @@
 
 /* "When" label of the price-crash timing toggle (ADR 0101). */
 .preset-when {
-  font-size: var(--fs-12);
+  font-size: var(--fs-small);
   color: var(--ink-soft);
 }
 /* One grid for the whole list, shared by every row (subgrid), so the action buttons line
@@ -95,7 +95,7 @@
   color: var(--ink);
 }
 .scenario-summary {
-  font-size: var(--fs-12);
+  font-size: var(--fs-small);
   color: var(--ink-soft);
 }
 .scenario-actions {
@@ -108,8 +108,8 @@
   grid-column: 1 / -1;
   list-style: none;
   padding: var(--s3) 0;
-  color: var(--ink-faint);
-  font-size: var(--fs-13);
+  color: var(--ink-soft);
+  font-size: var(--fs-table);
 }
 /* Scenario headers are coloured like their chart line; brass as text needs the darker
    text tone to reach 4.5:1. Charts outside the table keep --series-2. */
@@ -139,7 +139,7 @@ table.data.compare-table tbody th.sticky-col {
   position: sticky;
   left: 0;
   z-index: var(--z-pin);
-  padding: var(--s-10px) var(--s3);
+  padding: var(--s2) var(--s3);
   text-align: left;
   font-weight: 400;
   color: var(--ink-soft);
@@ -161,21 +161,17 @@ table.data.compare-table tbody tr:hover th {
     width: min(100%, 560px);
   }
 }
-/* A Δ cell that prints the formatted zero reads faint; on a hovered row --ink-faint
-   falls under 4.5:1 in the dark theme, so it takes --ink-soft there (ADR 0282 §6). */
+/* A Δ cell that prints the formatted zero reads secondary (ADR 0282 §6, ADR 0292). */
 .compare-table td.ct-zero {
-  color: var(--ink-faint);
-}
-.compare-table tr:hover td.ct-zero {
   color: var(--ink-soft);
 }
 .compare-table .ct-mark {
-  margin-left: var(--s-2px);
+  margin-left: var(--s-half);
   color: var(--ink-soft);
 }
 .ct-footnote {
   margin: var(--s3) 0 0;
-  font-size: var(--fs-12);
+  font-size: var(--fs-small);
   color: var(--ink-soft);
 }
 /* In the flush key-figures panel (ADR 0216) the notes keep the body's padding. */

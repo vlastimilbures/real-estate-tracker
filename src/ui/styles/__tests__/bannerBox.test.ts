@@ -66,7 +66,7 @@ describe("one banner box with three tones (ADR 0267)", () => {
       "padding: var(--s3) var(--s4)",
       "border-radius: var(--r-sm)",
       "border: 1px solid",
-      "font-size: var(--fs-13)",
+      "font-size: var(--fs-table)",
     ]);
   });
 
@@ -85,7 +85,7 @@ describe("one banner box with three tones (ADR 0267)", () => {
       background: "var(--chip-bg)",
       color: "var(--warn)",
       border: "1px solid var(--warn)",
-      "font-size": "var(--fs-13)",
+      "font-size": "var(--fs-table)",
     });
   });
 
@@ -102,7 +102,7 @@ describe("one banner box with three tones (ADR 0267)", () => {
       background: "var(--accent-wash)",
       color: "var(--ink)",
       border: "1px solid var(--hairline-strong)",
-      "font-size": "var(--fs-13)",
+      "font-size": "var(--fs-table)",
     });
   });
 
@@ -117,7 +117,7 @@ describe("one banner box with three tones (ADR 0267)", () => {
       background: "var(--negative-wash)",
       color: "var(--negative)",
       border: "1px solid var(--negative)",
-      "font-size": "var(--fs-13)",
+      "font-size": "var(--fs-table)",
     });
   });
 

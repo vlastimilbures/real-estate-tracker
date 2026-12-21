@@ -130,7 +130,7 @@ describe("record editors and loan event lists (ADR 0281 items 5–7)", () => {
     expect(value(group, "border")).toBe("0");
     expect(value(group, "border-top")).toBe("1px solid var(--hairline)");
     expect(value(only("forms.css", ".form-group > legend"), "font-size")).toBe(
-      "var(--fs-13)",
+      "var(--fs-table)",
     );
     expect(rules.filter((r) => r.selector === ".form-group")).toHaveLength(1);
     const list = only("forms.css", ".event-rows");

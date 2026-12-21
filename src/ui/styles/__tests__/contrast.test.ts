@@ -136,21 +136,19 @@ describe.each([
     expect(ratio(neg, over(hovered, wash))).toBeGreaterThanOrEqual(AA);
   });
 
-  it("faint text on the surface", () => {
-    expect(ratio(t("--ink-faint"), surface)).toBeGreaterThanOrEqual(AA);
+  // ADR 0292: the one secondary ink stands on every row and on the page's papers.
+  it("secondary text on every row and on the papers", () => {
+    const soft = t("--ink-soft");
+    for (const bg of [surface, hovered, milestone, strong, t("--paper")])
+      expect(ratio(soft, bg)).toBeGreaterThanOrEqual(AA);
   });
 
-  // ADR 0282 §6: a zero Δ cell is faint on a plain row and a step darker on a hovered
-  // one, where --ink-faint falls under AA in the dark theme.
+  // ADR 0282 §6: a zero Δ cell is secondary text, on a plain and on a hovered row.
   it("a zero Δ cell on a plain and a hovered row", () => {
-    expect(ruleColour(".compare-table td.ct-zero")).toBe("--ink-faint");
-    expect(ruleColour(".compare-table tr:hover td.ct-zero")).toBe("--ink-soft");
-    expect(
-      ratio(t(ruleColour(".compare-table td.ct-zero")), surface),
-    ).toBeGreaterThanOrEqual(AA);
-    expect(
-      ratio(t(ruleColour(".compare-table tr:hover td.ct-zero")), hovered),
-    ).toBeGreaterThanOrEqual(AA);
+    const zero = ruleColour(".compare-table td.ct-zero");
+    expect(zero).toBe("--ink-soft");
+    expect(ratio(t(zero), surface)).toBeGreaterThanOrEqual(AA);
+    expect(ratio(t(zero), hovered)).toBeGreaterThanOrEqual(AA);
   });
 });
 

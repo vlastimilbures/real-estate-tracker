@@ -11,11 +11,11 @@
   min-height: 116px;
 }
 .tile .label {
-  font-size: var(--fs-11);
+  font-size: var(--fs-micro);
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--ink-faint);
+  color: var(--ink-soft);
 }
 .tile .value {
   font-family: var(--font-display);
@@ -25,10 +25,10 @@
   font-feature-settings: var(--num);
 }
 .tile .value.lg {
-  font-size: var(--fs-29);
+  font-size: var(--fs-figure);
 }
 .tile .foot {
-  font-size: var(--fs-12);
+  font-size: var(--fs-small);
   color: var(--ink-soft);
   margin-top: auto;
 }
@@ -74,7 +74,7 @@
   white-space: nowrap;
   margin: 0;
   padding: 0 var(--s3);
-  font-size: var(--fs-12);
+  font-size: var(--fs-small);
   font-weight: 600;
   color: var(--ink-soft);
 }
@@ -125,7 +125,7 @@
   }
 }
 .tile.compact {
-  padding: var(--s-10px) var(--s3);
+  padding: var(--s2) var(--s3);
   gap: var(--s1);
   min-height: 0;
 }
@@ -136,13 +136,13 @@
   letter-spacing: 0.06em;
 }
 .tile .value.md {
-  font-size: var(--fs-22);
+  font-size: var(--fs-figure);
   white-space: nowrap;
 }
 .tile .value .unit {
-  margin-left: var(--s-2px);
+  margin-left: var(--s-half);
   font-family: var(--font-text);
-  font-size: var(--fs-12);
+  font-size: var(--fs-small);
   letter-spacing: 0;
   color: var(--ink-soft);
 }
@@ -150,7 +150,7 @@
    line, a two-line foot growing down (ADR 0282 §1). At most 96 px tall. */
 .tile.compact .foot {
   margin-top: 0;
-  font-size: var(--fs-11);
+  font-size: var(--fs-micro);
   line-height: 1.3;
 }
 
@@ -184,10 +184,10 @@
   margin-left: auto;
 }
 .panel > .panel-head h2 {
-  font-size: var(--fs-15);
+  font-size: var(--fs-panel);
 }
 .panel > .panel-head .hint {
-  font-size: var(--fs-12);
+  font-size: var(--fs-small);
   color: var(--ink-soft);
 }
 .panel > .panel-body {
@@ -206,13 +206,13 @@
 .statlist .k {
   padding: var(--s3) 0;
   border-bottom: 1px solid var(--hairline);
-  font-size: var(--fs-14);
+  font-size: var(--fs-body);
   color: var(--ink-soft);
 }
 .statlist .v {
   padding: var(--s3) 0;
   border-bottom: 1px solid var(--hairline);
-  font-size: var(--fs-14);
+  font-size: var(--fs-body);
   text-align: right;
   font-feature-settings: var(--num);
   font-variant-numeric: tabular-nums;
@@ -259,7 +259,7 @@
 /* A small heading and a quiet note inside a panel (Financing & upcoming, ADR 0103). */
 .panel-subhead {
   margin: var(--s4) 0 var(--s2);
-  font-size: var(--fs-13);
+  font-size: var(--fs-table);
   font-weight: 600;
   color: var(--ink-soft);
 }
@@ -274,7 +274,7 @@
 }
 .help-text {
   margin: 0;
-  font-size: var(--fs-13);
+  font-size: var(--fs-table);
   color: var(--ink-soft);
 }
 
@@ -290,13 +290,13 @@
 }
 .panel-note {
   margin: var(--s2) 0 0;
-  font-size: var(--fs-13);
+  font-size: var(--fs-table);
   color: var(--ink-soft);
 }
 /* A panel's explanatory paragraph above its action (Backup & restore). */
 .muted-note {
   color: var(--ink-soft);
-  font-size: var(--fs-13);
+  font-size: var(--fs-table);
   margin-bottom: var(--s4);
 }
 
@@ -312,7 +312,7 @@
 .acq-empty > p {
   margin: 0;
   flex: 1 1 24rem;
-  font-size: var(--fs-14);
+  font-size: var(--fs-body);
   color: var(--ink-soft);
 }
 /* An inactive property's badge and notes, on one line in its panel. */
@@ -367,9 +367,9 @@
   justify-content: space-between;
   align-items: baseline;
   gap: var(--s3);
-  padding: var(--s-6px) 0;
+  padding: var(--s1h) 0;
   border-bottom: 1px solid var(--hairline);
-  font-size: var(--fs-13);
+  font-size: var(--fs-table);
 }
 .holding-item > dt {
   color: var(--ink-soft);
@@ -380,6 +380,6 @@
   white-space: nowrap;
 }
 .holding-default {
-  font-size: var(--fs-12);
+  font-size: var(--fs-small);
   color: var(--ink-soft);
 }

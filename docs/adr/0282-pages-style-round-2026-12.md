@@ -13,6 +13,8 @@
   [0198](0198-asof-hint-own-row.md) §5 (on Property detail the as-of hint shares the
   picker's row when it fits), [0205](0205-properties-list-fits.md) §3 (the undrawn note
   stays on one line, item 8)
+- Amended by: [0292](0292-type-and-spacing-scale.md) (§6: a zero Δ is in `--ink-soft`, the one
+  secondary ink, on a hovered row too)
 - Related: [0272](0272-current-rule-likelihood-ui-rounds.md) §3 (a style round shares one
   record), [0289](0289-dscr-thin-cover-and-flow-basis-headers.md) (the same issue's DSCR
   word and flow headers), [0215](0215-property-detail-top.md) §3 (Property detail's tiles and as-of

@@ -20,7 +20,7 @@
      max 959px   panel.css:96          .kpi-strip-wrap       groups stack; six cells 3 × 2
      max 639px   panel.css:115         .kpi-strip-wrap       four cells 2 × 2
      min 688px   panel.css:238         .kpi-box              key figures in two columns
-     max 719px   loan-outlook.css:253  .fx-timeline          row text wraps under its bar
+     max 719px   loan-outlook.css:251  .fx-timeline          row text wraps under its bar
      min 880px   data-check.css:47     .dc-blocks-wrap       two blocks side by side
      max 679px   data-check.css:117    .dc-block             a row's actions wrap under it
      max 48rem   scenarios.css:67      .scenario-list-wrap   summary moves under the name
@@ -78,11 +78,8 @@
 .text-soft {
   color: var(--ink-soft);
 }
-.text-faint {
-  color: var(--ink-faint);
-}
-.fs-13 {
-  font-size: var(--fs-13);
+.fs-table {
+  font-size: var(--fs-table);
 }
 
 /* ============ Keyboard focus: focus ring, skip link, main ============ */
@@ -109,7 +106,7 @@ a:focus-visible,
   background: var(--accent);
   color: var(--on-accent);
   font: inherit;
-  font-size: var(--fs-13);
+  font-size: var(--fs-table);
   font-weight: 600;
   cursor: pointer;
   transform: translateY(calc(-100% - var(--s4)));

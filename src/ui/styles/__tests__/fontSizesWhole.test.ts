@@ -32,7 +32,7 @@ function fontSizeDeclarations(): string[] {
 describe("font sizes are whole pixels (ADR 0256)", () => {
   it("reads the stylesheets and finds the font-size tokens", () => {
     expect(files.length).toBeGreaterThan(1);
-    expect(fontSizeDeclarations().some((d) => d.includes("--fs-12:"))).toBe(
+    expect(fontSizeDeclarations().some((d) => d.includes("--fs-small:"))).toBe(
       true,
     );
   });

@@ -15,7 +15,7 @@
 .about-hero-text {
   display: flex;
   flex-direction: column;
-  gap: var(--s-2px);
+  gap: var(--s-half);
 }
 /* A paragraph styled as a display line: the dialog's title is its heading. */
 .about-name {
@@ -23,18 +23,18 @@
   font-family: var(--font-display);
   font-weight: 460;
   letter-spacing: -0.01em;
-  font-size: var(--fs-20);
+  font-size: var(--fs-title);
   line-height: 1.2;
   color: var(--ink);
 }
 .about-version {
-  font-size: var(--fs-13);
-  color: var(--ink-faint);
+  font-size: var(--fs-table);
+  color: var(--ink-soft);
   font-feature-settings: var(--num);
 }
 .about-tagline {
   margin: var(--s2) 0 0;
-  font-size: var(--fs-14);
+  font-size: var(--fs-body);
   line-height: 1.5;
   color: var(--ink-soft);
   max-width: 60ch;
@@ -48,14 +48,14 @@
 }
 .about-section h3 {
   margin: 0 0 var(--s3);
-  font-size: var(--fs-14);
+  font-size: var(--fs-body);
   color: var(--ink);
 }
 
 /* Prose blocks within sections */
 .about-prose {
   color: var(--ink-soft);
-  font-size: var(--fs-14);
+  font-size: var(--fs-body);
   line-height: 1.55;
   max-width: 72ch;
   margin: 0 0 var(--s3);
@@ -67,7 +67,7 @@
 /* Built-with stack line */
 .about-stack {
   margin: 0 0 var(--s3);
-  font-size: var(--fs-14);
+  font-size: var(--fs-body);
   color: var(--ink);
   font-weight: 600;
 }
@@ -79,7 +79,7 @@
   gap: var(--s3);
 }
 .about-dev-name {
-  font-size: var(--fs-15);
+  font-size: var(--fs-panel);
   font-weight: 600;
   color: var(--ink);
 }
@@ -91,14 +91,14 @@
   margin: 0;
 }
 .about-meta dt {
-  font-size: var(--fs-13);
-  color: var(--ink-faint);
+  font-size: var(--fs-table);
+  color: var(--ink-soft);
 }
 .about-meta dd {
   margin: 0;
   /* Long document addresses wrap inside the dialog (ADR 0092). */
   overflow-wrap: anywhere;
-  font-size: var(--fs-14);
+  font-size: var(--fs-body);
   color: var(--ink);
 }
 
@@ -108,8 +108,8 @@
   gap: var(--s2);
   justify-content: center;
   padding: var(--s4) 0 var(--s2);
-  font-size: var(--fs-13);
-  color: var(--ink-faint);
+  font-size: var(--fs-table);
+  color: var(--ink-soft);
 }
 .about-foot-sep {
   opacity: 0.6;

@@ -65,7 +65,7 @@
 .import-summary-file {
   padding-bottom: var(--s3);
   border-bottom: 1px solid var(--hairline);
-  font-size: var(--fs-14);
+  font-size: var(--fs-body);
 }
 .import-summary-file .counts {
   color: var(--ink-soft);
@@ -106,12 +106,12 @@ table.data.import-changes {
 .import-changes tbody th {
   text-align: left;
   font-weight: 400;
-  padding: var(--s-10px) var(--s3);
+  padding: var(--s2) var(--s3);
   border-bottom: 1px solid var(--hairline);
 }
 .import-key {
   color: var(--ink-soft);
-  font-size: var(--fs-12);
+  font-size: var(--fs-small);
   margin-left: var(--s1);
 }
 /* The overwrite confirm in Import's place: one bar (ADR 0290 §6). Cancel and the danger

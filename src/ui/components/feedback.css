@@ -10,7 +10,7 @@
 }
 .empty :is(h2, h3) {
   font-family: var(--font-display);
-  font-size: var(--fs-18);
+  font-size: var(--fs-title);
 }
 /* The actions wrap as whole buttons at a narrow window (ADR 0283 item 6). */
 .empty .row {
@@ -47,7 +47,7 @@
   padding: var(--s3) var(--s5);
   border-radius: var(--r-md);
   box-shadow: var(--shadow-pop);
-  font-size: var(--fs-13);
+  font-size: var(--fs-table);
 }
 
 /* ============ Banners: one box, three tones (ADR 0267) ============ */
@@ -56,7 +56,7 @@
   padding: var(--s3) var(--s4);
   border-radius: var(--r-sm);
   border: 1px solid;
-  font-size: var(--fs-13);
+  font-size: var(--fs-table);
 }
 
 /* Inline warning */
@@ -90,7 +90,7 @@
 /* h2 since ADR 0157 (one level under the page h1); they keep the h3 size they had. */
 .getting-started h2,
 .error-boundary h2 {
-  font-size: var(--fs-h3);
+  font-size: var(--fs-panel);
 }
 
 .getting-started ol {
@@ -111,7 +111,7 @@
   background: none;
   color: var(--accent);
   font: inherit;
-  font-size: var(--fs-14);
+  font-size: var(--fs-body);
   cursor: pointer;
 }
 
@@ -143,7 +143,7 @@
   background: var(--paper-2);
   padding: var(--s2) var(--s3);
   border-radius: var(--r-sm);
-  font-size: var(--fs-12);
+  font-size: var(--fs-small);
   max-width: 540px;
 }
 
@@ -186,7 +186,7 @@
   gap: var(--s2);
   flex: none;
   margin: 0;
-  font-size: var(--fs-18);
+  font-size: var(--fs-title);
   color: var(--ink);
 }
 .error-screen-title svg {
@@ -223,7 +223,7 @@
   background: var(--paper-2);
   padding: var(--s2) var(--s3);
   border-radius: var(--r-sm);
-  font-size: var(--fs-12);
+  font-size: var(--fs-small);
 }
 .error-screen p {
   margin: 0;
@@ -308,7 +308,7 @@
   border-bottom: 1px solid var(--hairline);
 }
 .modal-head h2 {
-  font-size: var(--fs-16);
+  font-size: var(--fs-panel);
 }
 .modal-body {
   padding: var(--s5);
@@ -325,5 +325,5 @@
 /* Subdued inline error text (CSV import, backup/restore, delete prompts). */
 .error-text {
   color: var(--negative);
-  font-size: var(--fs-13);
+  font-size: var(--fs-table);
 }

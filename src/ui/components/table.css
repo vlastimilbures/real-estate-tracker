@@ -11,8 +11,8 @@
   background-image:
     linear-gradient(to right, var(--surface) 50%, transparent),
     linear-gradient(to left, var(--surface) 50%, transparent),
-    linear-gradient(to right, var(--ink-faint) 0%, transparent),
-    linear-gradient(to left, var(--ink-faint) 0%, transparent);
+    linear-gradient(to right, var(--ink-soft) 0%, transparent),
+    linear-gradient(to left, var(--ink-soft) 0%, transparent);
   background-position:
     left center,
     right center,
@@ -30,7 +30,7 @@
 table.data {
   border-collapse: collapse;
   width: 100%;
-  font-size: var(--fs-13);
+  font-size: var(--fs-table);
 }
 table.data thead th {
   position: sticky;
@@ -38,10 +38,10 @@ table.data thead th {
   background: var(--surface);
   text-align: right;
   font-weight: 600;
-  font-size: var(--fs-11);
+  font-size: var(--fs-micro);
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: var(--ink-faint);
+  color: var(--ink-soft);
   padding: var(--s3) var(--s3);
   border-bottom: 1px solid var(--hairline-strong);
   white-space: nowrap;
@@ -66,28 +66,28 @@ table.data.wrap-head .th-label {
    minimum window (ADR 0205). */
 table.data.wrap-head tbody td:not(.actions-col),
 table.data.wrap-head tfoot > tr > :not(.actions-col) {
-  padding: var(--s-7px) var(--s2);
+  padding: var(--s2);
 }
 table.data.wrap-head thead th:not(.actions-col) {
   padding-left: var(--s2);
   padding-right: var(--s2);
 }
 table.data.wrap-head tbody td.actions-col {
-  padding-top: var(--s-7px);
-  padding-bottom: var(--s-7px);
+  padding-top: var(--s2);
+  padding-bottom: var(--s2);
 }
-/* The year-by-year grid: rows of about 31 px, 12 px figures 10 px apart and headers
+/* The year-by-year grid: rows of about 31 px, 12 px figures 8 px apart and headers
    wrapping at word breaks, so 12 figure columns fit at 1280 px and 31 rows in under
    1,000 px (ADR 0211 §3). */
 table.data.compact {
-  font-size: var(--fs-12);
+  font-size: var(--fs-small);
 }
 table.data.compact tbody td {
-  padding: var(--s-6px) var(--s-5px);
+  padding: var(--s1h) var(--s1);
 }
 table.data.compact thead th {
-  padding-left: var(--s-5px);
-  padding-right: var(--s-5px);
+  padding-left: var(--s1);
+  padding-right: var(--s1);
   vertical-align: bottom;
   white-space: normal;
   text-wrap: balance;
@@ -98,7 +98,7 @@ table.data.wrap-head .cell-name {
   max-width: clamp(6.5rem, 12vw, 22rem);
 }
 table.data.wrap-head td .health-marker {
-  margin-left: var(--s-6px);
+  margin-left: var(--s1h);
 }
 /* A note under a figure (the undrawn debt) stays on one line; its column grows by the
    width it needs (ADR 0282 §8, amending ADR 0205 §3). */
@@ -140,7 +140,7 @@ table.data tfoot .total-row > .actions-col {
 table.data tfoot .total-row > th.left {
   white-space: normal;
   text-align: left;
-  font-size: var(--fs-13);
+  font-size: var(--fs-table);
   color: var(--ink);
 }
 /* The health markers' words, under the table; each cell says its band to assistive
@@ -151,7 +151,7 @@ table.data tfoot .total-row > th.left {
   gap: var(--s1) var(--s5);
   margin: 0;
   padding: var(--s2) var(--s4) var(--s3);
-  font-size: var(--fs-12);
+  font-size: var(--fs-small);
   color: var(--ink-soft);
 }
 .band-legend-group {
@@ -223,7 +223,7 @@ table.data thead th.sticky-col {
    not width, so the figure columns keep their room (ADR 0085). */
 .cell-sub {
   display: block;
-  font-size: var(--fs-12);
+  font-size: var(--fs-small);
   font-weight: 400;
   color: var(--ink-soft);
 }
@@ -298,7 +298,7 @@ table.data thead th.actions-col {
 }
 table.data tbody td {
   text-align: right;
-  padding: var(--s-10px) var(--s3);
+  padding: var(--s2) var(--s3);
   border-bottom: 1px solid var(--hairline);
   font-feature-settings: var(--num);
   font-variant-numeric: tabular-nums;
@@ -345,8 +345,8 @@ table.data tbody tr:hover td.sticky-col {
 table.data td:has(> .row-actions) {
   width: 1%;
   white-space: nowrap;
-  padding-left: var(--s-6px);
-  padding-right: var(--s-6px);
+  padding-left: var(--s1h);
+  padding-right: var(--s1h);
 }
 /* Icon-only quiet buttons, 28 px targets 4 px apart; the name shows as a tooltip on
    hover and keyboard focus. */
@@ -412,7 +412,7 @@ table.data td:has(> .row-actions) {
   background: var(--ink) padding-box;
   color: var(--surface);
   border-radius: var(--r-sm);
-  font-size: var(--fs-12);
+  font-size: var(--fs-small);
   font-weight: 600;
   line-height: 1.4;
   pointer-events: auto;
@@ -437,7 +437,6 @@ table.data td:has(> .row-actions) {
 
 /* ============ N/A cells and the inline confirm row ============ */
 /* Dense projection table: N/A flow cells. */
-/* --ink-soft, not --ink-faint: totals rows sit on --paper-2 (ADR 0157). */
 .proj-na {
   color: var(--ink-soft);
 }
