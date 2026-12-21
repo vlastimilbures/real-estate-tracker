@@ -46,7 +46,7 @@ describe("left bar groups (ADR 0219)", () => {
     const nav = screen.getByRole("navigation");
     expect(nav.nextElementSibling?.className).toBe("sidebar-foot");
     expect(
-      within(nav.nextElementSibling as HTMLElement).getByRole("group", {
+      within(nav.nextElementSibling as HTMLElement).getByRole("radiogroup", {
         name: en.shell.language,
       }),
     ).toBeTruthy();

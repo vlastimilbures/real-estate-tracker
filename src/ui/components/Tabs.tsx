@@ -3,26 +3,11 @@
 // own click) switches. Manual activation, because a switch can raise the unsaved-changes
 // guard and moving focus alone must not. The caller renders the tab panel.
 import { useRef, type KeyboardEvent } from "react";
+import { tabKeyTarget } from "../model/rovingKeys";
 
 interface Tab<K extends string> {
   key: K;
   label: string;
-}
-
-/** Where the arrows, Home and End move focus from tab `i` of `count`; undefined for any
- *  other key. */
-function focusTarget(
-  key: string,
-  i: number,
-  count: number,
-): number | undefined {
-  const last = count - 1;
-  return {
-    ArrowRight: i === last ? 0 : i + 1,
-    ArrowLeft: i === 0 ? last : i - 1,
-    Home: 0,
-    End: last,
-  }[key];
 }
 
 export function Tabs<K extends string>({
@@ -44,8 +29,8 @@ export function Tabs<K extends string>({
 }) {
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
   const onKeyDown = (e: KeyboardEvent, i: number) => {
-    const to = focusTarget(e.key, i, tabs.length);
-    if (to === undefined) return;
+    const to = tabKeyTarget(e.key, i, tabs.length);
+    if (to === null) return;
     e.preventDefault();
     refs.current[to]?.focus();
   };

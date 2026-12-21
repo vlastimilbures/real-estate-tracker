@@ -28,6 +28,12 @@ engine without the form, and remove it when the last part lands.
   whole at the minimum window. "Calc" reads **Calculate**, the holding-costs form saves
   with **Save changes**, the Assumptions **error summary sits above the first panel**, and
   Clear sample in Settings ▸ Backup & Restore is a normal-size button (ADR 0281, #774).
+- Every **segmented control** (language, appearance, Nominal / Real, the financing window,
+  Values / Δ vs Base, the price-crash timing, the loan type) is one Tab stop: the arrow
+  keys move the choice and wrap, Home and End go to the ends, and a screen reader
+  announces a radio group with the checked option. From page load, 12 Tab stops come
+  before the page's first control instead of 17; the focus ring sits inside the control.
+  Nothing else looks different (ADR 0291, #782).
 - On **Scenarios**, the Δ vs Base view prints a zero difference (`0,0 M Kč`, `0,00x`,
   `0,0 pp`, `0y`) in a fainter ink than a real one; the text is unchanged. With **Base
   alone**, the key figures are a compact table at most 560 px wide instead of one column

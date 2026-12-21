@@ -111,7 +111,7 @@ describe("PropertyDetailInvalid", () => {
   // so it is hidden, as on every other page with nothing to switch. The lens is kept.
   describe("the Nominal/Real switch on Property detail (ADR 0265)", () => {
     const lens = () =>
-      screen.queryByRole("group", { name: en.shell.nominalOrReal });
+      screen.queryByRole("radiogroup", { name: en.shell.nominalOrReal });
 
     it("is hidden while the property's data is invalid", () => {
       render(<PropertyDetail />);
@@ -140,10 +140,10 @@ describe("PropertyDetailInvalid", () => {
       const group = lens();
       expect(group).not.toBeNull();
       // Selected, Real names the seed's price base year (ADR 0285).
-      const real = within(group!).getByRole("button", {
+      const real = within(group!).getByRole("radio", {
         name: `${en.common.real} ${en.common.realPriceBase(2026)}`,
       });
-      expect(real.getAttribute("aria-pressed")).toBe("true");
+      expect(real.getAttribute("aria-checked")).toBe("true");
       expect(useUiStore.getState().mode).toBe("real");
     });
   });

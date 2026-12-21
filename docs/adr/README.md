@@ -88,7 +88,7 @@ part of it and the ADRs that amend it.
 
 <!-- prettier-ignore-start -->
 
-Areas: [CI](#ci) (2) · [Charts](#charts) (2) · [Data check](#data-check) (10) · [Engine](#engine) (1) · [Layout](#layout) (11) · [Loans](#loans) (6) · [Logging](#logging) (2) · [Process](#process) (3) · [Projections](#projections) (2) · [Records](#records) (1) · [Shell](#shell) (1) · [UI](#ui) (5) · [Other](#other) (206) · [Superseded records](#superseded-records) (17)
+Areas: [CI](#ci) (2) · [Charts](#charts) (2) · [Data check](#data-check) (10) · [Engine](#engine) (1) · [Layout](#layout) (11) · [Loans](#loans) (6) · [Logging](#logging) (2) · [Process](#process) (3) · [Projections](#projections) (2) · [Records](#records) (1) · [Shell](#shell) (2) · [UI](#ui) (5) · [Other](#other) (206) · [Superseded records](#superseded-records) (17)
 
 ### CI
 
@@ -185,6 +185,7 @@ Areas: [CI](#ci) (2) · [Charts](#charts) (2) · [Data check](#data-check) (10) 
 | ADR | Title | Topic | Status |
 | --- | --- | --- | --- |
 | [0285](0285-real-lens-names-price-base-year.md) | The Real lens names its price base year | Nominal / Real lens | Accepted (owner-delegated, night run 2026-12-20; owner review pending) |
+| [0291](0291-segmented-radio-groups-and-menu-additions.md) | Segmented controls are radio groups; File, View and Help menu items | keyboard and native menu | Accepted (owner-delegated, night run 2026-12-20; owner review pending) |
 
 ### UI
 

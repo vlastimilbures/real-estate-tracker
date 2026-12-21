@@ -330,7 +330,7 @@ describe("the page boundary's fallback (#483, ADR 0146, ADR 0263)", () => {
     expect(sidebar()).toBe(before);
     expect(title()?.textContent).toBe(en.dashboard.title);
     expect(
-      screen.queryByRole("group", { name: en.shell.nominalOrReal }),
+      screen.queryByRole("radiogroup", { name: en.shell.nominalOrReal }),
     ).toBeNull();
     expect(
       screen.queryByText(en.errorBoundary.invalidDataTitle),

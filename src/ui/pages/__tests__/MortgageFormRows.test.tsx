@@ -57,9 +57,9 @@ describe("MortgageLoanType", () => {
 
   const startsWith = (label: string) =>
     new RegExp(`^${label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`);
-  const typeGroup = () => screen.getByRole("group", { name: d.loanType });
+  const typeGroup = () => screen.getByRole("radiogroup", { name: d.loanType });
   const typeButton = (label: string) =>
-    within(typeGroup()).getByRole("button", { name: label });
+    within(typeGroup()).getByRole("radio", { name: label });
   const drawsField = () => screen.queryByRole("group", { name: d.fieldDraws });
   /** The first tranche's amount, or "" when the schedule has no tranche row (ADR 0167). */
   const firstTrancheAmount = () => {
@@ -90,7 +90,7 @@ describe("MortgageLoanType", () => {
   describe("mortgage loan type (ADR 0098)", () => {
     it("a new block starts as Standard, without draws or completion date", async () => {
       await openAdd([]);
-      expect(typeButton(d.loanTypeStandard).getAttribute("aria-pressed")).toBe(
+      expect(typeButton(d.loanTypeStandard).getAttribute("aria-checked")).toBe(
         "true",
       );
       expect(drawsField()).toBeNull();
@@ -111,7 +111,7 @@ describe("MortgageLoanType", () => {
     it("an existing development block opens as Development with its data", async () => {
       await openEdit([plain, dev], 1);
       expect(
-        typeButton(d.loanTypeDevelopment).getAttribute("aria-pressed"),
+        typeButton(d.loanTypeDevelopment).getAttribute("aria-checked"),
       ).toBe("true");
       expect(firstTrancheAmount()).toBe("500 000");
       expect((completionField() as HTMLInputElement).value).toBe("31.03.2025");
@@ -119,7 +119,7 @@ describe("MortgageLoanType", () => {
 
     it("an existing plain block opens as Standard", async () => {
       await openEdit([plain], 0);
-      expect(typeButton(d.loanTypeStandard).getAttribute("aria-pressed")).toBe(
+      expect(typeButton(d.loanTypeStandard).getAttribute("aria-checked")).toBe(
         "true",
       );
       expect(drawsField()).toBeNull();
@@ -148,6 +148,24 @@ describe("MortgageLoanType", () => {
       expect(screen.queryByText(d.loanTypeClearWarning)).toBeNull();
       expect(drawsField()).toBeTruthy();
       expect(firstTrancheAmount()).toBe("500 000");
+    });
+
+    // ADR 0291: an arrow key asks the same question; the refused switch leaves focus and
+    // the group's one Tab stop on Development, still checked.
+    it("an arrow key to Standard with development data asks, and keeps Development focused", async () => {
+      await openEdit([plain, dev], 1);
+      const development = typeButton(d.loanTypeDevelopment);
+      development.focus();
+      await userEvent.keyboard("{ArrowLeft}");
+      expect(screen.getByText(d.loanTypeClearWarning)).toBeTruthy();
+      expect(document.activeElement).toBe(development);
+      expect(development.getAttribute("aria-checked")).toBe("true");
+      expect(
+        within(typeGroup())
+          .getAllByRole("radio")
+          .map((r) => r.tabIndex),
+      ).toEqual([-1, 0]);
+      expect(drawsField()).toBeTruthy();
     });
 
     it("Clear and switch empties the development fields and hides them", async () => {
@@ -703,12 +721,12 @@ describe("MortgageEventRows", () => {
           },
         ],
       });
-      const type = screen.getByRole("group", { name: d.loanType });
+      const type = screen.getByRole("radiogroup", { name: d.loanType });
       await userEvent.click(
-        within(type).getByRole("button", { name: d.loanTypeDevelopment }),
+        within(type).getByRole("radio", { name: d.loanTypeDevelopment }),
       );
       await userEvent.click(
-        within(type).getByRole("button", { name: d.loanTypeStandard }),
+        within(type).getByRole("radio", { name: d.loanTypeStandard }),
       );
       expect(row(1)).toBeTruthy();
       await userEvent.click(saveButton());

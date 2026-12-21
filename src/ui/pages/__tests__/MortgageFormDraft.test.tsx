@@ -48,9 +48,12 @@ beforeEach(() => {
 
 const unsaved = () => screen.queryByText(en.common.unsavedChanges);
 const typeButton = (label: string) =>
-  within(screen.getByRole("group", { name: d.loanType })).getByRole("button", {
-    name: label,
-  });
+  within(screen.getByRole("radiogroup", { name: d.loanType })).getByRole(
+    "radio",
+    {
+      name: label,
+    },
+  );
 const prepaymentRow = (n: number) =>
   screen.getByRole("group", { name: d.eventPrepaymentRow(n) });
 const amountOf = (row: HTMLElement) =>
@@ -68,7 +71,7 @@ describe("the mortgage form's draft", () => {
       screen.getByRole("button", { name: new RegExp(d.addMortgage) }),
     );
     await userEvent.click(typeButton(d.loanTypeDevelopment));
-    expect(typeButton(d.loanTypeDevelopment).getAttribute("aria-pressed")).toBe(
+    expect(typeButton(d.loanTypeDevelopment).getAttribute("aria-checked")).toBe(
       "true",
     );
     expect(unsaved()).toBeNull();

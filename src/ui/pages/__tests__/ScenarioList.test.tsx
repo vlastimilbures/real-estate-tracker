@@ -408,7 +408,7 @@ describe("ScenarioStateNav", () => {
       await userEvent.click(box("B"));
       await userEvent.click(box(sc.base));
       await userEvent.click(
-        screen.getByRole("button", { name: en.common.plusYears(5) }),
+        screen.getByRole("radio", { name: en.common.plusYears(5) }),
       );
       first.unmount();
 
@@ -419,8 +419,8 @@ describe("ScenarioStateNav", () => {
       expect(compared()).toEqual(["B"]);
       expect(
         screen
-          .getByRole("button", { name: en.common.plusYears(5) })
-          .getAttribute("aria-pressed"),
+          .getByRole("radio", { name: en.common.plusYears(5) })
+          .getAttribute("aria-checked"),
       ).toBe("true");
     });
 

@@ -325,7 +325,7 @@ export async function firstLoanToDevelopment(ux: Ux) {
   await openFirstProperty(ux);
   const m = panel(ux, d.mortgagesTitle);
   await m.getByRole("button", { name: ux.t.common.edit }).first().click();
-  await m.getByRole("button", { name: d.loanTypeDevelopment }).click();
+  await m.getByRole("radio", { name: d.loanTypeDevelopment }).click();
   await m.getByLabel(d.fieldLoanTermYears, { exact: false }).fill("30");
   const schedule = m.getByRole("group", { name: d.fieldDraws });
   const tranches: [string, string][] = [
@@ -376,15 +376,19 @@ export async function saveProperty(ux: Ux) {
 
 /** Topbar lens toggle → Real, and check it took (#137). */
 export async function pickReal(ux: Ux) {
-  const group = ux.page.getByRole("group", { name: ux.t.shell.nominalOrReal });
+  // A radio group (ADR 0291).
+  const group = ux.page.getByRole("radiogroup", {
+    name: ux.t.shell.nominalOrReal,
+  });
   await group
-    .getByRole("button", { name: ux.t.common.real, exact: true })
+    .getByRole("radio", { name: ux.t.common.real, exact: true })
     .click();
   // Selected, Real names its price base year in the brass wash (ADR 0285).
-  const pressed = group.getByRole("button", { pressed: true });
-  await expect(pressed).toHaveClass("on lens-real");
+  const checked = group.getByRole("radio", { checked: true });
+  await expect(checked).toHaveClass("on lens-real");
+  await expect(checked).toHaveAttribute("tabindex", "0");
   // The sample portfolio's base date is 07.06.2026 (BASE_DATE in src/data/seed.ts).
-  await expect(pressed).toHaveAccessibleName(
+  await expect(checked).toHaveAccessibleName(
     `${ux.t.common.real} ${ux.t.common.realPriceBase(2026)}`,
   );
 }

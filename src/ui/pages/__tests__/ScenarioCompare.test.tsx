@@ -104,7 +104,8 @@ const textsOf = (label: string) => cellsOf(label).map((c) => c.textContent);
 /** The saved scenarios behind `list`, as the page passes them. */
 const asSelected = (list: CompareResult[] | null): Scenario[] =>
   (list ?? []).map((r) => ({ id: r.id, name: r.name, overrides: {} }));
-const toggle = () => screen.queryByRole("group", { name: sc.viewToggleLabel });
+const toggle = () =>
+  screen.queryByRole("radiogroup", { name: sc.viewToggleLabel });
 
 /** The workbook the one save was given (after the test waited for the save). */
 async function savedWorkbook() {
@@ -173,12 +174,12 @@ describe("the Values / Δ vs Base toggle", () => {
   it("switches the key figures to the difference to Base", async () => {
     results = [base, crash];
     render(<ScenarioCompareView selected={[]} />);
-    const values = screen.getByRole("button", { name: sc.viewValues });
-    expect(values.getAttribute("aria-pressed")).toBe("true");
+    const values = screen.getByRole("radio", { name: sc.viewValues });
+    expect(values.getAttribute("aria-checked")).toBe("true");
     expect(textsOf(sc.kpiNetWorthNominal)[1]).toBe("74,5 M Kč");
 
     await userEvent.click(
-      screen.getByRole("button", { name: sc.viewDeltaVsBase }),
+      screen.getByRole("radio", { name: sc.viewDeltaVsBase }),
     );
     expect(textsOf(sc.kpiNetWorthNominal)).toEqual(["—", "−18,6 M Kč"]);
     expect(
@@ -193,7 +194,7 @@ describe("the Values / Δ vs Base toggle", () => {
     results = [base, crash];
     const { rerender } = render(<ScenarioCompareView selected={[]} />);
     await userEvent.click(
-      screen.getByRole("button", { name: sc.viewDeltaVsBase }),
+      screen.getByRole("radio", { name: sc.viewDeltaVsBase }),
     );
     results = [crash];
     rerender(<ScenarioCompareView selected={[]} />);
@@ -216,7 +217,7 @@ describe("faint zero deltas", () => {
     expect(faint(sc.kpiNetWorthNominal)).toEqual([false, false, false]);
 
     await userEvent.click(
-      screen.getByRole("button", { name: sc.viewDeltaVsBase }),
+      screen.getByRole("radio", { name: sc.viewDeltaVsBase }),
     );
     expect(textsOf(sc.kpiNetWorthNominal)).toEqual([
       "—",
@@ -443,7 +444,7 @@ describe("the Excel export", () => {
     results = [base, crash];
     render(<ScenarioCompareView selected={[]} />);
     await userEvent.click(
-      screen.getByRole("button", { name: sc.viewDeltaVsBase }),
+      screen.getByRole("radio", { name: sc.viewDeltaVsBase }),
     );
     await userEvent.click(
       screen.getByRole("button", { name: en.xlsx.exportToExcel }),

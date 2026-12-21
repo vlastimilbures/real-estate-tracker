@@ -111,11 +111,11 @@ export const projectionsScenariosScreens: Screen[] = [
       await addTwoPresetsAndCompare(ux);
       await nav(ux, "dashboard");
       await nav(ux, "scenarios");
-      const delta = ux.page.getByRole("button", {
+      const delta = ux.page.getByRole("radio", {
         name: ux.t.scenarios.viewDeltaVsBase,
       });
       await delta.click();
-      await expect(delta).toHaveAttribute("aria-pressed", "true");
+      await expect(delta).toHaveAttribute("aria-checked", "true");
       // The toast outlives a page change (ADR 0154); this screen shows the page.
       await expect(ux.page.locator(".toast")).toBeHidden({ timeout: 10_000 });
       await expectCompareLayout(ux);

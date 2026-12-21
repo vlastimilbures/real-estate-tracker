@@ -71,7 +71,7 @@ describe("UX-034 i18n sweep", () => {
       ru.scenarios.crashTitle("−20,0 %", at5),
     );
     expect(
-      screen.getByRole("button", { name: ru.common.plusYears(10) }),
+      screen.getByRole("radio", { name: ru.common.plusYears(10) }),
     ).toBeTruthy();
   });
 

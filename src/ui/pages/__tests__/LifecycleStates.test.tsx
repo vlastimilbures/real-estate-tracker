@@ -138,7 +138,7 @@ describe("every property deactivated (#127 item 1)", () => {
     ).toBeTruthy();
     // Nothing to switch between nominal and real.
     expect(
-      screen.queryByRole("group", { name: en.shell.nominalOrReal }),
+      screen.queryByRole("radiogroup", { name: en.shell.nominalOrReal }),
     ).toBeNull();
   });
 });
