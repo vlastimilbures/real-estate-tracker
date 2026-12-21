@@ -8,6 +8,8 @@
   demand, skipped when main had no commit in 7 days),
   [0151](0151-ci-gates-after-going-public.md) (§1: the axe check is renamed "UI captures
   and axe", and "Changelog (ADR entries)" is required)
+- Amended by: [0299](0299-mutation-run-reports.md) (§1: the combined score is reported, not
+  gated)
 - Related: [0068](0068-no-branch-protection.md) item (3) (skip when main is unchanged),
   [0078](0078-ux-a11y-round-b-charts-menu-axe.md) (the axe scan),
   [0158](0158-layouts-hold-in-czech-and-russian.md) (the Czech and Russian layout

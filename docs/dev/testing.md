@@ -111,18 +111,21 @@ lower the runs to pass.
 
 ## Mutation testing
 
-`pnpm mutation` runs Stryker on `src/engine` (ADR 0026, ADR 0239, ADR 0249). Runs are
+`pnpm mutation` runs Stryker on `src/engine` (ADR 0026, ADR 0239, ADR 0249, ADR 0299). Runs are
 incremental: only mutants in changed code or tests are retested against the last result
 (`reports/mutation/stryker-incremental.json`); `pnpm mutation --force` retests every mutant.
-`thresholds.break` in `stryker.config.json` is the floored baseline score; raise it, never
-lower it. CI runs it weekly (Sunday 03:47 UTC) when main changed in the last 7 days, and on a
+The score is reported, not gated: there is no `thresholds.break`, and a surviving mutant is a
+prompt to look, not a defect. Add a test for one only when it shows a behaviour no test
+asserts. CI runs it weekly (Sunday 03:47 UTC) when main changed in the last 7 days, and on a
 manual run of `nightly.yml`, in seven shards (`scripts/mutation-shards.mjs`):
 `schedule-a`/`schedule-b` share the `loan/*` files and split `loan/opening.ts` and
 `loan/pay.ts` at a named top-level function each, `validate-a`/`validate-b` take the
 `validate/` files in two halves, and `projections`, `kpis` and `rest` (every other engine
-file) take whole files. Each shard has its own cached result file and no break of its own;
-the `mutation-score` job merges the shards' reports and fails when the combined score is
-below break or a shard's report is missing. Reproduce one shard with
+file) take whole files. Each shard has its own cached result file.
+The `mutation-score` job merges the shards' reports and fails only when one is missing or
+incomplete. A complete run on main writes the combined score and the surviving mutants to one
+open issue labelled `mutation`, replacing its body; a failed run leaves that issue as it was.
+Reproduce one shard with
 `STRYKER_SHARD=<name> pnpm mutation:shard`; a manual run with `mutation_cold` skips the
 cache.
 

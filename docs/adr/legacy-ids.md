@@ -331,3 +331,4 @@ Each ADR's programme ids (its `Source IDs` line), the issue numbers on its `Sour
 | [0293](0293-document-language.md)                              | `<html lang>` follows the UI language                                                         | #840, #838, #744                                   |
 | [0294](0294-no-layer-violation-baseline.md)                    | No layer-violation baseline: every violation fails                                            | #798                                               |
 | [0298](0298-when-a-change-needs-an-adr.md)                     | When a change needs an ADR, and when an ADR gets a test                                       | #798                                               |
+| [0299](0299-mutation-run-reports.md)                           | Weekly mutation testing reports and does not gate                                             | #798                                               |

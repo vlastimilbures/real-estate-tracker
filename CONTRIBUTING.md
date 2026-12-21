@@ -81,7 +81,7 @@ Scheduled runs (`nightly.yml`, `e2e.yml`):
 
 | Command                                                             | What it checks                                                             | When    |
 | ------------------------------------------------------------------- | -------------------------------------------------------------------------- | ------- |
-| `pnpm mutation`                                                     | Stryker mutation score on the engine                                       | Weekly  |
+| `pnpm mutation`                                                     | Stryker mutation score on the engine, reported in one issue (no gate)      | Weekly  |
 | `pnpm bench --outputJson bench.json && pnpm bench:check bench.json` | engine performance budgets (`pnpm bench:check`)                            | Nightly |
 | `FC_RUNS=2000 pnpm exec vitest run`                                 | every fast-check property test with a new seed                             | Nightly |
 | `pnpm coverage:ratchet --raise`                                     | lists, in one issue, each coverage floor more than 3 points below measured | Nightly |

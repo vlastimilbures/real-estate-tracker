@@ -6,8 +6,9 @@ name: Nightly (bench budgets, property runs; weekly mutation testing)
 #
 # Stryker on src/engine (ADR 0026, ADR 0068), sharded (ADR 0239): seven matrix legs each
 # mutate part of the engine (scripts/mutation-shards.mjs) and report their own score; the
-# mutation-score job merges them and fails when the combined score drops below
-# thresholds.break in stryker.config.json, or a leg's report is missing. The bench job fails
+# mutation-score job merges them and fails only when a leg's report is missing or
+# incomplete: the score is reported, not gated (ADR 0299). Its issue job writes the score and
+# the surviving mutants to one issue labelled `mutation`. The bench job fails
 # when a budgeted engine bench's p99 exceeds 2 × its budget, or the recast build outgrows the
 # plain build in the same run (ADR 0066, ADR 0073, ADR 0172). A scheduled bench skips when
 # main has no commit in the last 24 h, a scheduled mutation run when it has none in the
@@ -132,7 +133,7 @@ jobs:
           key: stryker-incremental-${{ matrix.shard }}-${{ github.run_id }}
           restore-keys: stryker-incremental-${{ matrix.shard }}-
 
-      # No break here: the mutation-score job gates the combined score (ADR 0239).
+      # Fails only when Stryker itself fails: there is no thresholds.break (ADR 0299).
       - name: Mutation testing
         run: pnpm mutation:shard --concurrency 4
 
@@ -182,12 +183,12 @@ jobs:
           pattern: mutation-report-*
           path: reports/shards
 
-      # Fails below thresholds.break in stryker.config.json, on a missing leg, on a mutant
-      # two legs report and on a split file with a part missing.
-      - name: Merge the shards and check the combined score
+      # Fails on a missing, unreadable or incomplete leg report, on a mutant two legs report
+      # and on a split file with a part missing; then it writes no mutation-issue.md.
+      - name: Merge the shards and report the combined score
         run: |
           set -o pipefail
-          node scripts/mutation-shards.mjs merge reports/shards | tee -a "$GITHUB_STEP_SUMMARY"
+          node scripts/mutation-shards.mjs merge reports/shards --issue mutation-issue.md | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Upload the merged mutation report
         if: always() && hashFiles('reports/mutation/mutation.json') != ''
@@ -196,6 +197,55 @@ jobs:
           name: mutation-report
           path: reports/mutation/mutation.json
           retention-days: 30
+
+      - name: Upload the issue text
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: mutation-issue
+          path: mutation-issue.md
+          retention-days: 7
+
+  # One open issue labelled `mutation`: each complete run on main replaces its body (ADR
+  # 0299). Skipped when a leg or the merge failed, so the last complete result stays; `report`
+  # below names the failure. Like coverage-floors, it may write issues and checks nothing out.
+  mutation-issue:
+    name: Update the mutation issue
+    needs: [mutation, mutation-score]
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    concurrency:
+      group: mutation-issue
+      cancel-in-progress: false
+    permissions:
+      issues: write
+    steps:
+      - name: Download the issue text
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: mutation-issue
+
+      - name: Open or update the mutation issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          SHA: ${{ github.sha }}
+        run: |
+          label=mutation
+          gh label create "$label" --color C5DEF5 \
+            --description "Engine mutation score and survivors (nightly.yml)" 2>/dev/null || true
+          {
+            echo "Measured by $RUN_URL on main @ \`${SHA:0:8}\`. Each weekly run replaces this text."
+            echo
+            cat mutation-issue.md
+          } > body.md
+          num=$(gh issue list --label "$label" --state open --limit 1 --json number --jq '.[0].number // empty')
+          if [[ -n "$num" ]]; then
+            gh issue edit "$num" --body-file body.md
+          else
+            gh issue create --title "Mutation score of the engine" --label "$label" --body-file body.md
+          fi
 
   bench:
     name: Engine bench budgets
@@ -254,8 +304,8 @@ jobs:
           retention-days: 7
 
   # One open issue labelled `coverage-floors`: its body is replaced with each run's list,
-  # and it is closed once nothing is left to raise. The only job besides `report` that may
-  # write, and it checks nothing out, so no repository code runs with that token. Only
+  # and it is closed once nothing is left to raise. It may write issues, like `report`
+  # and `mutation-issue`, and it checks nothing out, so no repository code runs with that token. Only
   # for main: a manual run on a branch measures, but leaves the issue alone.
   coverage-floors:
     name: Update the coverage floors issue
@@ -380,6 +430,7 @@ jobs:
       - changed
       - mutation
       - mutation-score
+      - mutation-issue
       - bench
       - coverage
       - coverage-floors
@@ -407,6 +458,7 @@ jobs:
           CHANGED: ${{ needs.changed.result }}
           MUTATION: ${{ needs.mutation.result }}
           MUTATION_SCORE: ${{ needs.mutation-score.result }}
+          MUTATION_ISSUE: ${{ needs.mutation-issue.result }}
           BENCH: ${{ needs.bench.result }}
           COVERAGE: ${{ needs.coverage.result }}
           COVERAGE_FLOORS: ${{ needs.coverage-floors.result }}
@@ -431,6 +483,7 @@ jobs:
             echo "| Main changed? | $(result "$CHANGED") |"
             echo "| Stryker (all legs) | $(result "$MUTATION") |"
             echo "| Mutation score (combined) | $(result "$MUTATION_SCORE") |"
+            echo "| Update the mutation issue | $(result "$MUTATION_ISSUE") |"
             echo "| Engine bench budgets | $(result "$BENCH") |"
             echo "| Coverage floors to raise | $(result "$COVERAGE") |"
             echo "| Update the coverage floors issue | $(result "$COVERAGE_FLOORS") |"

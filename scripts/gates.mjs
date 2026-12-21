@@ -231,7 +231,7 @@ export const GATES = [
   {
     id: "mutation",
     run: "pnpm mutation",
-    what: "Stryker mutation score on the engine",
+    what: "Stryker mutation score on the engine, reported in one issue (no gate)",
     where: "weekly",
   },
   {

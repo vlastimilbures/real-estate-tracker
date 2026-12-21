@@ -97,7 +97,7 @@ part of it and the ADRs that amend it.
 
 <!-- prettier-ignore-start -->
 
-Areas: [Architecture](#architecture) (3) · [CI](#ci) (2) · [Charts](#charts) (2) · [Data check](#data-check) (10) · [Engine](#engine) (1) · [Health marker](#health-marker) (2) · [Layout](#layout) (15) · [Loans](#loans) (6) · [Logging](#logging) (2) · [Process](#process) (4) · [Projections](#projections) (2) · [Records](#records) (1) · [Shell](#shell) (2) · [UI](#ui) (5) · [Other](#other) (200) · [Superseded records](#superseded-records) (17)
+Areas: [Architecture](#architecture) (3) · [CI](#ci) (6) · [Charts](#charts) (2) · [Data check](#data-check) (10) · [Engine](#engine) (1) · [Health marker](#health-marker) (2) · [Layout](#layout) (15) · [Loans](#loans) (6) · [Logging](#logging) (2) · [Process](#process) (4) · [Projections](#projections) (2) · [Records](#records) (1) · [Shell](#shell) (2) · [UI](#ui) (5) · [Other](#other) (197) · [Superseded records](#superseded-records) (17)
 
 ### Architecture
 
@@ -111,8 +111,12 @@ Areas: [Architecture](#architecture) (3) · [CI](#ci) (2) · [Charts](#charts) (
 
 | ADR | Title | Topic | Status |
 | --- | --- | --- | --- |
+| [0068](0068-no-branch-protection.md) | No server-side branch protection |  | Accepted · partly superseded by 0151 · amended by 0081, 0299 |
 | [0083](0083-coverage-rebaseline-vitest-4.md) | Coverage floors re-baselined for Vitest 4 |  | Accepted · amended by 0276 |
+| [0239](0239-sharded-nightly-mutation.md) | Sharded nightly mutation testing, gated on the combined score |  | Accepted · amended by 0249, 0299 |
+| [0249](0249-weekly-mutation-required-checks.md) | Weekly mutation testing; required checks renamed and Changelog required |  | Accepted · amended by 0299 |
 | [0276](0276-coverage-floors-raised-nightly.md) | Coverage floors: a PR fails only on a broken floor; the nightly run lists the raises | coverage floors | Accepted |
+| [0299](0299-mutation-run-reports.md) | Weekly mutation testing reports and does not gate | mutation testing | Accepted |
 
 ### Charts
 
@@ -272,7 +276,6 @@ Areas: [Architecture](#architecture) (3) · [CI](#ci) (2) · [Charts](#charts) (
 | [0063](0063-hardened-runtime-apple-silicon.md) | Hardened runtime, Apple Silicon only, macOS 13+ |  | Accepted |
 | [0064](0064-file-io-in-rust.md) | File IO in Rust commands |  | Accepted · amended by 0270 |
 | [0066](0066-performance-budgets.md) | Performance budgets and measurement |  | Accepted · amended by 0233 |
-| [0068](0068-no-branch-protection.md) | No server-side branch protection |  | Accepted · partly superseded by 0151 · amended by 0081 |
 | [0070](0070-decision-records.md) | Decisions are recorded as ADRs |  | Accepted · amended by 0081, 0152 |
 | [0071](0071-property-form-fixes.md) | Property form: visible garage checkbox, extras saved on add, active flag kept on edit |  | Accepted |
 | [0073](0073-scenario-compare-budget.md) | Scenario-compare budget and nightly bench assertion |  | Accepted · amended by 0172 |
@@ -399,7 +402,6 @@ Areas: [Architecture](#architecture) (3) · [CI](#ci) (2) · [Charts](#charts) (
 | [0233](0233-release-timing-on-request.md) | The release build measures timings only when asked |  | Accepted |
 | [0234](0234-no-acquisition-cost-pct.md) | No engine-only acquisition cost percentage |  | Accepted |
 | [0237](0237-property-names-nfc.md) | Property names are compared in one Unicode form |  | Accepted |
-| [0239](0239-sharded-nightly-mutation.md) | Sharded nightly mutation testing, gated on the combined score |  | Accepted · amended by 0249 |
 | [0241](0241-property-form-keeps-input.md) | Property form: the typed values stay after a failed save |  | Accepted |
 | [0242](0242-projections-picker-choice-and-names.md) | Projections picker: the choice follows the list, and names are shown as stored |  | Accepted |
 | [0243](0243-hidden-field-save-error.md) | Record form: a save error on a field it is not showing goes above the buttons |  | Accepted |
@@ -408,7 +410,6 @@ Areas: [Architecture](#architecture) (3) · [CI](#ci) (2) · [Charts](#charts) (
 | [0246](0246-focus-after-failed-save.md) | A failed save puts focus back on the form's submit button |  | Accepted · amended by 0248 |
 | [0247](0247-invalid-loan-start-skips-event-checks.md) | A loan with an invalid start date skips the event checks that need its start |  | Accepted |
 | [0248](0248-focus-after-busy-actions.md) | After a busy action, focus returns to its button; a failed confirm focuses Cancel |  | Accepted |
-| [0249](0249-weekly-mutation-required-checks.md) | Weekly mutation testing; required checks renamed and Changelog required |  | Accepted |
 | [0250](0250-wording-limits-flags-crash-labels.md) | Translated garage flag; limit and crash-label texts in names and alerts |  | Accepted |
 | [0251](0251-one-error-per-non-finite-field.md) | Validation: one error per non-finite field |  | Accepted |
 | [0252](0252-missing-assumptions-startup-error.md) | A missing assumptions row stops startup |  | Accepted |

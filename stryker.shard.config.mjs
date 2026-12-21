@@ -1,6 +1,6 @@
 // One shard of the weekly Stryker run (ADR 0239, 0249): stryker.config.json with `mutate`
-// from the shard table in scripts/mutation-shards.mjs, its own incremental file, and no
-// break threshold: the mutation-score job gates the combined score of all shards instead.
+// from the shard table in scripts/mutation-shards.mjs and its own incremental file. The
+// mutation-score job merges the shards and reports the combined score (ADR 0299).
 // Run one locally: `STRYKER_SHARD=<name> pnpm mutation:shard`.
 import { readFileSync } from "node:fs";
 import { SHARDS, mutateFor } from "./scripts/mutation-shards.mjs";
@@ -29,5 +29,4 @@ export default {
   get incrementalFile() {
     return `reports/mutation/stryker-incremental-${shard()}.json`;
   },
-  thresholds: { ...base.thresholds, break: null },
 };

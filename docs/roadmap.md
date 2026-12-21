@@ -87,7 +87,8 @@ product's positioning changes.
 - **Month-end base dates.** The engine counts payments and grid months on loan due dates, so
   results are correct, but two date helpers remain whose semantics differ at month ends; new
   code should use `lastGridMonthOnOrBefore`.
-- **Mutation score.** The engine scores ~98.7 % under Stryker (the weekly run breaks below 98 %).
+- **Mutation score.** The engine scores ~98.7 % under Stryker (the weekly run lists
+  the survivors in the issue labelled `mutation` and does not gate, ADR 0299).
   The surviving mutants are equivalent (no observable difference), defaults no caller can
   reach, or the text of engine error messages, which the UI never shows.
 - **Bundle size.** Every page but the Dashboard and Properties, the date picker calendar and
