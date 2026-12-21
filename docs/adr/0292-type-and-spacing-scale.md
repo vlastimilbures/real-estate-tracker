@@ -12,8 +12,12 @@
   [0256](0256-font-sizes-whole-pixels.md) (seven font sizes, not twelve; the near sizes it
   left open are settled),
   [0282](0282-pages-style-round-2026-12.md) §6 (a zero Δ is in the one secondary ink, on a
-  hovered row too)
-- Related: [0114](0114-a11y-skip-link-charts.md) §4 (ticks stay 11 px in `--ink-soft`),
+  hovered row too),
+  [0216](0216-scenario-compare-layout.md) §2 (the key figures' header, like every table
+  head, is in the one secondary ink)
+- Related: [0200](0200-dashboard-kpi-strip.md) §4 (where the tile's old padding, figure size
+  and height caps were set, before 0222's band),
+  [0114](0114-a11y-skip-link-charts.md) §4 (ticks stay 11 px in `--ink-soft`),
   [0157](0157-accessibility-batch.md) (text contrast on table rows, kept),
   [0272](0272-current-rule-likelihood-ui-rounds.md) §3 (a style round shares one record)
 - Topic: Layout: type and spacing scale
@@ -25,7 +29,7 @@
 - `tokens.css` held twelve font sizes "named by value until a type scale is chosen". Four
   of them carried 116 of 128 uses; the other eight were used one to three times each.
 - Six off-scale spacing tokens were "named by value until a snap is decided" (2, 5, 6, 7,
-  10 and 14 px, 53 uses) beside the 4 px scale.
+  10 and 14 px, 53 uses) beside the 4 px scale. Both counts are at `aace34d6`.
 - `--ink-soft` and `--ink-faint` were `#6b6862` and `#726c62` in light: one colour to the
   eye, two rules to follow (`--ink-faint` failed 4.5:1 on `--paper-2`, and in dark on a
   hovered row).
@@ -56,7 +60,8 @@
    | ----- | ------------------------------------------------------------------------------------------ | ----- |
    | 5 px  | badge and health-marker gap, a field's label gap, pill and as-of input height, theme icons | 4 px  |
    | 5 px  | the year-by-year grid's cells, left and right                                              | 4 px  |
-   | 7 px  | Properties rows, above and below; the Guide's formula chip, at the side                    | 8 px  |
+   | 7 px  | Properties rows, above and below                                                           | 8 px  |
+   | 7 px  | the Guide's formula chip, at the side (8 px wrapped a paragraph onto one more line)        | 6 px  |
    | 10 px | table rows, above and below; the KPI cell, above and below                                 | 8 px  |
    | 10 px | the as-of input, a Data check chip and the theme icons, at the side                        | 8 px  |
    | 14 px | pills and segmented toggles, left and right                                                | 12 px |
@@ -66,7 +71,8 @@
    4.5:1 on the papers, the surface and a hovered, milestone or totals row in both themes
    (lowest: 4.69:1, dark, a milestone row).
 4. **The scale is enforced.** stylelint allows only the seven sizes for `font-size`, and
-   `uiScale.test.ts` fails on any other font-size or spacing token and on `--ink-faint`.
+   `uiScale.test.ts` fails on any other `--fs-*` or `--s…` token and on `--ink-faint`. A
+   raw pixel padding is not checked.
 5. **The visual system is documented** in
    [`docs/design/ui-system.md`](../design/ui-system.md): colours, type, spacing, buttons,
    charts and where the breakpoints are listed.

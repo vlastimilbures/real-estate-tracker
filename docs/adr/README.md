@@ -97,7 +97,7 @@ part of it and the ADRs that amend it.
 
 <!-- prettier-ignore-start -->
 
-Areas: [CI](#ci) (2) · [Charts](#charts) (2) · [Data check](#data-check) (10) · [Engine](#engine) (1) · [Health marker](#health-marker) (2) · [Layout](#layout) (14) · [Loans](#loans) (6) · [Logging](#logging) (2) · [Process](#process) (4) · [Projections](#projections) (2) · [Records](#records) (1) · [Shell](#shell) (2) · [UI](#ui) (5) · [Other](#other) (203) · [Superseded records](#superseded-records) (17)
+Areas: [CI](#ci) (2) · [Charts](#charts) (2) · [Data check](#data-check) (10) · [Engine](#engine) (1) · [Health marker](#health-marker) (2) · [Layout](#layout) (15) · [Loans](#loans) (6) · [Logging](#logging) (2) · [Process](#process) (4) · [Projections](#projections) (2) · [Records](#records) (1) · [Shell](#shell) (2) · [UI](#ui) (5) · [Other](#other) (202) · [Superseded records](#superseded-records) (17)
 
 ### CI
 
@@ -151,6 +151,7 @@ Areas: [CI](#ci) (2) · [Charts](#charts) (2) · [Data check](#data-check) (10) 
 | [0203](0203-one-disclosure.md) | One disclosure: a quiet chevron button |  | Accepted · partly superseded by 0274 |
 | [0205](0205-properties-list-fits.md) | Properties list: plain figures, a health marker and a totals row |  | Accepted · amended by 0282, 0289, 0292 |
 | [0215](0215-property-detail-top.md) | Property detail: a breadcrumb and the Dashboard's tile strip |  | Accepted · partly superseded by 0274 · amended by 0222 |
+| [0216](0216-scenario-compare-layout.md) | Scenarios: three charts in a row, a flush key-figures table |  | Accepted · amended by 0292 |
 | [0222](0222-kpi-band.md) | KPI band: one surface, captioned groups |  | Accepted · amended by 0282, 0292 |
 | [0223](0223-data-check-blocks.md) | Data check: counts in the head, two blocks of rows, last on both pages |  | Accepted · partly superseded by 0274, 0275 |
 | [0224](0224-loan-outlook-figure-row.md) | Loan outlook: after the charts, as a figure row |  | Accepted · partly superseded by 0274 |
@@ -378,7 +379,6 @@ Areas: [CI](#ci) (2) · [Charts](#charts) (2) · [Data check](#data-check) (10) 
 | [0210](0210-chart-reset-markers.md) | Fixation ends marked on the 30-year value chart |  | Accepted |
 | [0212](0212-import-file-rows.md) | Import: one list of file types |  | Accepted · amended by 0225 |
 | [0214](0214-panel-help-text.md) | Panel headers hold context; explanations become help text |  | Accepted · amended by 0217 |
-| [0216](0216-scenario-compare-layout.md) | Scenarios: three charts in a row, a flush key-figures table |  | Accepted |
 | [0217](0217-info-tip.md) | Definitions behind an info icon; instructions stay visible |  | Accepted · amended by 0220 |
 | [0219](0219-left-bar-groups.md) | Left bar: the pages on top, the tools above the footer |  | Accepted |
 | [0220](0220-scenarios-one-panel.md) | Scenarios: the presets fold into the Scenarios panel |  | Accepted |

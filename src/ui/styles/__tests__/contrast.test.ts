@@ -147,6 +147,8 @@ describe.each([
   it("a zero Δ cell on a plain and a hovered row", () => {
     const zero = ruleColour(".compare-table td.ct-zero");
     expect(zero).toBe("--ink-soft");
+    // No hover rule recolours it, so the second ratio is the one shown.
+    expect(css).not.toMatch(/:hover[^{}]*\.ct-zero/);
     expect(ratio(t(zero), surface)).toBeGreaterThanOrEqual(AA);
     expect(ratio(t(zero), hovered)).toBeGreaterThanOrEqual(AA);
   });

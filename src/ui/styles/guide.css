@@ -8,7 +8,7 @@
   color: var(--accent);
   background: var(--accent-wash);
   border-radius: var(--r-sm);
-  padding: 1px var(--s2);
+  padding: 1px var(--s1h);
   font-size: var(--fs-table);
   line-height: 1.5;
   font-feature-settings: var(--num);
