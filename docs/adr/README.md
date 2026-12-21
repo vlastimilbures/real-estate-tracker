@@ -88,7 +88,7 @@ part of it and the ADRs that amend it.
 
 <!-- prettier-ignore-start -->
 
-Areas: [CI](#ci) (2) · [Charts](#charts) (2) · [Data check](#data-check) (10) · [Engine](#engine) (1) · [Layout](#layout) (11) · [Loans](#loans) (6) · [Logging](#logging) (2) · [Process](#process) (3) · [Projections](#projections) (2) · [Records](#records) (1) · [Shell](#shell) (1) · [UI](#ui) (4) · [Other](#other) (206) · [Superseded records](#superseded-records) (17)
+Areas: [CI](#ci) (2) · [Charts](#charts) (2) · [Data check](#data-check) (10) · [Engine](#engine) (1) · [Layout](#layout) (11) · [Loans](#loans) (6) · [Logging](#logging) (2) · [Process](#process) (3) · [Projections](#projections) (2) · [Records](#records) (1) · [Shell](#shell) (1) · [UI](#ui) (5) · [Other](#other) (206) · [Superseded records](#superseded-records) (17)
 
 ### CI
 
@@ -194,6 +194,7 @@ Areas: [CI](#ci) (2) · [Charts](#charts) (2) · [Data check](#data-check) (10) 
 | [0283](0283-states-round-2026-12.md) | States round, 2026-12 | startup and empty states | Accepted (owner-delegated, night run 2026-12-20; owner review pending) · amended by 0290 |
 | [0284](0284-calendar-monday-and-compact.md) | The calendar starts on Monday in every language and is compact | date picker | Accepted (owner-delegated, night run 2026-12-20; owner review pending) |
 | [0290](0290-csv-import-preview-current-rule.md) | CSV import preview, confirm and report: the current rule |  | Accepted (owner-delegated, night run 2026-12-20; owner review pending) |
+| [0293](0293-document-language.md) | `<html lang>` follows the UI language | document language | Accepted (owner-delegated, night run 2026-12-20; owner review pending) |
 
 ### Other
 

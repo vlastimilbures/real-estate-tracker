@@ -23,6 +23,7 @@ import { BootFailure } from "./components/BootFailure";
 import { useT } from "./hooks/useT";
 import { useNativeMenu } from "./hooks/useNativeMenu";
 import { useThemeSync } from "./hooks/useThemeSync";
+import { useDocumentLanguage } from "./hooks/useDocumentLanguage";
 
 // The page inside the app's chrome; a page that fails to render keeps the sidebar
 // (ADR 0146).
@@ -54,6 +55,7 @@ export function App() {
 
   useNativeMenu();
   useThemeSync();
+  useDocumentLanguage();
 
   if (status === "loading" || status === "idle") {
     return (

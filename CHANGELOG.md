@@ -85,6 +85,9 @@ engine without the form, and remove it when the last part lands.
 
 ### Fixed
 
+- The page's language (`<html lang>`) now follows the UI language, so VoiceOver reads
+  Czech and Russian labels with the right pronunciation, and spell-check and hyphenation
+  use that language (ADR 0293, #840).
 - Inside the engine, a property's projection year after its loan is repaid no longer carries
   a mortgage rate: the year's rate now needs a month with a payment, as documented. No
   screen, export or figure changes (ADR 0279, #731).
