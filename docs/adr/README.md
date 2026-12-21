@@ -97,7 +97,15 @@ part of it and the ADRs that amend it.
 
 <!-- prettier-ignore-start -->
 
-Areas: [CI](#ci) (2) · [Charts](#charts) (2) · [Data check](#data-check) (10) · [Engine](#engine) (1) · [Health marker](#health-marker) (2) · [Layout](#layout) (15) · [Loans](#loans) (6) · [Logging](#logging) (2) · [Process](#process) (4) · [Projections](#projections) (2) · [Records](#records) (1) · [Shell](#shell) (2) · [UI](#ui) (5) · [Other](#other) (202) · [Superseded records](#superseded-records) (17)
+Areas: [Architecture](#architecture) (3) · [CI](#ci) (2) · [Charts](#charts) (2) · [Data check](#data-check) (10) · [Engine](#engine) (1) · [Health marker](#health-marker) (2) · [Layout](#layout) (15) · [Loans](#loans) (6) · [Logging](#logging) (2) · [Process](#process) (4) · [Projections](#projections) (2) · [Records](#records) (1) · [Shell](#shell) (2) · [UI](#ui) (5) · [Other](#other) (200) · [Superseded records](#superseded-records) (17)
+
+### Architecture
+
+| ADR | Title | Topic | Status |
+| --- | --- | --- | --- |
+| [0072](0072-layer-map-platform-and-type-edges.md) | Layer map: platform layer, state facades, type-only edges, baseline check |  | Accepted · amended by 0171, 0244, 0294 |
+| [0171](0171-layer-map-corrections.md) | Layer map corrections: import uses the engine, i18n takes engine types only |  | Accepted · amended by 0244, 0294 |
+| [0294](0294-no-layer-violation-baseline.md) | No layer-violation baseline: every violation fails | layer rules | Accepted |
 
 ### CI
 
@@ -267,7 +275,6 @@ Areas: [CI](#ci) (2) · [Charts](#charts) (2) · [Data check](#data-check) (10) 
 | [0068](0068-no-branch-protection.md) | No server-side branch protection |  | Accepted · partly superseded by 0151 · amended by 0081 |
 | [0070](0070-decision-records.md) | Decisions are recorded as ADRs |  | Accepted · amended by 0081, 0152 |
 | [0071](0071-property-form-fixes.md) | Property form: visible garage checkbox, extras saved on add, active flag kept on edit |  | Accepted |
-| [0072](0072-layer-map-platform-and-type-edges.md) | Layer map: platform layer, state facades, type-only edges, baseline check |  | Accepted · amended by 0171, 0244 |
 | [0073](0073-scenario-compare-budget.md) | Scenario-compare budget and nightly bench assertion |  | Accepted · amended by 0172 |
 | [0074](0074-type-safety-pass.md) | Type-safety pass: Money brand, typed form values, strict index and optional access |  | Accepted |
 | [0075](0075-input-rejection-gaps.md) | Input-rejection gaps: negative cost defaults, as-of, horizon, whole-number bounds |  | Accepted · amended by 0086, 0236, 0259 |
@@ -345,7 +352,6 @@ Areas: [CI](#ci) (2) · [Charts](#charts) (2) · [Data check](#data-check) (10) 
 | [0168](0168-development-loan-is-the-acquisition-loan.md) | A development loan is the acquisition loan, whatever its start |  | Accepted |
 | [0169](0169-development-drawn-debt-display.md) | Development loans: show the drawn debt, and the value less the undrawn tranches |  | Accepted · amended by 0170, 0205, 0215 |
 | [0170](0170-equity-change-drawn-debt.md) | Equity-change chart: a development loan's value and debt follow its draws |  | Accepted |
-| [0171](0171-layer-map-corrections.md) | Layer map corrections: import uses the engine, i18n takes engine types only |  | Accepted · amended by 0244 |
 | [0172](0172-recast-prepayment-bench-budgets.md) | Recast and prepayment bench budgets, a same-run ratio, a checked factor |  | Accepted |
 | [0173](0173-record-panel-races-confirm-focus.md) | Record panel races and confirm-row focus |  | Accepted · amended by 0253 |
 | [0174](0174-golden-master-loan-events-regression-layers.md) | Golden master covers loan events; three named regression layers |  | Accepted · amended by 0177 |

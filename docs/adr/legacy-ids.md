@@ -329,4 +329,5 @@ Each ADR's programme ids (its `Source IDs` line), the issue numbers on its `Sour
 | [0291](0291-segmented-radio-groups-and-menu-additions.md)      | Segmented controls are radio groups; File, View and Help menu items                           | #782, #744                                         |
 | [0292](0292-type-and-spacing-scale.md)                         | A type scale, a spacing scale and one secondary ink                                           | #744, #783                                         |
 | [0293](0293-document-language.md)                              | `<html lang>` follows the UI language                                                         | #840, #838, #744                                   |
+| [0294](0294-no-layer-violation-baseline.md)                    | No layer-violation baseline: every violation fails                                            | #798                                               |
 | [0298](0298-when-a-change-needs-an-adr.md)                     | When a change needs an ADR, and when an ADR gets a test                                       | #798                                               |

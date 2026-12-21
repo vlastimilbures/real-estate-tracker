@@ -64,13 +64,7 @@ export const GATES = [
   {
     id: "depcruise",
     run: "pnpm depcruise",
-    what: "layer rules, no runtime cycles",
-    where: "check",
-  },
-  {
-    id: "depcruise-baseline",
-    run: "pnpm depcruise:baseline-check",
-    what: "the layer-violation baseline never grows against origin/main",
+    what: "layer rules, no runtime cycles; every violation fails (ADR 0294)",
     where: "check",
   },
   {

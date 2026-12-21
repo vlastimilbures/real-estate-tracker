@@ -45,8 +45,7 @@ test on a macOS runner, because the Linux run skips it.
 | `pnpm exec prettier --check .`                                                   | Prettier formatting                                                                                   |
 | `pnpm typecheck`                                                                 | TypeScript strict: the app, the strict config, ux-capture and the Node config                         |
 | `pnpm lint`                                                                      | ESLint with zero warnings (engine purity, function sizes); comment references; stylesheets (lint:css) |
-| `pnpm depcruise`                                                                 | layer rules, no runtime cycles                                                                        |
-| `pnpm depcruise:baseline-check`                                                  | the layer-violation baseline never grows against origin/main                                          |
+| `pnpm depcruise`                                                                 | layer rules, no runtime cycles; every violation fails (ADR 0294)                                      |
 | `pnpm lint:size:baseline-check`                                                  | the function-size baseline never grows against origin/main                                            |
 | `pnpm knip`                                                                      | no unused files, exports or dependencies                                                              |
 | `pnpm knip:prod`                                                                 | the shipped app only: an export only tests use is dead                                                |

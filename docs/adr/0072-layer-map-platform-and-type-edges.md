@@ -6,7 +6,8 @@
 - Amended by: [0171](0171-layer-map-corrections.md) (rows Data, Import, UI model and i18n; the
   facades' benefit is the list of UI entry points, not testability),
   [0244](0244-engine-reads-lib-rules.md) (row Engine: the engine may also import
-  `src/lib/rules.ts`)
+  `src/lib/rules.ts`), [0294](0294-no-layer-violation-baseline.md) (point 5: no baseline and
+  no check that it does not grow)
 
 ## Context
 

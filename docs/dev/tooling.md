@@ -63,16 +63,14 @@ only fixes a typo in the log) opts out of both rules with a line
 `Changelog: none (reason)` in its body; the reason is required. Locally:
 `PR_BODY="…" pnpm changelog:check --base origin/main`.
 
-## The layer map and its baseline
+## The layer map
 
 `.dependency-cruiser.cjs` encodes the layer map and forbids runtime import cycles; the rules
 are in [architecture.md §1](../architecture.md#1-layers-and-data-flow). ESLint narrows the
 engine rule: the engine takes `Decimal` from `src/lib/money.ts`, never `decimal.js` directly.
 
-`.dependency-cruiser-known-violations.json` is empty. A **new** violation fails CI. Fix it;
-do not regenerate the baseline to make it pass — on a pull request,
-`pnpm depcruise:baseline-check` fails when the baseline gained an entry against the base
-branch.
+There is no known-violations baseline (ADR 0294): every violation fails `pnpm depcruise`, on
+your machine and in CI. Fix the import.
 
 ## The function-size baseline
 

@@ -21,7 +21,7 @@ git, or a script that runs git, does so with `scripts/__tests__/support/cleanGit
 a test file under `scripts/`, `ux-capture/` or `src/` does either without being listed. So
 `pnpm check` is guarded inside `git rebase --exec`, but prefer
 `env -u GIT_DIR -u GIT_WORK_TREE -u GIT_INDEX_FILE pnpm check` there: the gates themselves
-(the baseline checks) still read the repository git points them at.
+(the function-size baseline check) still read the repository git points them at.
 
 ## Coverage floors
 

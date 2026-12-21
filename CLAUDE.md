@@ -69,9 +69,8 @@ baseline (ADR 0081, 0174).
   changes to add a property.
 - **Scenarios override only Assumptions**; a property's own growth override still wins over a
   scenario level (ADR 0102). Scenarios never mutate the underlying portfolio data.
-- Enforced by tooling: `pnpm depcruise` (layer rules, no runtime cycles; the known-violations
-  baseline is empty and `pnpm depcruise:baseline-check` fails a PR that grows it) and ESLint
-  engine-purity rules. Never add to the baseline to get a change through.
+- Enforced by tooling: `pnpm depcruise` (layer rules, no runtime cycles; there is no
+  known-violations baseline, so every violation fails) and ESLint engine-purity rules.
 - Function length and complexity are capped across `src` (components 150/15, other 80/12,
   engine 60/10); today's offenders sit in `function-size-baseline.json`, which `pnpm lint`
   checks and which may only shrink (CONTRIBUTING.md "Function size and complexity").
