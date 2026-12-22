@@ -11,7 +11,6 @@ import { ExportXlsxButton } from "../ExportXlsxButton";
 import { useUiStore } from "../../../state/uiStore";
 import { RestoreError } from "../../../data/backup";
 import { toActionError } from "../../../state/actionError";
-import { loadDictionary } from "../../../i18n";
 import { en } from "../../../i18n/en";
 import { cs } from "../../../i18n/cs";
 
@@ -41,17 +40,14 @@ describe("toast region (#136)", () => {
 });
 
 describe("notice (#136)", () => {
-  it("names the safety backup, translated when it renders", async () => {
+  it("names the safety backup, translated when it renders", () => {
     act(() =>
       useUiStore.getState().setNotice({ kind: "restored", file: "s.json" }),
     );
     render(<OutcomeRegions />);
     expect(screen.getByText(en.backup.restored("s.json"))).toBeTruthy();
 
-    await act(async () => {
-      await loadDictionary("cs");
-      useUiStore.setState({ language: "cs" });
-    });
+    act(() => useUiStore.setState({ language: "cs" }));
     expect(screen.getByText(cs.backup.restored("s.json"))).toBeTruthy();
   });
 

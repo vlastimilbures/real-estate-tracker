@@ -1,6 +1,5 @@
 // The display preferences: the lens, the theme, the language and the collapsed sidebar.
 // The theme, the language and the sidebar persist in localStorage; the lens does not.
-import { isDictionaryLoaded, loadDictionary } from "../../i18n";
 import type { Language } from "../../i18n/types";
 import type { Mode } from "../navigation";
 import { THEME_KEY, readPersistedTheme, type Theme } from "../themePreference";
@@ -50,9 +49,6 @@ export interface PrefsSlice {
 }
 
 export function prefsSlice({ set, get }: SliceCtx): PrefsSlice {
-  // The language last passed to setLanguage, so a slower earlier load cannot win: the
-  // store's own, made once with it.
-  let requestedLanguage: Language | null = null;
   return {
     mode: "nominal",
     theme: readPersistedTheme(),
@@ -64,19 +60,8 @@ export function prefsSlice({ set, get }: SliceCtx): PrefsSlice {
       set({ theme });
     },
     setLanguage: (language) => {
-      // Show a language only once its dictionary has loaded: the UI keeps the current
-      // one meanwhile, and the last choice wins when loads finish out of order.
-      requestedLanguage = language;
-      const apply = () => {
-        if (requestedLanguage !== language) return;
-        persist(LANGUAGE_KEY, language);
-        set({ language });
-      };
-      if (isDictionaryLoaded(language)) apply();
-      else
-        loadDictionary(language).then(apply, (error: unknown) => {
-          console.error(`Could not load the "${language}" dictionary:`, error);
-        });
+      persist(LANGUAGE_KEY, language);
+      set({ language });
     },
     toggleSidebar: () => {
       const next = !get().sidebarCollapsed;

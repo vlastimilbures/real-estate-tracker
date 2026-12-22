@@ -4,6 +4,8 @@
 - Date: 2026-12-21
 - Source: issue #840 (found by the independent review of #838; tracking #744). Decided by
   the orchestrator of the 2026-12-20 night run under the owner's delegation.
+- Amended by: [0300](0300-dictionaries-load-with-the-app.md) (§2: a switch has no
+  loading state)
 - Related: [0066](0066-performance-budgets.md) (the active language's dictionary loads
   before the first render), [0057](0057-ux-capture-tool.md) (the capture harness that
   checks it), [0114](0114-a11y-skip-link-charts.md) (an earlier accessibility round)

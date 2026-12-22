@@ -2,7 +2,7 @@
 // the code. The user sees exactly what they saw when Rust rejected with the bare text, in
 // every language: the Rust detail goes into the same translated sentence. Each case
 // starts at the wire (a mocked `invoke`) and ends at the shown text.
-import { describe, it, expect, vi, beforeAll } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import { invoke } from "@tauri-apps/api/core";
 import { openMemorySql } from "../../data/__tests__/betterSqlite";
 import { schemaAt } from "../../data/__tests__/support/schemaAt";
@@ -18,7 +18,7 @@ import { toWriteError } from "../../state/writeError";
 import { backupFailureText } from "../components/restoreFailure";
 import { startupDetails } from "../model/bootFailure";
 import { describeWriteError } from "../model/writeError";
-import { loadDictionary, type Dictionary, type Language } from "../../i18n";
+import { getDict, type Dictionary } from "../../i18n";
 
 vi.mock("../../lib/tauri", () => ({ isTauri: () => true }));
 
@@ -40,17 +40,11 @@ function shown(t: Dictionary, e: unknown): string {
   }).text;
 }
 
-const dicts = {} as Record<Language, Dictionary>;
-beforeAll(async () => {
-  for (const lang of ["en", "cs", "ru"] as const)
-    dicts[lang] = await loadDictionary(lang);
-});
-
 describe.each(["en", "cs", "ru"] as const)(
   "a failed Rust command in %s shows the same text as before (ADR 0270)",
   (lang) => {
     it("an unreadable backup file names Rust's detail", async () => {
-      const t = dicts[lang];
+      const t = getDict(lang);
       const detail = "Operation not permitted (os error 1)";
       rustFails("IO", detail);
       const e = await caught(chooseRestoreFile());
@@ -58,7 +52,7 @@ describe.each(["en", "cs", "ru"] as const)(
     });
 
     it("a backup file over the limit is refused with the limit", async () => {
-      const t = dicts[lang];
+      const t = getDict(lang);
       rustFails("BACKUP_TOO_LARGE", "BACKUP_TOO_LARGE");
       const e = await caught(chooseRestoreFile());
       expect(shown(t, e)).toBe(t.backup.errTooLarge(20));
@@ -66,7 +60,7 @@ describe.each(["en", "cs", "ru"] as const)(
 
     it("a safety backup the disk refused names the OS text", async () => {
       // ADR 0271: IO has no text of its own, so its detail is shown as before.
-      const t = dicts[lang];
+      const t = getDict(lang);
       const sql = openMemorySql();
       await migrate(sql);
       const detail = "No space left on device (os error 28)";
@@ -77,7 +71,7 @@ describe.each(["en", "cs", "ru"] as const)(
     });
 
     it("a failed backup export names the OS text", async () => {
-      const t = dicts[lang];
+      const t = getDict(lang);
       const sql = openMemorySql();
       await migrate(sql);
       const detail = "No space left on device (os error 28)";
@@ -94,7 +88,7 @@ describe.each(["en", "cs", "ru"] as const)(
     });
 
     it("a duplicate name in a transaction is still a duplicate name", async () => {
-      const t = dicts[lang];
+      const t = getDict(lang);
       rustFails(
         "SQL",
         "error returned from database: (code: 2067) UNIQUE constraint failed: properties.name",
@@ -108,7 +102,7 @@ describe.each(["en", "cs", "ru"] as const)(
     });
 
     it("any other failed write shows Rust's detail", async () => {
-      const t = dicts[lang];
+      const t = getDict(lang);
       rustFails("SQL", "database is locked");
       const e = await caught(dbTransaction([{ query: "INSERT …" }]));
       expect(toActionError(e)).toEqual({
@@ -135,7 +129,7 @@ describe.each(["en", "cs", "ru"] as const)(
   "a backup or save failure in %s is shown by its code (ADR 0271)",
   (lang) => {
     it("a safety backup that already exists names the file in the user's language", async () => {
-      const t = dicts[lang];
+      const t = getDict(lang);
       const sql = openMemorySql();
       await migrate(sql);
       rustFails(
@@ -154,7 +148,7 @@ describe.each(["en", "cs", "ru"] as const)(
     });
 
     it("the same for the safety backup of Clear sample", async () => {
-      const t = dicts[lang];
+      const t = getDict(lang);
       const sql = openMemorySql();
       await migrate(sql);
       rustFails("BACKUP_EXISTS", "BACKUP_EXISTS: /Users/me/backups/x.json");
@@ -174,7 +168,7 @@ describe.each(["en", "cs", "ru"] as const)(
     it.each(FILE_WRITE)(
       "a safety backup that failed with %s shows its text",
       async (code, detail) => {
-        const t = dicts[lang];
+        const t = getDict(lang);
         const sql = openMemorySql();
         await migrate(sql);
         rustFails(code, detail);
@@ -189,7 +183,7 @@ describe.each(["en", "cs", "ru"] as const)(
     it.each(FILE_WRITE)(
       "a backup export that failed with %s shows its text, with no path",
       async (code, detail) => {
-        const t = dicts[lang];
+        const t = getDict(lang);
         const sql = openMemorySql();
         await migrate(sql);
         rustFails(code, detail);
@@ -220,7 +214,7 @@ describe.each(["en", "cs", "ru"] as const)(
     ] as const)(
       "a stopped upgrade whose copy failed with %s shows its text",
       async (code, detail, expected) => {
-        const t = dicts[lang];
+        const t = getDict(lang);
         const sql = await schemaAt(8);
         sql.backup = dbBackup;
         rustFails(code, detail);
@@ -235,7 +229,7 @@ describe.each(["en", "cs", "ru"] as const)(
     );
 
     it("a stopped upgrade whose copy failed with SQL keeps Rust's line", async () => {
-      const t = dicts[lang];
+      const t = getDict(lang);
       const sql = await schemaAt(8);
       sql.backup = dbBackup;
       rustFails("SQL", "database is locked");

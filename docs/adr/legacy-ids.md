@@ -332,3 +332,4 @@ Each ADR's programme ids (its `Source IDs` line), the issue numbers on its `Sour
 | [0294](0294-no-layer-violation-baseline.md)                    | No layer-violation baseline: every violation fails                                            | #798                                               |
 | [0298](0298-when-a-change-needs-an-adr.md)                     | When a change needs an ADR, and when an ADR gets a test                                       | #798                                               |
 | [0299](0299-mutation-run-reports.md)                           | Weekly mutation testing reports and does not gate                                             | #798                                               |
+| [0300](0300-dictionaries-load-with-the-app.md)                 | The three dictionaries load with the app                                                      | #798                                               |

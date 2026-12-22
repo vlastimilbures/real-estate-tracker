@@ -55,7 +55,6 @@ function navigate(route: import("../../state/uiStore").Route): void {
 
 beforeEach(async () => {
   vi.resetModules();
-  await import("../../i18n/__tests__/preload");
   ({ App } = await import("../App"));
   ({ useUiStore } = await import("../../state/uiStore"));
   ({ usePortfolioStore } = await import("../../state/portfolioStore"));

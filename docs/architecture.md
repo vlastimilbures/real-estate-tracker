@@ -35,9 +35,8 @@ ADR 0171, ADR 0244 and ADR 0294; `pnpm depcruise`); the rule names below are its
   through `src/state` (`ui-no-data`). State and UI may import _types_ from any layer.
 - **`src/lib/`**: decimal setup, shared input rules, day helpers and display formatting;
   it imports no app layer and no Tauri (`lib-no-app-layers`, `lib-no-tauri`).
-- **`src/i18n/`**: the typed dictionaries, a leaf that imports only engine types; each
-  dictionary loads on demand through `src/i18n/index.ts` (`i18n-leaf`, `i18n-engine-types-only`,
-  `i18n-dictionaries-lazy`).
+- **`src/i18n/`**: the typed dictionaries, a leaf that imports only engine types; all three
+  load with the app (ADR 0300) (`i18n-leaf`, `i18n-engine-types-only`).
 
 The Rust shell (`src-tauri/src/`) owns every write, every file dialog and every file the app
 writes; its commands are listed once in `command_list.rs` and typed for the webview in

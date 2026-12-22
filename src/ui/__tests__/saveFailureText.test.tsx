@@ -13,7 +13,6 @@ import { Import } from "../pages/Import";
 import { useUiStore } from "../../state/uiStore";
 import { usePortfolioStore } from "../../state/portfolioStore";
 import { portfolio, assumptions } from "../../engine/__tests__/support/seed";
-import { loadDictionary } from "../../i18n";
 import { cs } from "../../i18n/cs";
 
 const OS = "No space left on device (os error 28)";
@@ -28,8 +27,7 @@ vi.mock("../../state/diagnostics", async (importOriginal) => ({
   logFailure: vi.fn(),
 }));
 
-beforeEach(async () => {
-  await loadDictionary("cs");
+beforeEach(() => {
   act(() => {
     useUiStore.setState({ language: "cs", route: "import" });
     usePortfolioStore.setState({

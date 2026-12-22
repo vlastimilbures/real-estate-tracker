@@ -5,6 +5,8 @@
 - Source: issue #782 (unit U15 of the 2026-12 design review, findings G29 and G31;
   tracking #744). Decided by the orchestrator of the 2026-12-20 night run under the
   owner's delegation.
+- Amended by: [0300](0300-dictionaries-load-with-the-app.md) (§2: a language
+  applies at once)
 - Related: [0114](0114-a11y-skip-link-charts.md) (the keyboard focus order and
   the skip link), [0285](0285-real-lens-names-price-base-year.md) (the Real segment's
   year suffix and brass wash), [0157](0157-accessibility-batch.md) (accessibility batch)

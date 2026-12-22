@@ -154,9 +154,9 @@ describe("the left bar's language and appearance controls", () => {
     await vi.waitFor(() => expect(useUiStore.getState().language).toBe("cs"));
   });
 
-  // ADR 0291: a language shows once its dictionary has loaded; the arrow key's choice
-  // keeps focus in the group and lands it on the new language when it is checked.
-  it("an arrow key picks the next language; focus follows once it has loaded", async () => {
+  // ADR 0291: the arrow key's choice keeps focus in the group and lands it on the new
+  // language when it is checked.
+  it("an arrow key picks the next language and focus follows", async () => {
     const user = userEvent.setup();
     const foot = footer();
     const lang = within(foot).getByRole("radiogroup", {

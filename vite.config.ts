@@ -48,13 +48,11 @@ export default defineConfig({
       "ux-capture/**/*.test.ts",
       "scripts/**/*.test.mjs",
     ],
-    // The app loads only the active dictionary (ADR 0066); tests get all three up front.
     // The jsdom file stubs scrollTo and matchMedia once for every jsdom test (#141).
     // stores.ts resets both stores before every ui/state test and mocks.ts mocks errorLog
     // and Tauri core for them; audit.ts records assertion counts when TEST_AUDIT=1; clock.ts
     // starts every test on the same day (#458).
     setupFiles: [
-      "src/i18n/__tests__/preload.ts",
       "src/__tests__/setup/jsdom.ts",
       "src/__tests__/setup/stores.ts",
       "src/__tests__/setup/mocks.ts",

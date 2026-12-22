@@ -18,7 +18,6 @@ let useUiStore: typeof import("../../state/uiStore").useUiStore;
 
 beforeEach(async () => {
   vi.resetModules();
-  await import("../../i18n/__tests__/preload"); // the fresh i18n needs its dictionaries
   ({ App } = await import("../App"));
   ({ useUiStore } = await import("../../state/uiStore"));
   const { usePortfolioStore } = await import("../../state/portfolioStore");

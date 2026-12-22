@@ -15,7 +15,7 @@ import { Import } from "../pages/Import";
 import { useUiStore } from "../../state/uiStore";
 import { usePortfolioStore } from "../../state/portfolioStore";
 import { portfolio, assumptions } from "../../engine/__tests__/support/seed";
-import { loadDictionary, type Dictionary } from "../../i18n";
+import { getDict } from "../../i18n";
 
 const rejection = vi.hoisted(() => ({ next: null as unknown }));
 vi.mock("../../state/platform", async (importOriginal) => ({
@@ -37,9 +37,8 @@ const FILE_WRITE = [
 describe.each(["cs", "ru"] as const)(
   "a refused file save in %s (ADR 0271)",
   (lang) => {
-    let t: Dictionary;
-    beforeEach(async () => {
-      t = await loadDictionary(lang);
+    const t = getDict(lang);
+    beforeEach(() => {
       act(() => {
         useUiStore.setState({ language: lang, route: "import" });
         usePortfolioStore.setState({
