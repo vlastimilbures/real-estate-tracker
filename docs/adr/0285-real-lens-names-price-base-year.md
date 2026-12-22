@@ -1,6 +1,6 @@
 # 0285. The Real lens names its price base year
 
-- Status: Accepted (owner-delegated, night run 2026-12-20; owner review pending)
+- Status: Accepted
 - Date: 2026-12-21
 - Source: issue #778 (unit U6 of the 2026-12 design review, finding G27; tracking #744).
   Decided by the orchestrator of the 2026-12-20 night run under the owner's delegation.

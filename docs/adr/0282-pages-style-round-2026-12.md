@@ -1,6 +1,6 @@
 # 0282. Pages style round, 2026-12
 
-- Status: Accepted (owner-delegated, night run 2026-12-20; owner review pending)
+- Status: Accepted
 - Date: 2026-12-20
 - Source: the 2026-12 design review (night run 2026-12-20, tracking #744), unit U2: issue
   #772 (findings G8, G9, G10, G30); unit U4: issue #780 (G34, G35; items 6 and 7); unit

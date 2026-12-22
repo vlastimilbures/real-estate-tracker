@@ -1,6 +1,6 @@
 # 0279. A projection year's rate needs a month with a payment
 
-- Status: Accepted (owner-delegated, night run 2026-12-20; owner review pending)
+- Status: Accepted
 - Date: 2026-12-20
 - Source: issue #731 (found while killing mutation survivors for #728, PR #730; confirmed by
   an independent review). Decided by the orchestrator of the 2026-12-20 night run under the

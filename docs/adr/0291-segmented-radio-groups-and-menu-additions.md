@@ -1,6 +1,6 @@
 # 0291. Segmented controls are radio groups; File, View and Help menu items
 
-- Status: Accepted (owner-delegated, night run 2026-12-20; owner review pending)
+- Status: Accepted
 - Date: 2026-12-21
 - Source: issue #782 (unit U15 of the 2026-12 design review, findings G29 and G31;
   tracking #744). Decided by the orchestrator of the 2026-12-20 night run under the

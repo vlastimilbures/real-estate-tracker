@@ -1,6 +1,6 @@
 # 0286. The As-of year is marked on the projection charts
 
-- Status: Accepted (owner-delegated, night run 2026-12-20; owner review pending)
+- Status: Accepted
 - Date: 2026-12-21
 - Source: issue #779 (unit U9 of the 2026-12 design review, finding G4; tracking #744).
   Decided by the orchestrator of the 2026-12-20 night run under the owner's delegation.

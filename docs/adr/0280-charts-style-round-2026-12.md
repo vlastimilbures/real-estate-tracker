@@ -1,6 +1,6 @@
 # 0280. Charts style round, 2026-12
 
-- Status: Accepted (owner-delegated, night run 2026-12-20; owner review pending)
+- Status: Accepted
 - Date: 2026-12-20
 - Source: 2026-12 design review, units U7 (issue #768) and U8 (issue #773), tracking
   #744; the owner delegated the decision for the night run

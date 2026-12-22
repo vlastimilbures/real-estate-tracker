@@ -122,8 +122,8 @@ Areas: [Architecture](#architecture) (3) · [CI](#ci) (6) · [Charts](#charts) (
 
 | ADR | Title | Topic | Status |
 | --- | --- | --- | --- |
-| [0280](0280-charts-style-round-2026-12.md) | Charts style round, 2026-12 | axes and style | Accepted (owner-delegated, night run 2026-12-20; owner review pending) |
-| [0286](0286-asof-marker-on-charts.md) | The As-of year is marked on the projection charts | as-of marker | Accepted (owner-delegated, night run 2026-12-20; owner review pending) |
+| [0280](0280-charts-style-round-2026-12.md) | Charts style round, 2026-12 | axes and style | Accepted |
+| [0286](0286-asof-marker-on-charts.md) | The As-of year is marked on the projection charts | as-of marker | Accepted |
 
 ### Data check
 
@@ -144,14 +144,14 @@ Areas: [Architecture](#architecture) (3) · [CI](#ci) (6) · [Charts](#charts) (
 
 | ADR | Title | Topic | Status |
 | --- | --- | --- | --- |
-| [0279](0279-year-rate-needs-a-payment.md) | A projection year's rate needs a month with a payment | projection-year rate | Accepted (owner-delegated, night run 2026-12-20; owner review pending) |
+| [0279](0279-year-rate-needs-a-payment.md) | A projection year's rate needs a month with a payment | projection-year rate | Accepted |
 
 ### Health marker
 
 | ADR | Title | Topic | Status |
 | --- | --- | --- | --- |
 | [0195](0195-health-marker.md) | Health marker: colour and shape after the figure instead of a pill |  | Accepted · amended by 0200, 0215, 0289 |
-| [0289](0289-dscr-thin-cover-and-flow-basis-headers.md) | DSCR has a word for each band; the Properties flow headers name their basis | DSCR words | Accepted (owner-delegated, night run 2026-12-20; owner review pending) |
+| [0289](0289-dscr-thin-cover-and-flow-basis-headers.md) | DSCR has a word for each band; the Properties flow headers name their basis | DSCR words | Accepted |
 
 ### Layout
 
@@ -170,8 +170,8 @@ Areas: [Architecture](#architecture) (3) · [CI](#ci) (6) · [Charts](#charts) (
 | [0225](0225-sweep-round-2.md) | Round-2 sweep: the Guide's nav in narrow windows, import error tables named |  | Accepted · partly superseded by 0274 |
 | [0256](0256-font-sizes-whole-pixels.md) | Font sizes are whole pixels: half sizes round up |  | Accepted · amended by 0292 |
 | [0274](0274-sections-current-rule.md) | Section navigation and the collapsed amortization schedule: the current rule | section navigation | Accepted · amended by 0278, 0282 |
-| [0282](0282-pages-style-round-2026-12.md) | Pages style round, 2026-12 | pages style round | Accepted (owner-delegated, night run 2026-12-20; owner review pending) · amended by 0292 |
-| [0292](0292-type-and-spacing-scale.md) | A type scale, a spacing scale and one secondary ink | type and spacing scale | Accepted (owner-delegated, night run 2026-12-20; owner review pending) |
+| [0282](0282-pages-style-round-2026-12.md) | Pages style round, 2026-12 | pages style round | Accepted · amended by 0292 |
+| [0292](0292-type-and-spacing-scale.md) | A type scale, a spacing scale and one secondary ink | type and spacing scale | Accepted |
 
 ### Loans
 
@@ -205,7 +205,7 @@ Areas: [Architecture](#architecture) (3) · [CI](#ci) (6) · [Charts](#charts) (
 | ADR | Title | Topic | Status |
 | --- | --- | --- | --- |
 | [0211](0211-projection-grid-fits.md) | The year-by-year grid fits a 1280 px window |  | Accepted · amended by 0288, 0292 |
-| [0288](0288-projection-grid-shows-dscr.md) | The year-by-year grid shows DSCR at 1280 px; the app opens at 1280 × 800 | year-by-year grid | Accepted (owner-delegated, night run 2026-12-20; owner review pending) |
+| [0288](0288-projection-grid-shows-dscr.md) | The year-by-year grid shows DSCR at 1280 px; the app opens at 1280 × 800 | year-by-year grid | Accepted |
 
 ### Records
 
@@ -217,18 +217,18 @@ Areas: [Architecture](#architecture) (3) · [CI](#ci) (6) · [Charts](#charts) (
 
 | ADR | Title | Topic | Status |
 | --- | --- | --- | --- |
-| [0285](0285-real-lens-names-price-base-year.md) | The Real lens names its price base year | Nominal / Real lens | Accepted (owner-delegated, night run 2026-12-20; owner review pending) |
-| [0291](0291-segmented-radio-groups-and-menu-additions.md) | Segmented controls are radio groups; File, View and Help menu items | keyboard and native menu | Accepted (owner-delegated, night run 2026-12-20; owner review pending) |
+| [0285](0285-real-lens-names-price-base-year.md) | The Real lens names its price base year | Nominal / Real lens | Accepted |
+| [0291](0291-segmented-radio-groups-and-menu-additions.md) | Segmented controls are radio groups; File, View and Help menu items | keyboard and native menu | Accepted |
 
 ### UI
 
 | ADR | Title | Topic | Status |
 | --- | --- | --- | --- |
-| [0281](0281-forms-style-round-2026-12.md) | Forms style round, 2026-12 | forms | Accepted (owner-delegated, night run 2026-12-20; owner review pending) |
-| [0283](0283-states-round-2026-12.md) | States round, 2026-12 | startup and empty states | Accepted (owner-delegated, night run 2026-12-20; owner review pending) · amended by 0290 |
-| [0284](0284-calendar-monday-and-compact.md) | The calendar starts on Monday in every language and is compact | date picker | Accepted (owner-delegated, night run 2026-12-20; owner review pending) |
-| [0290](0290-csv-import-preview-current-rule.md) | CSV import preview, confirm and report: the current rule |  | Accepted (owner-delegated, night run 2026-12-20; owner review pending) |
-| [0293](0293-document-language.md) | `<html lang>` follows the UI language | document language | Accepted (owner-delegated, night run 2026-12-20; owner review pending) |
+| [0281](0281-forms-style-round-2026-12.md) | Forms style round, 2026-12 | forms | Accepted |
+| [0283](0283-states-round-2026-12.md) | States round, 2026-12 | startup and empty states | Accepted · amended by 0290 |
+| [0284](0284-calendar-monday-and-compact.md) | The calendar starts on Monday in every language and is compact | date picker | Accepted |
+| [0290](0290-csv-import-preview-current-rule.md) | CSV import preview, confirm and report: the current rule |  | Accepted |
+| [0293](0293-document-language.md) | `<html lang>` follows the UI language | document language | Accepted |
 
 ### Other
 
@@ -430,7 +430,7 @@ Areas: [Architecture](#architecture) (3) · [CI](#ci) (6) · [Charts](#charts) (
 | [0269](0269-requests-travel-with-the-visit.md) | A page's one-shot request travels with the navigation and ends with the visit |  | Accepted |
 | [0270](0270-error-codes-from-rust.md) | Rust sends an error code with its text; TypeScript matches on the code |  | Accepted |
 | [0271](0271-backup-errors-translated-by-code.md) | A backup failure from Rust is shown in the user's language, chosen by its code |  | Accepted |
-| [0287](0287-czech-form-drafts.md) | A form drafts a stored amount or rate in Czech notation |  | Accepted (owner-delegated, night run 2026-12-20; owner review pending) |
+| [0287](0287-czech-form-drafts.md) | A form drafts a stored amount or rate in Czech notation |  | Accepted |
 
 ### Superseded records
 

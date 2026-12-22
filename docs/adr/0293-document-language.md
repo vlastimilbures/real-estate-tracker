@@ -1,6 +1,6 @@
 # 0293. `<html lang>` follows the UI language
 
-- Status: Accepted (owner-delegated, night run 2026-12-20; owner review pending)
+- Status: Accepted
 - Date: 2026-12-21
 - Source: issue #840 (found by the independent review of #838; tracking #744). Decided by
   the orchestrator of the 2026-12-20 night run under the owner's delegation.

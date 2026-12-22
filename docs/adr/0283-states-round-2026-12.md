@@ -1,6 +1,6 @@
 # 0283. States round, 2026-12
 
-- Status: Accepted (owner-delegated, night run 2026-12-20; owner review pending)
+- Status: Accepted
 - Date: 2026-12-21
 - Source: issue #776 (unit U13 of the 2026-12 design review, tracking #744; findings G25,
   G26). Decided by the orchestrator of the 2026-12-20 night run under the owner's delegation.

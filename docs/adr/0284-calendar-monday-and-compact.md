@@ -1,6 +1,6 @@
 # 0284. The calendar starts on Monday in every language and is compact
 
-- Status: Accepted (owner-delegated, night run 2026-12-20; owner review pending)
+- Status: Accepted
 - Date: 2026-12-21
 - Source: issue #781 (2026-12 design review, unit U5, finding G32; tracking #744)
 - Topic: UI: date picker

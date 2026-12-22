@@ -1,6 +1,6 @@
 # 0287. A form drafts a stored amount or rate in Czech notation
 
-- Status: Accepted (owner-delegated, night run 2026-12-20; owner review pending)
+- Status: Accepted
 - Date: 2026-12-20
 - Source: issue #769 (2026-12 design review, unit U10, finding G16; tracking #744)
 - Amends: [0131](0131-lossless-money-draft.md) (the draft's notation; losslessness stays)
