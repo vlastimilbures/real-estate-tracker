@@ -174,15 +174,14 @@ describe("the gate list", () => {
     );
   });
 
-  // #619: with the default worker count the heavy engine tests time out when another
-  // job runs; the hook keeps to two workers, as the full suite does.
-  it("caps the pre-commit hook's vitest workers at 2", () => {
-    const vitest = Object.values(pkg["lint-staged"]).filter((c) =>
-      String(c).startsWith("vitest "),
-    );
-    expect(vitest).toEqual([
-      "vitest related --run --passWithNoTests --maxWorkers=2",
-    ]);
+  // #798 item 4: tests run in `pnpm check` and CI, not on every commit.
+  it("formats and lints staged files on commit, and runs no tests", () => {
+    expect(pkg["lint-staged"]).toEqual({
+      "*.{ts,tsx,js,jsx,mjs,cjs,css,md,json,jsonc,yaml,yml,html}":
+        "prettier --write",
+      "*.{ts,tsx,js,mjs,cjs}": "eslint --max-warnings 0 --no-warn-ignored",
+      "*.css": "stylelint --max-warnings 0",
+    });
   });
 
   // #499: the PR gate fails only on a broken floor; the nightly run lists the floors

@@ -95,10 +95,9 @@ The release (`scripts/release-macos.sh`) runs `pnpm check:release`.
 A change is also done only when the [docs impact checklist](docs/README.md#docs-impact-checklist)
 passes; which document owns what is in the [documentation map](docs/README.md#who-owns-what).
 
-**Git hooks** (husky + lint-staged): on commit, staged files are formatted (`.mjs`, `.cjs`
-and `.html` included), linted (`.mjs` and `.cjs` included, not `.html`; `.css` with
-stylelint) and, for `.ts` / `.tsx` files under `src/`, their related Vitest tests run; on
-push, the full typecheck, `pnpm depcruise`, `pnpm knip`, `pnpm knip:prod` and
+**Git hooks** (husky + lint-staged): on commit, staged files are formatted and linted
+(Prettier, ESLint, stylelint). Tests do not run on commit: run `pnpm check` before you push.
+On push, the full typecheck, `pnpm depcruise`, `pnpm knip`, `pnpm knip:prod` and
 `pnpm adr:check` run. A green CI run is required to merge — do not bypass the hooks. A test
 or script that runs git needs the [git-in-tests](docs/dev/testing.md#git-in-tests) setup.
 
