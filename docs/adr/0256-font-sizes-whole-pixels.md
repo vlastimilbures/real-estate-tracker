@@ -5,6 +5,8 @@
 - Source: #495 (part 4, parked item 1; plan in #495 comment 6974475115, "PR B"); owner
   decision 2026-11-18 (#435 comment 6965976270); the one round-down, owner decision
   2026-11-18 (#569 comment 6982208123); tracking #435
+- Amended by: [0292](0292-type-and-spacing-scale.md) (seven sizes named by role; the near sizes are
+  settled)
 - Related: [0200](0200-dashboard-kpi-strip.md) §4 (the KPI tile's 112 px height cap, the reason for
   the one round-down). No ADR set these sizes. They were raw values until #495's neutral parts (PR #547)
   named them `--fs-11-5`, `--fs-12-5` and `--fs-13-5`, and stylelint has allowed only

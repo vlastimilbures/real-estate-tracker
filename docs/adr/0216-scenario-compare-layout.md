@@ -5,6 +5,8 @@
 - Source: issue #388 (UX/UI review 2026-11, tracking #392); direction approved by the
   owner on 2026-11-15 (the issue's decision); acceptance delegated by the owner for the
   2026-11-15 run (comment on #392)
+- Amended by: [0292](0292-type-and-spacing-scale.md) (§2: the header is in `--ink-soft`, the
+  one secondary ink)
 - Related: [0202](0202-dashboard-hierarchy.md) (the small-multiple plot height),
   [0089](0089-compare-owner-loss.md) (the starting-equity footnote, kept),
   [0097](0097-compare-delta-view.md) (Δ vs Base, unchanged),

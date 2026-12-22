@@ -19,11 +19,13 @@ export default {
     // Colours are tokens (tokens.css); everywhere else uses var(--…) or a keyword.
     "color-no-hex": true,
     // Stacking and type sizes are tokens too (#495): z-index reads a --z-* token and
-    // font-size a --fs-* one; the font shorthand, which would reset the size, only
-    // inherits.
+    // font-size one of the seven type-scale steps (ADR 0292); the font shorthand, which
+    // would reset the size, only inherits.
     "declaration-property-value-allowed-list": {
       "z-index": ["/^var\\(--z-[\\w-]+\\)$/"],
-      "font-size": ["/^var\\(--fs-[\\w-]+\\)$/"],
+      "font-size": [
+        "/^var\\(--fs-(micro|small|table|body|panel|title|figure)\\)$/",
+      ],
       font: ["inherit"],
     },
   },

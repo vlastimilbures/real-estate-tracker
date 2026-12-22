@@ -61,7 +61,7 @@ function LastBackup() {
           ? t.backup.lastBackup(fmtDate(day), agoText(t, ago))
           : t.backup.noBackupYet}
       </p>
-      <p className="text-soft fs-13">{t.backup.offDevice}</p>
+      <p className="text-soft fs-table">{t.backup.offDevice}</p>
     </div>
   );
 }

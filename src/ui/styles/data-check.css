@@ -13,10 +13,10 @@
 }
 /* A count: a chip (shell.css, ADR 0268). */
 .dc-pill {
-  padding: var(--s-2px) var(--s2);
+  padding: var(--s-half) var(--s2);
   background: transparent;
   color: var(--ink-soft);
-  font-size: var(--fs-12);
+  font-size: var(--fs-small);
   font-weight: 500;
   white-space: nowrap;
 }
@@ -33,7 +33,7 @@
   align-items: center;
   gap: var(--s2);
   margin: 0;
-  font-size: var(--fs-13);
+  font-size: var(--fs-table);
   color: var(--ink-soft);
 }
 /* Two blocks side by side on a wide container, stacked on a narrow one. */
@@ -62,7 +62,7 @@
   padding: var(--s2) var(--s3);
   border-bottom: 1px solid var(--hairline);
   font-family: var(--font-text);
-  font-size: var(--fs-12);
+  font-size: var(--fs-small);
   font-weight: 600;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -92,7 +92,7 @@
   border-top: 1px solid var(--hairline);
 }
 .dc-icon {
-  margin-top: var(--s-2px);
+  margin-top: var(--s-half);
 }
 .dc-block.attention .dc-icon {
   color: var(--warn);
@@ -102,7 +102,7 @@
 }
 .dc-problem {
   margin: 0;
-  font-size: var(--fs-13);
+  font-size: var(--fs-table);
 }
 .dc-block.defaults .dc-problem {
   color: var(--ink-soft);
@@ -111,7 +111,7 @@
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-end;
-  gap: var(--s-6px);
+  gap: var(--s1h);
   max-width: 22rem;
 }
 @container (max-width: 679px) {
@@ -128,11 +128,11 @@
 .dc-chip {
   appearance: none;
   min-height: 24px;
-  padding: var(--s-2px) var(--s-6px) var(--s-2px) var(--s-10px);
+  padding: var(--s-half) var(--s1h) var(--s-half) var(--s2);
   background: var(--surface);
   color: var(--ink);
   font: inherit;
-  font-size: var(--fs-13);
+  font-size: var(--fs-table);
   cursor: pointer;
 }
 /* Two classes, so the border beats .chip's (shell.css) whichever stylesheet loads first:

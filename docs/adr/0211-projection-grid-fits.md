@@ -9,7 +9,8 @@
   note line is the screen's context line without the years' span, §5)
 - Amended by: [0288](0288-projection-grid-shows-dscr.md) (every column up to and
   including DSCR in view at 1280 px; Cash to owner only when it differs from Net CF; the
-  app opens at 1280 × 800)
+  app opens at 1280 × 800), [0292](0292-type-and-spacing-scale.md) (§3: 4 px each side of
+  a cell, figures 8 px apart)
 - Related: [0111](0111-table-context-line.md) (the context line above a table),
   [0205](0205-properties-list-fits.md) (the same compact rows on the Properties list)
 

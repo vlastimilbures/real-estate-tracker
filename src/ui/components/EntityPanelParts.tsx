@@ -44,7 +44,7 @@ export function EntityTable<T extends { id: string }>({
         <tbody>
           {rows.length === 0 && (
             <tr>
-              <td className="left text-faint" colSpan={columns.length + 1}>
+              <td className="left text-soft" colSpan={columns.length + 1}>
                 {tr.common.noneYet}
               </td>
             </tr>

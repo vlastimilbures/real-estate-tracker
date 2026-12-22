@@ -15,10 +15,10 @@
 .field {
   display: flex;
   flex-direction: column;
-  gap: var(--s-5px);
+  gap: var(--s1);
 }
 .field > label {
-  font-size: var(--fs-12);
+  font-size: var(--fs-small);
   font-weight: 600;
   color: var(--ink-soft);
 }
@@ -43,7 +43,7 @@
 .field input:not([type="checkbox"]) {
   width: 100%;
   font-family: inherit;
-  font-size: var(--fs-14);
+  font-size: var(--fs-body);
   font-feature-settings: var(--num);
   padding: var(--s2) var(--s3);
   border: 1px solid var(--hairline-strong);
@@ -56,7 +56,7 @@
   appearance: none;
   width: 100%;
   font-family: inherit;
-  font-size: var(--fs-14);
+  font-size: var(--fs-body);
   font-feature-settings: var(--num);
   padding: var(--s2) var(--s3);
   padding-right: 32px;
@@ -82,7 +82,7 @@
 .field textarea {
   width: 100%;
   font-family: inherit;
-  font-size: var(--fs-14);
+  font-size: var(--fs-body);
   font-feature-settings: var(--num);
   padding: var(--s2) var(--s3);
   border: 1px solid var(--hairline-strong);
@@ -126,7 +126,7 @@
   border: none;
   border-radius: var(--r-sm);
   background: transparent;
-  color: var(--ink-faint);
+  color: var(--ink-soft);
   cursor: pointer;
 }
 .date-trigger:hover {
@@ -162,7 +162,7 @@
   --rdp-day_button-width: 32px;
   --rdp-day_button-height: 32px;
   margin: 0;
-  font-size: var(--fs-13);
+  font-size: var(--fs-table);
   color: var(--ink);
 }
 .date-popover .rdp-caption_label,
@@ -194,8 +194,8 @@
 .field .suffix {
   position: absolute;
   right: var(--s3);
-  font-size: var(--fs-12);
-  color: var(--ink-faint);
+  font-size: var(--fs-small);
+  color: var(--ink-soft);
   pointer-events: none;
 }
 .field input:not([type="checkbox"]):focus,
@@ -209,12 +209,12 @@
   border-color: var(--negative);
 }
 .field .err {
-  font-size: var(--fs-12);
+  font-size: var(--fs-small);
   color: var(--negative);
 }
 .field .help {
-  font-size: var(--fs-12);
-  color: var(--ink-faint);
+  font-size: var(--fs-small);
+  color: var(--ink-soft);
 }
 
 /* ============ Form layout: wide rows, event rows, save row, error summary ============ */
@@ -242,7 +242,7 @@
 }
 .form-group > legend {
   padding: 0 var(--s2) 0 0;
-  font-size: var(--fs-13);
+  font-size: var(--fs-table);
   font-weight: 600;
   color: var(--ink);
 }
@@ -258,12 +258,12 @@
 }
 .event-rows > .help {
   margin: 0;
-  font-size: var(--fs-12);
-  color: var(--ink-faint);
+  font-size: var(--fs-small);
+  color: var(--ink-soft);
 }
 .event-rows .err {
   margin: 0;
-  font-size: var(--fs-12);
+  font-size: var(--fs-small);
   color: var(--negative);
 }
 .event-row {
@@ -338,24 +338,24 @@
 }
 .event-row.lead .lead-date .value {
   padding: var(--s2) 0;
-  font-size: var(--fs-14);
+  font-size: var(--fs-body);
   font-feature-settings: var(--num);
   color: var(--ink-soft);
 }
 .event-row.lead .lead-date .label {
-  font-size: var(--fs-12);
+  font-size: var(--fs-small);
   font-weight: 600;
   color: var(--ink-soft);
 }
 .event-row > .note {
   flex-basis: 100%;
   margin: 0;
-  font-size: var(--fs-12);
+  font-size: var(--fs-small);
   color: var(--warn);
 }
 .event-rows > .total {
   margin: 0;
-  font-size: var(--fs-13);
+  font-size: var(--fs-table);
   font-weight: 600;
   font-feature-settings: var(--num);
   color: var(--ink);
@@ -371,7 +371,7 @@
 .form-actions .form-state {
   margin-right: auto;
   align-self: center;
-  font-size: var(--fs-12);
+  font-size: var(--fs-small);
   color: var(--ink-soft);
 }
 
@@ -405,7 +405,7 @@
   border: 1px solid var(--negative);
   border-radius: var(--r-sm);
   background: var(--negative-wash);
-  font-size: var(--fs-13);
+  font-size: var(--fs-table);
 }
 
 .error-summary:focus-visible {
@@ -443,7 +443,7 @@
 }
 
 .loan-type-label {
-  font-size: var(--fs-12);
+  font-size: var(--fs-small);
   font-weight: 500;
   color: var(--ink-soft);
 }
@@ -470,12 +470,12 @@
   padding: var(--s3) var(--s4);
   border-radius: var(--r-sm);
   background: var(--accent-wash);
-  font-size: var(--fs-13);
+  font-size: var(--fs-table);
 }
 
 .record-form .form-hint {
   margin: var(--s2) 0 0;
-  font-size: var(--fs-12);
+  font-size: var(--fs-small);
   color: var(--ink-soft);
 }
 
@@ -496,7 +496,7 @@
   display: flex;
   align-items: center;
   gap: var(--s4);
-  padding-top: var(--s-2px);
+  padding-top: var(--s-half);
 }
 .checkbox-label {
   display: flex;

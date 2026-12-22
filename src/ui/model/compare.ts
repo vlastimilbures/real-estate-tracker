@@ -43,7 +43,7 @@ export interface CompareKpiRow {
   note?: (r: CompareResult) => string | undefined;
   /** The cell points to the rebased-returns footnote (ADR 0089). */
   mark?: (r: CompareResult) => boolean;
-  /** The Δ cell prints the formatted zero, so it reads faint (ADR 0282 §6). */
+  /** The Δ cell prints the formatted zero, so it reads secondary (ADR 0282 §6). */
   zero?: (r: CompareResult) => boolean;
 }
 

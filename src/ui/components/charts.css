@@ -30,10 +30,10 @@
   padding: 0 0 var(--s2);
 }
 .charts-head h2 {
-  font-size: var(--fs-15);
+  font-size: var(--fs-panel);
 }
 .charts-head .hint {
-  font-size: var(--fs-12);
+  font-size: var(--fs-small);
   color: var(--ink-soft);
 }
 @container (max-width: 639px) {
@@ -70,14 +70,14 @@
   padding: var(--s4) var(--s4) var(--s2);
 }
 .chart-card .chart-title {
-  font-size: var(--fs-13);
+  font-size: var(--fs-table);
   font-weight: 600;
   color: var(--ink);
-  margin-bottom: var(--s-2px);
+  margin-bottom: var(--s-half);
 }
 .chart-card .chart-sub {
-  font-size: var(--fs-11);
-  color: var(--ink-faint);
+  font-size: var(--fs-micro);
+  color: var(--ink-soft);
   margin-bottom: var(--s3);
 }
 
@@ -99,7 +99,7 @@
 table.chart-table tbody th {
   text-align: left;
   font-weight: 400;
-  padding: var(--s-10px) var(--s3);
+  padding: var(--s2) var(--s3);
   border-bottom: 1px solid var(--hairline);
   white-space: nowrap;
 }
@@ -113,14 +113,14 @@ table.chart-table tbody th.sticky-col {
   display: flex;
   gap: var(--s4);
   flex-wrap: wrap;
-  font-size: var(--fs-12);
+  font-size: var(--fs-small);
   color: var(--ink-soft);
   margin-top: var(--s2);
 }
 .legend span {
   display: inline-flex;
   align-items: center;
-  gap: var(--s-6px);
+  gap: var(--s1h);
   min-width: 0;
   overflow-wrap: anywhere;
 }
@@ -133,7 +133,7 @@ table.chart-table tbody th.sticky-col {
    targets the label's own class (the old descendant rule matched nothing). The colour is
    the axes' `tick` prop in charts.tsx: Recharts 3.11 sets it as an inline style. */
 .recharts-cartesian-axis-tick-value {
-  font-size: var(--fs-11);
+  font-size: var(--fs-micro);
 }
 .chart-tooltip {
   background: var(--surface);
@@ -141,7 +141,7 @@ table.chart-table tbody th.sticky-col {
   border-radius: var(--r-sm);
   box-shadow: var(--shadow-pop);
   padding: var(--s2) var(--s3);
-  font-size: var(--fs-12);
+  font-size: var(--fs-small);
 }
 .chart-tooltip .tt-year {
   font-weight: 600;
@@ -156,7 +156,7 @@ table.chart-table tbody th.sticky-col {
 .chart-tooltip .tt-label {
   display: inline-flex;
   align-items: center;
-  gap: var(--s-6px);
+  gap: var(--s1h);
 }
 .chart-tooltip .tt-total {
   margin-top: var(--s1);
@@ -173,5 +173,5 @@ table.chart-table tbody th.sticky-col {
 
 /* The as-of marker's year label (ADR 0286), the tick labels' size. */
 .asof-marker-label {
-  font-size: var(--fs-11);
+  font-size: var(--fs-micro);
 }

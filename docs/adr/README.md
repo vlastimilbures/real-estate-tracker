@@ -97,7 +97,7 @@ part of it and the ADRs that amend it.
 
 <!-- prettier-ignore-start -->
 
-Areas: [CI](#ci) (2) · [Charts](#charts) (2) · [Data check](#data-check) (10) · [Engine](#engine) (1) · [Health marker](#health-marker) (2) · [Layout](#layout) (12) · [Loans](#loans) (6) · [Logging](#logging) (2) · [Process](#process) (4) · [Projections](#projections) (2) · [Records](#records) (1) · [Shell](#shell) (2) · [UI](#ui) (5) · [Other](#other) (204) · [Superseded records](#superseded-records) (17)
+Areas: [CI](#ci) (2) · [Charts](#charts) (2) · [Data check](#data-check) (10) · [Engine](#engine) (1) · [Health marker](#health-marker) (2) · [Layout](#layout) (15) · [Loans](#loans) (6) · [Logging](#logging) (2) · [Process](#process) (4) · [Projections](#projections) (2) · [Records](#records) (1) · [Shell](#shell) (2) · [UI](#ui) (5) · [Other](#other) (202) · [Superseded records](#superseded-records) (17)
 
 ### CI
 
@@ -149,14 +149,17 @@ Areas: [CI](#ci) (2) · [Charts](#charts) (2) · [Data check](#data-check) (10) 
 | [0158](0158-layouts-hold-in-czech-and-russian.md) | Layouts hold in Czech and Russian at the minimum window |  | Accepted · partly superseded by 0274 · amended by 0189, 0205 |
 | [0198](0198-asof-hint-own-row.md) | As-of hint: its own row of the filter bar |  | Accepted · amended by 0218, 0282 |
 | [0203](0203-one-disclosure.md) | One disclosure: a quiet chevron button |  | Accepted · partly superseded by 0274 |
-| [0205](0205-properties-list-fits.md) | Properties list: plain figures, a health marker and a totals row |  | Accepted · amended by 0282, 0289 |
+| [0205](0205-properties-list-fits.md) | Properties list: plain figures, a health marker and a totals row |  | Accepted · amended by 0282, 0289, 0292 |
 | [0215](0215-property-detail-top.md) | Property detail: a breadcrumb and the Dashboard's tile strip |  | Accepted · partly superseded by 0274 · amended by 0222 |
-| [0222](0222-kpi-band.md) | KPI band: one surface, captioned groups |  | Accepted · amended by 0282 |
+| [0216](0216-scenario-compare-layout.md) | Scenarios: three charts in a row, a flush key-figures table |  | Accepted · amended by 0292 |
+| [0222](0222-kpi-band.md) | KPI band: one surface, captioned groups |  | Accepted · amended by 0282, 0292 |
 | [0223](0223-data-check-blocks.md) | Data check: counts in the head, two blocks of rows, last on both pages |  | Accepted · partly superseded by 0274, 0275 |
 | [0224](0224-loan-outlook-figure-row.md) | Loan outlook: after the charts, as a figure row |  | Accepted · partly superseded by 0274 |
 | [0225](0225-sweep-round-2.md) | Round-2 sweep: the Guide's nav in narrow windows, import error tables named |  | Accepted · partly superseded by 0274 |
+| [0256](0256-font-sizes-whole-pixels.md) | Font sizes are whole pixels: half sizes round up |  | Accepted · amended by 0292 |
 | [0274](0274-sections-current-rule.md) | Section navigation and the collapsed amortization schedule: the current rule | section navigation | Accepted · amended by 0278, 0282 |
-| [0282](0282-pages-style-round-2026-12.md) | Pages style round, 2026-12 | pages style round | Accepted (owner-delegated, night run 2026-12-20; owner review pending) |
+| [0282](0282-pages-style-round-2026-12.md) | Pages style round, 2026-12 | pages style round | Accepted (owner-delegated, night run 2026-12-20; owner review pending) · amended by 0292 |
+| [0292](0292-type-and-spacing-scale.md) | A type scale, a spacing scale and one secondary ink | type and spacing scale | Accepted (owner-delegated, night run 2026-12-20; owner review pending) |
 
 ### Loans
 
@@ -189,7 +192,7 @@ Areas: [CI](#ci) (2) · [Charts](#charts) (2) · [Data check](#data-check) (10) 
 
 | ADR | Title | Topic | Status |
 | --- | --- | --- | --- |
-| [0211](0211-projection-grid-fits.md) | The year-by-year grid fits a 1280 px window |  | Accepted · amended by 0288 |
+| [0211](0211-projection-grid-fits.md) | The year-by-year grid fits a 1280 px window |  | Accepted · amended by 0288, 0292 |
 | [0288](0288-projection-grid-shows-dscr.md) | The year-by-year grid shows DSCR at 1280 px; the app opens at 1280 × 800 | year-by-year grid | Accepted (owner-delegated, night run 2026-12-20; owner review pending) |
 
 ### Records
@@ -376,7 +379,6 @@ Areas: [CI](#ci) (2) · [Charts](#charts) (2) · [Data check](#data-check) (10) 
 | [0210](0210-chart-reset-markers.md) | Fixation ends marked on the 30-year value chart |  | Accepted |
 | [0212](0212-import-file-rows.md) | Import: one list of file types |  | Accepted · amended by 0225 |
 | [0214](0214-panel-help-text.md) | Panel headers hold context; explanations become help text |  | Accepted · amended by 0217 |
-| [0216](0216-scenario-compare-layout.md) | Scenarios: three charts in a row, a flush key-figures table |  | Accepted |
 | [0217](0217-info-tip.md) | Definitions behind an info icon; instructions stay visible |  | Accepted · amended by 0220 |
 | [0219](0219-left-bar-groups.md) | Left bar: the pages on top, the tools above the footer |  | Accepted |
 | [0220](0220-scenarios-one-panel.md) | Scenarios: the presets fold into the Scenarios panel |  | Accepted |
@@ -407,7 +409,6 @@ Areas: [CI](#ci) (2) · [Charts](#charts) (2) · [Data check](#data-check) (10) 
 | [0253](0253-row-actions-disabled-while-writing.md) | Row actions are disabled while a write runs |  | Accepted |
 | [0254](0254-unknown-property-reported-once.md) | An unknown property is reported once, by the import plan |  | Accepted |
 | [0255](0255-name-refused-queued-writes.md) | The read-back error screen names the queued writes it refused |  | Accepted |
-| [0256](0256-font-sizes-whole-pixels.md) | Font sizes are whole pixels: half sizes round up |  | Accepted |
 | [0257](0257-shock-years-merged-rows-range-checked.md) | Shock years and merged CSV rows are range-checked at the write |  | Accepted · amended by 0259 |
 | [0258](0258-leftover-block-hint.md) | The invalid-data notice points to a leftover mortgage block |  | Accepted |
 | [0259](0259-one-range-message.md) | One range message for forms, CSV import and restore |  | Accepted |

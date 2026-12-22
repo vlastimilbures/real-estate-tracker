@@ -2,11 +2,11 @@
 .badge {
   display: inline-flex;
   align-items: center;
-  gap: var(--s-5px);
-  font-size: var(--fs-11);
+  gap: var(--s1);
+  font-size: var(--fs-micro);
   font-weight: 600;
   letter-spacing: 0.02em;
-  padding: var(--s-2px) var(--s2);
+  padding: var(--s-half) var(--s2);
   border-radius: var(--r-pill);
   border: 1px solid transparent;
 }
@@ -33,7 +33,7 @@
 .health-marker {
   display: inline-flex;
   align-items: center;
-  gap: var(--s-5px);
+  gap: var(--s1);
   white-space: nowrap;
   vertical-align: baseline;
 }
@@ -64,7 +64,7 @@
   align-items: center;
   justify-content: center;
   gap: var(--s2);
-  font-size: var(--fs-13);
+  font-size: var(--fs-table);
   font-weight: 600;
   padding: var(--s2) var(--s4);
   border-radius: var(--r-sm);
@@ -121,7 +121,7 @@
 }
 .btn.sm {
   padding: 3px var(--s3);
-  font-size: var(--fs-12);
+  font-size: var(--fs-small);
 }
 /* Leading icons sit flush with the label; never shrink under tight table cells. */
 .btn svg {
@@ -134,10 +134,10 @@
   border: 1px solid var(--hairline);
   background: var(--paper-2);
   cursor: pointer;
-  font-size: var(--fs-12);
+  font-size: var(--fs-small);
   font-weight: 600;
   color: var(--ink-soft);
-  padding: var(--s-5px) var(--s-14px);
+  padding: var(--s1) var(--s3);
   border-radius: var(--r-pill);
   transition:
     background 0.15s,
@@ -165,7 +165,7 @@
   background: var(--paper-2);
   border: 1px solid var(--hairline);
   border-radius: var(--r-pill);
-  padding: var(--s-2px);
+  padding: var(--s-half);
   flex-wrap: nowrap;
   overflow: hidden;
 }
@@ -174,10 +174,10 @@
   border: none;
   background: none;
   cursor: pointer;
-  font-size: var(--fs-12);
+  font-size: var(--fs-small);
   font-weight: 600;
   color: var(--ink-soft);
-  padding: var(--s1) var(--s-14px);
+  padding: var(--s1) var(--s3);
   border-radius: var(--r-pill);
   transition:
     background 0.15s,
@@ -204,7 +204,6 @@
 /* PropertySelect single-mode uses .pill inside .segmented */
 .segmented .pill {
   border: none;
-  padding: var(--s1) var(--s-14px);
   /* A long property name is cut with an ellipsis; its title shows it (ADR 0242 §3). */
   max-width: clamp(6rem, 14vw, 14rem);
   overflow: hidden;
@@ -257,7 +256,7 @@
   width: calc(100% - var(--s4));
   margin: var(--s2) var(--s2) var(--s2);
   padding: var(--s1) var(--s2);
-  font-size: var(--fs-12);
+  font-size: var(--fs-small);
   border: 1px solid var(--hairline);
   border-radius: 4px;
   background: var(--paper-2);
@@ -268,8 +267,8 @@
   display: flex;
   align-items: center;
   gap: var(--s2);
-  padding: var(--s-6px) var(--s3);
-  font-size: var(--fs-13);
+  padding: var(--s1h) var(--s3);
+  font-size: var(--fs-table);
   font-weight: 500;
   color: var(--ink-soft);
   cursor: pointer;
@@ -303,14 +302,14 @@
   gap: var(--s2);
 }
 .asof-label {
-  font-size: var(--fs-12);
+  font-size: var(--fs-small);
   font-weight: 600;
   color: var(--ink-soft);
 }
 .asof .date-input input {
   width: 132px;
-  padding: var(--s-5px) 32px var(--s-5px) var(--s-10px);
-  font-size: var(--fs-12);
+  padding: var(--s1) 32px var(--s1) var(--s2);
+  font-size: var(--fs-small);
   font-weight: 600;
   font-family: inherit;
   color: var(--ink);
@@ -332,7 +331,7 @@
 }
 /* How the as-of date maps to what the page shows (ADR 0088). */
 .asof-hint {
-  font-size: var(--fs-11);
+  font-size: var(--fs-micro);
   color: var(--ink-soft);
 }
 /* The filter bar's own row under the picker, as wide as the bar (ADR 0198): the hint
