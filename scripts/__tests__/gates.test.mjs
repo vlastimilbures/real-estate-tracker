@@ -146,7 +146,6 @@ describe("the gate list", () => {
       "typecheck",
       "lint",
       "depcruise",
-      "size-baseline",
       "knip",
       "knip-prod",
       "adr",

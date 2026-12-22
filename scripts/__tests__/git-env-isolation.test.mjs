@@ -34,11 +34,6 @@ const GIT_SUITES = [
   "scripts/__tests__/comment-refs.test.mjs",
   "scripts/__tests__/menu-paths.test.mjs",
 ];
-// Tests that import a script that runs git but call only its pure functions: no git runs.
-const PURE_IMPORTS = {
-  "scripts/__tests__/size-baseline.test.mjs":
-    "check-size-baseline's pure functions; its git runs only from main()",
-};
 
 const tmp = mkdtempSync(join(tmpdir(), "git-env-isolation-"));
 afterAll(() => rmSync(tmp, { recursive: true, force: true }));
@@ -155,9 +150,7 @@ describe("the list of suites that run git", () => {
       const text = read(f);
       return GIT_CALL.test(text) || startsScript.test(text);
     });
-    expect(runsGit.sort()).toEqual(
-      [...GIT_SUITES, ...Object.keys(PURE_IMPORTS)].sort(),
-    );
+    expect(runsGit.sort()).toEqual([...GIT_SUITES].sort());
   });
 
   it.each(GIT_SUITES)("%s imports cleanGitEnv", (suite) => {

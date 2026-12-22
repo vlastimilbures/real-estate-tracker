@@ -68,12 +68,6 @@ export const GATES = [
     where: "check",
   },
   {
-    id: "size-baseline",
-    run: "pnpm lint:size:baseline-check",
-    what: "the function-size baseline never grows against origin/main",
-    where: "check",
-  },
-  {
     id: "knip",
     run: "pnpm knip",
     what: "no unused files, exports or dependencies",

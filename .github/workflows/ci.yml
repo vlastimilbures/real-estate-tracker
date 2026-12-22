@@ -51,13 +51,6 @@ jobs:
       - name: Architecture rules
         run: pnpm depcruise
 
-      # The function-size baseline may only shrink (#456).
-      - name: Baseline never grows
-        if: github.event_name == 'pull_request'
-        run: |
-          git fetch --no-tags --depth=1 origin "$GITHUB_BASE_REF"
-          pnpm lint:size:baseline-check
-
       - name: Dead code
         run: pnpm knip
 

@@ -348,8 +348,7 @@ export default tseslint.config(
       ],
     },
   },
-  // Function length and complexity across src (#456); today's offenders are baselined
-  // (function-size-baseline.json, eslint-suppressions.json). Before the engine block.
+  // Function length and complexity across src (#456). Before the engine block.
   ...sizeLimitBlocks,
   {
     files: ["src/engine/**/*.ts"],

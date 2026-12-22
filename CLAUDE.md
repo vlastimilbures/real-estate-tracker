@@ -72,8 +72,8 @@ baseline (ADR 0081, 0174).
 - Enforced by tooling: `pnpm depcruise` (layer rules, no runtime cycles; there is no
   known-violations baseline, so every violation fails) and ESLint engine-purity rules.
 - Function length and complexity are capped across `src` (components 150/15, other 80/12,
-  engine 60/10); today's offenders sit in `function-size-baseline.json`, which `pnpm lint`
-  checks and which may only shrink (CONTRIBUTING.md "Function size and complexity").
+  engine 60/10) by ESLint. There is no baseline: `pnpm lint` fails on any function over its
+  limit (CONTRIBUTING.md "Function size and complexity").
 
 ## 5. Money & numeric rules (hard)
 

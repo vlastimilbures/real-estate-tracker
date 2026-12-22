@@ -46,7 +46,6 @@ test on a macOS runner, because the Linux run skips it.
 | `pnpm typecheck`                                                                 | TypeScript strict: the app, the strict config, ux-capture and the Node config                         |
 | `pnpm lint`                                                                      | ESLint with zero warnings (engine purity, function sizes); comment references; stylesheets (lint:css) |
 | `pnpm depcruise`                                                                 | layer rules, no runtime cycles; every violation fails (ADR 0294)                                      |
-| `pnpm lint:size:baseline-check`                                                  | the function-size baseline never grows against origin/main                                            |
 | `pnpm knip`                                                                      | no unused files, exports or dependencies                                                              |
 | `pnpm knip:prod`                                                                 | the shipped app only: an export only tests use is dead                                                |
 | `pnpm adr:check`                                                                 | the ADR index is current, Amends / Supersedes links paired                                            |
@@ -102,8 +101,8 @@ or script that runs git needs the [git-in-tests](docs/dev/testing.md#git-in-test
 
 How the test suites work (coverage floors, test refactors, the test clock, property,
 mutation, performance, accessibility, E2E and Rust tests) is in [testing](docs/dev/testing.md);
-the lint and baseline tooling (stylesheets, comment references, layer map, function-size
-baseline) is in [tooling](docs/dev/tooling.md).
+the lint tooling (stylesheets, comment references, layer map) is in
+[tooling](docs/dev/tooling.md).
 
 ### Function size and complexity
 
@@ -117,12 +116,9 @@ blank lines and comments not counted) and `complexity`. The limits live in
 | Other code (`src/**/*.ts`)    | 80    | 12         |
 | Engine (`src/engine/**/*.ts`) | 60    | 10         |
 
-Functions over a limit when the rules arrived are baselined in `function-size-baseline.json`
-(and `eslint-suppressions.json`). `pnpm lint` fails when a function is new over a limit, a
-listed one grew, or one shrank or is gone; for the last two, run `pnpm lint:size --update`,
-which only lowers or removes entries. Never add to either file to get a change through: split the function. How
-the baseline works (bags, moves and renames, the base-branch check):
-[the function-size baseline](docs/dev/tooling.md#the-function-size-baseline).
+No function is over its limit, and there is no baseline. If a function has a real reason to
+be longer, split it anyway; an `eslint-disable-next-line` for these two rules needs the
+maintainer's approval in the pull request.
 
 ## Engine and parity
 

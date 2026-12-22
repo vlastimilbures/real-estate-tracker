@@ -1,8 +1,8 @@
 # Testing
 
 How the test suites are set up and the rules they follow. The gates that run them are in
-[CONTRIBUTING.md](../../CONTRIBUTING.md#checks); the tooling behind `pnpm lint` and the
-baselines is in [tooling.md](tooling.md).
+[CONTRIBUTING.md](../../CONTRIBUTING.md#checks); the tooling behind `pnpm lint` is in
+[tooling.md](tooling.md).
 
 ## Never skip or weaken a test
 
@@ -19,9 +19,7 @@ the real repository (once: `core.bare=true` and a stray branch `pr`). A test tha
 git, or a script that runs git, does so with `scripts/__tests__/support/cleanGitEnv.mjs`;
 `git-env-isolation.test.mjs` runs those suites against a sentinel repository and fails when
 a test file under `scripts/`, `ux-capture/` or `src/` does either without being listed. So
-`pnpm check` is guarded inside `git rebase --exec`, but prefer
-`env -u GIT_DIR -u GIT_WORK_TREE -u GIT_INDEX_FILE pnpm check` there: the gates themselves
-(the function-size baseline check) still read the repository git points them at.
+`pnpm check` is safe inside `git rebase --exec`.
 
 ## Coverage floors
 
