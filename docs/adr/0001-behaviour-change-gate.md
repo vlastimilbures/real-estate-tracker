@@ -5,7 +5,8 @@
 - Source IDs: D-01
 - Amended by: [0152](0152-wording-log-and-generated-index.md) (a copy-only change is recorded in
   the wording log, not an ADR), [0272](0272-current-rule-likelihood-ui-rounds.md) (a round of
-  layout or styling adjustments shares one ADR)
+  layout or styling adjustments shares one ADR), [0298](0298-when-a-change-needs-an-adr.md)
+  (what counts as a refactor; which test an ADR gets)
 
 ## Context
 

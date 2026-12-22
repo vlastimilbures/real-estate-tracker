@@ -11,6 +11,8 @@
 - Amends: [0001](0001-behaviour-change-gate.md) (a round of layout or styling adjustments
   shares one ADR), [0152](0152-wording-log-and-generated-index.md) (the template and the
   generated index gain Topic, Trigger and Likelihood)
+- Amended by: [0298](0298-when-a-change-needs-an-adr.md) (§3: a pixel-level adjustment has no
+  record of its own)
 - Topic: Process: decision records
 - Trigger: n/a (process record)
 - Likelihood: n/a (adds no handling)

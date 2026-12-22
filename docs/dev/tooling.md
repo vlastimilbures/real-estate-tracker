@@ -16,6 +16,11 @@ one to silence a dead class. Text in comments does not count as a use. The `--rd
 properties are exempt from "used": we only set them, and react-day-picker's own stylesheet
 reads them. A needed `!important` gets a `stylelint-disable-next-line … -- reason` comment.
 
+## Comments
+
+A comment states today's rule and why it holds. It does not say what the code replaced or
+which change moved it: that history is in git and in the ADR.
+
 ## Comment references
 
 `pnpm lint` runs `scripts/check-comment-refs.mjs`. A comment in the app's source
