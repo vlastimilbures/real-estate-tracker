@@ -35,6 +35,9 @@ The budgets of ADR 0066 stay: cold start is at most 2 s.
 
 ## Consequences
 
-- The startup bundle grows by two dictionaries.
+- The startup bundle grows by two dictionaries: for an English user from 957 kB (293 kB gzip)
+  to 1,139 kB (347 kB gzip). That is above the 288.5 kB gzip accepted in ADR 0066 (D-67 item
+  2), which says to revisit the bundle only if cold start misses 2 s; the same test applies
+  here.
 - A language switch looks the same, without a wait. No text, figure, stored data or export
   changes.
