@@ -4,9 +4,7 @@
 // (scripts/engine-layers.cjs): ESLint also lints the engine tests and bans a direct
 // decimal.js import; this file bans every npm package but decimal.js.
 //
-// .dependency-cruiser-known-violations.json is empty (ADR 0072). A new violation
-// fails CI; `pnpm depcruise:baseline-check` fails a PR whose baseline grows. Never grow it
-// to get a PR green.
+// There is no known-violations baseline: every violation fails (ADR 0294).
 
 const { depcruiseTo } = require("./scripts/engine-layers.cjs");
 

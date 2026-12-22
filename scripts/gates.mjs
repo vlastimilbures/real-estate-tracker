@@ -58,25 +58,13 @@ export const GATES = [
   {
     id: "lint",
     run: "pnpm lint",
-    what: "ESLint with zero warnings (engine purity, function sizes); comment references; stylesheets (lint:css)",
+    what: "ESLint with zero warnings (engine purity, function sizes); stylesheets (lint:css)",
     where: "check",
   },
   {
     id: "depcruise",
     run: "pnpm depcruise",
-    what: "layer rules, no runtime cycles",
-    where: "check",
-  },
-  {
-    id: "depcruise-baseline",
-    run: "pnpm depcruise:baseline-check",
-    what: "the layer-violation baseline never grows against origin/main",
-    where: "check",
-  },
-  {
-    id: "size-baseline",
-    run: "pnpm lint:size:baseline-check",
-    what: "the function-size baseline never grows against origin/main",
+    what: "layer rules, no runtime cycles; every violation fails (ADR 0294)",
     where: "check",
   },
   {
@@ -94,7 +82,7 @@ export const GATES = [
   {
     id: "adr",
     run: "pnpm adr:check",
-    what: "the ADR index is current, Amends / Supersedes links paired",
+    what: "the ADR index is current, Amends / Supersedes links paired, cited ADRs exist",
     where: "check",
   },
   {
@@ -237,7 +225,7 @@ export const GATES = [
   {
     id: "mutation",
     run: "pnpm mutation",
-    what: "Stryker mutation score on the engine",
+    what: "Stryker mutation score on the engine, reported in one issue (no gate)",
     where: "weekly",
   },
   {

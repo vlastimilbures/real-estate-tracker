@@ -38,7 +38,7 @@ The [table below](#who-owns-what) says what each document covers.
 | [Review records](reviews/)                                 | Past reviews (append-only history)                                   |
 | [CONTRIBUTING](../CONTRIBUTING.md)                         | Setup, checks, commit style, decision summary                        |
 | [Testing](dev/testing.md)                                  | How the test suites work: coverage, audits, clock, nightly, mutation |
-| [Tooling](dev/tooling.md)                                  | Lint, changelog and baseline tooling behind the checks               |
+| [Tooling](dev/tooling.md)                                  | Lint and changelog tooling behind the checks                         |
 | [Architecture](architecture.md)                            | How the app works end to end: layers, startup, write path, errors    |
 | [Release guide](release.md)                                | Releasing, signing, Gatekeeper, security posture                     |
 | [SECURITY](../SECURITY.md)                                 | Vulnerability reporting                                              |

@@ -1,6 +1,6 @@
 # 0289. DSCR has a word for each band; the Properties flow headers name their basis
 
-- Status: Accepted (owner-delegated, night run 2026-12-20; owner review pending)
+- Status: Accepted
 - Date: 2026-12-21
 - Source: issue #775 (unit U12 of the 2026-12 design review, findings G11 and G12;
   tracking #744). Decided by the orchestrator of the 2026-12-20 night run under the

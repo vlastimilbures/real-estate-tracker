@@ -97,21 +97,33 @@ part of it and the ADRs that amend it.
 
 <!-- prettier-ignore-start -->
 
-Areas: [CI](#ci) (2) · [Charts](#charts) (2) · [Data check](#data-check) (10) · [Engine](#engine) (1) · [Health marker](#health-marker) (2) · [Layout](#layout) (15) · [Loans](#loans) (6) · [Logging](#logging) (2) · [Process](#process) (4) · [Projections](#projections) (2) · [Records](#records) (1) · [Shell](#shell) (2) · [UI](#ui) (5) · [Other](#other) (202) · [Superseded records](#superseded-records) (17)
+Areas: [Architecture](#architecture) (3) · [CI](#ci) (6) · [Charts](#charts) (2) · [Data check](#data-check) (10) · [Engine](#engine) (1) · [Health marker](#health-marker) (2) · [Layout](#layout) (15) · [Loans](#loans) (6) · [Logging](#logging) (2) · [Process](#process) (4) · [Projections](#projections) (2) · [Records](#records) (1) · [Shell](#shell) (2) · [UI](#ui) (5) · [Other](#other) (197) · [Superseded records](#superseded-records) (17)
+
+### Architecture
+
+| ADR | Title | Topic | Status |
+| --- | --- | --- | --- |
+| [0072](0072-layer-map-platform-and-type-edges.md) | Layer map: platform layer, state facades, type-only edges, baseline check |  | Accepted · amended by 0171, 0244, 0294 |
+| [0171](0171-layer-map-corrections.md) | Layer map corrections: import uses the engine, i18n takes engine types only |  | Accepted · amended by 0244, 0294 |
+| [0294](0294-no-layer-violation-baseline.md) | No layer-violation baseline: every violation fails | layer rules | Accepted |
 
 ### CI
 
 | ADR | Title | Topic | Status |
 | --- | --- | --- | --- |
+| [0068](0068-no-branch-protection.md) | No server-side branch protection |  | Accepted · partly superseded by 0151 · amended by 0081, 0299 |
 | [0083](0083-coverage-rebaseline-vitest-4.md) | Coverage floors re-baselined for Vitest 4 |  | Accepted · amended by 0276 |
+| [0239](0239-sharded-nightly-mutation.md) | Sharded nightly mutation testing, gated on the combined score |  | Accepted · amended by 0249, 0299 |
+| [0249](0249-weekly-mutation-required-checks.md) | Weekly mutation testing; required checks renamed and Changelog required |  | Accepted · amended by 0299 |
 | [0276](0276-coverage-floors-raised-nightly.md) | Coverage floors: a PR fails only on a broken floor; the nightly run lists the raises | coverage floors | Accepted |
+| [0299](0299-mutation-run-reports.md) | Weekly mutation testing reports and does not gate | mutation testing | Accepted |
 
 ### Charts
 
 | ADR | Title | Topic | Status |
 | --- | --- | --- | --- |
-| [0280](0280-charts-style-round-2026-12.md) | Charts style round, 2026-12 | axes and style | Accepted (owner-delegated, night run 2026-12-20; owner review pending) |
-| [0286](0286-asof-marker-on-charts.md) | The As-of year is marked on the projection charts | as-of marker | Accepted (owner-delegated, night run 2026-12-20; owner review pending) |
+| [0280](0280-charts-style-round-2026-12.md) | Charts style round, 2026-12 | axes and style | Accepted |
+| [0286](0286-asof-marker-on-charts.md) | The As-of year is marked on the projection charts | as-of marker | Accepted |
 
 ### Data check
 
@@ -132,14 +144,14 @@ Areas: [CI](#ci) (2) · [Charts](#charts) (2) · [Data check](#data-check) (10) 
 
 | ADR | Title | Topic | Status |
 | --- | --- | --- | --- |
-| [0279](0279-year-rate-needs-a-payment.md) | A projection year's rate needs a month with a payment | projection-year rate | Accepted (owner-delegated, night run 2026-12-20; owner review pending) |
+| [0279](0279-year-rate-needs-a-payment.md) | A projection year's rate needs a month with a payment | projection-year rate | Accepted |
 
 ### Health marker
 
 | ADR | Title | Topic | Status |
 | --- | --- | --- | --- |
 | [0195](0195-health-marker.md) | Health marker: colour and shape after the figure instead of a pill |  | Accepted · amended by 0200, 0215, 0289 |
-| [0289](0289-dscr-thin-cover-and-flow-basis-headers.md) | DSCR has a word for each band; the Properties flow headers name their basis | DSCR words | Accepted (owner-delegated, night run 2026-12-20; owner review pending) |
+| [0289](0289-dscr-thin-cover-and-flow-basis-headers.md) | DSCR has a word for each band; the Properties flow headers name their basis | DSCR words | Accepted |
 
 ### Layout
 
@@ -158,8 +170,8 @@ Areas: [CI](#ci) (2) · [Charts](#charts) (2) · [Data check](#data-check) (10) 
 | [0225](0225-sweep-round-2.md) | Round-2 sweep: the Guide's nav in narrow windows, import error tables named |  | Accepted · partly superseded by 0274 |
 | [0256](0256-font-sizes-whole-pixels.md) | Font sizes are whole pixels: half sizes round up |  | Accepted · amended by 0292 |
 | [0274](0274-sections-current-rule.md) | Section navigation and the collapsed amortization schedule: the current rule | section navigation | Accepted · amended by 0278, 0282 |
-| [0282](0282-pages-style-round-2026-12.md) | Pages style round, 2026-12 | pages style round | Accepted (owner-delegated, night run 2026-12-20; owner review pending) · amended by 0292 |
-| [0292](0292-type-and-spacing-scale.md) | A type scale, a spacing scale and one secondary ink | type and spacing scale | Accepted (owner-delegated, night run 2026-12-20; owner review pending) |
+| [0282](0282-pages-style-round-2026-12.md) | Pages style round, 2026-12 | pages style round | Accepted · amended by 0292 |
+| [0292](0292-type-and-spacing-scale.md) | A type scale, a spacing scale and one secondary ink | type and spacing scale | Accepted |
 
 ### Loans
 
@@ -193,7 +205,7 @@ Areas: [CI](#ci) (2) · [Charts](#charts) (2) · [Data check](#data-check) (10) 
 | ADR | Title | Topic | Status |
 | --- | --- | --- | --- |
 | [0211](0211-projection-grid-fits.md) | The year-by-year grid fits a 1280 px window |  | Accepted · amended by 0288, 0292 |
-| [0288](0288-projection-grid-shows-dscr.md) | The year-by-year grid shows DSCR at 1280 px; the app opens at 1280 × 800 | year-by-year grid | Accepted (owner-delegated, night run 2026-12-20; owner review pending) |
+| [0288](0288-projection-grid-shows-dscr.md) | The year-by-year grid shows DSCR at 1280 px; the app opens at 1280 × 800 | year-by-year grid | Accepted |
 
 ### Records
 
@@ -205,18 +217,18 @@ Areas: [CI](#ci) (2) · [Charts](#charts) (2) · [Data check](#data-check) (10) 
 
 | ADR | Title | Topic | Status |
 | --- | --- | --- | --- |
-| [0285](0285-real-lens-names-price-base-year.md) | The Real lens names its price base year | Nominal / Real lens | Accepted (owner-delegated, night run 2026-12-20; owner review pending) |
-| [0291](0291-segmented-radio-groups-and-menu-additions.md) | Segmented controls are radio groups; File, View and Help menu items | keyboard and native menu | Accepted (owner-delegated, night run 2026-12-20; owner review pending) |
+| [0285](0285-real-lens-names-price-base-year.md) | The Real lens names its price base year | Nominal / Real lens | Accepted |
+| [0291](0291-segmented-radio-groups-and-menu-additions.md) | Segmented controls are radio groups; File, View and Help menu items | keyboard and native menu | Accepted |
 
 ### UI
 
 | ADR | Title | Topic | Status |
 | --- | --- | --- | --- |
-| [0281](0281-forms-style-round-2026-12.md) | Forms style round, 2026-12 | forms | Accepted (owner-delegated, night run 2026-12-20; owner review pending) |
-| [0283](0283-states-round-2026-12.md) | States round, 2026-12 | startup and empty states | Accepted (owner-delegated, night run 2026-12-20; owner review pending) · amended by 0290 |
-| [0284](0284-calendar-monday-and-compact.md) | The calendar starts on Monday in every language and is compact | date picker | Accepted (owner-delegated, night run 2026-12-20; owner review pending) |
-| [0290](0290-csv-import-preview-current-rule.md) | CSV import preview, confirm and report: the current rule |  | Accepted (owner-delegated, night run 2026-12-20; owner review pending) |
-| [0293](0293-document-language.md) | `<html lang>` follows the UI language | document language | Accepted (owner-delegated, night run 2026-12-20; owner review pending) |
+| [0281](0281-forms-style-round-2026-12.md) | Forms style round, 2026-12 | forms | Accepted |
+| [0283](0283-states-round-2026-12.md) | States round, 2026-12 | startup and empty states | Accepted · amended by 0290 |
+| [0284](0284-calendar-monday-and-compact.md) | The calendar starts on Monday in every language and is compact | date picker | Accepted |
+| [0290](0290-csv-import-preview-current-rule.md) | CSV import preview, confirm and report: the current rule |  | Accepted |
+| [0293](0293-document-language.md) | `<html lang>` follows the UI language | document language | Accepted |
 
 ### Other
 
@@ -264,10 +276,8 @@ Areas: [CI](#ci) (2) · [Charts](#charts) (2) · [Data check](#data-check) (10) 
 | [0063](0063-hardened-runtime-apple-silicon.md) | Hardened runtime, Apple Silicon only, macOS 13+ |  | Accepted |
 | [0064](0064-file-io-in-rust.md) | File IO in Rust commands |  | Accepted · amended by 0270 |
 | [0066](0066-performance-budgets.md) | Performance budgets and measurement |  | Accepted · amended by 0233 |
-| [0068](0068-no-branch-protection.md) | No server-side branch protection |  | Accepted · partly superseded by 0151 · amended by 0081 |
 | [0070](0070-decision-records.md) | Decisions are recorded as ADRs |  | Accepted · amended by 0081, 0152 |
 | [0071](0071-property-form-fixes.md) | Property form: visible garage checkbox, extras saved on add, active flag kept on edit |  | Accepted |
-| [0072](0072-layer-map-platform-and-type-edges.md) | Layer map: platform layer, state facades, type-only edges, baseline check |  | Accepted · amended by 0171, 0244 |
 | [0073](0073-scenario-compare-budget.md) | Scenario-compare budget and nightly bench assertion |  | Accepted · amended by 0172 |
 | [0074](0074-type-safety-pass.md) | Type-safety pass: Money brand, typed form values, strict index and optional access |  | Accepted |
 | [0075](0075-input-rejection-gaps.md) | Input-rejection gaps: negative cost defaults, as-of, horizon, whole-number bounds |  | Accepted · amended by 0086, 0236, 0259 |
@@ -345,7 +355,6 @@ Areas: [CI](#ci) (2) · [Charts](#charts) (2) · [Data check](#data-check) (10) 
 | [0168](0168-development-loan-is-the-acquisition-loan.md) | A development loan is the acquisition loan, whatever its start |  | Accepted |
 | [0169](0169-development-drawn-debt-display.md) | Development loans: show the drawn debt, and the value less the undrawn tranches |  | Accepted · amended by 0170, 0205, 0215 |
 | [0170](0170-equity-change-drawn-debt.md) | Equity-change chart: a development loan's value and debt follow its draws |  | Accepted |
-| [0171](0171-layer-map-corrections.md) | Layer map corrections: import uses the engine, i18n takes engine types only |  | Accepted · amended by 0244 |
 | [0172](0172-recast-prepayment-bench-budgets.md) | Recast and prepayment bench budgets, a same-run ratio, a checked factor |  | Accepted |
 | [0173](0173-record-panel-races-confirm-focus.md) | Record panel races and confirm-row focus |  | Accepted · amended by 0253 |
 | [0174](0174-golden-master-loan-events-regression-layers.md) | Golden master covers loan events; three named regression layers |  | Accepted · amended by 0177 |
@@ -393,7 +402,6 @@ Areas: [CI](#ci) (2) · [Charts](#charts) (2) · [Data check](#data-check) (10) 
 | [0233](0233-release-timing-on-request.md) | The release build measures timings only when asked |  | Accepted |
 | [0234](0234-no-acquisition-cost-pct.md) | No engine-only acquisition cost percentage |  | Accepted |
 | [0237](0237-property-names-nfc.md) | Property names are compared in one Unicode form |  | Accepted |
-| [0239](0239-sharded-nightly-mutation.md) | Sharded nightly mutation testing, gated on the combined score |  | Accepted · amended by 0249 |
 | [0241](0241-property-form-keeps-input.md) | Property form: the typed values stay after a failed save |  | Accepted |
 | [0242](0242-projections-picker-choice-and-names.md) | Projections picker: the choice follows the list, and names are shown as stored |  | Accepted |
 | [0243](0243-hidden-field-save-error.md) | Record form: a save error on a field it is not showing goes above the buttons |  | Accepted |
@@ -402,7 +410,6 @@ Areas: [CI](#ci) (2) · [Charts](#charts) (2) · [Data check](#data-check) (10) 
 | [0246](0246-focus-after-failed-save.md) | A failed save puts focus back on the form's submit button |  | Accepted · amended by 0248 |
 | [0247](0247-invalid-loan-start-skips-event-checks.md) | A loan with an invalid start date skips the event checks that need its start |  | Accepted |
 | [0248](0248-focus-after-busy-actions.md) | After a busy action, focus returns to its button; a failed confirm focuses Cancel |  | Accepted |
-| [0249](0249-weekly-mutation-required-checks.md) | Weekly mutation testing; required checks renamed and Changelog required |  | Accepted |
 | [0250](0250-wording-limits-flags-crash-labels.md) | Translated garage flag; limit and crash-label texts in names and alerts |  | Accepted |
 | [0251](0251-one-error-per-non-finite-field.md) | Validation: one error per non-finite field |  | Accepted |
 | [0252](0252-missing-assumptions-startup-error.md) | A missing assumptions row stops startup |  | Accepted |
@@ -423,7 +430,7 @@ Areas: [CI](#ci) (2) · [Charts](#charts) (2) · [Data check](#data-check) (10) 
 | [0269](0269-requests-travel-with-the-visit.md) | A page's one-shot request travels with the navigation and ends with the visit |  | Accepted |
 | [0270](0270-error-codes-from-rust.md) | Rust sends an error code with its text; TypeScript matches on the code |  | Accepted |
 | [0271](0271-backup-errors-translated-by-code.md) | A backup failure from Rust is shown in the user's language, chosen by its code |  | Accepted |
-| [0287](0287-czech-form-drafts.md) | A form drafts a stored amount or rate in Czech notation |  | Accepted (owner-delegated, night run 2026-12-20; owner review pending) |
+| [0287](0287-czech-form-drafts.md) | A form drafts a stored amount or rate in Czech notation |  | Accepted |
 
 ### Superseded records
 

@@ -190,3 +190,36 @@ describe("test bans in eslint.config.js", () => {
     ]);
   });
 });
+
+// #456: no baseline and no suppressions file, so ESLint alone holds the limits.
+describe("function size limits in eslint.config.js", () => {
+  const lines = (n) => `export function f() {\n${"  g();\n".repeat(n - 2)}}\n`;
+  const branches = (complexity) =>
+    `export function f(a) {\n${"  if (a) g();\n".repeat(complexity - 1)}}\n`;
+  const sizeErrors = async (code, filePath) => {
+    const [result] = await eslint.lintText(code, { filePath });
+    return result.messages
+      .filter((m) =>
+        ["max-lines-per-function", "complexity"].includes(m.ruleId),
+      )
+      .map((m) => [m.ruleId, m.severity]);
+  };
+
+  it.each([
+    ["components", "src/ui/x.tsx", 150, 15],
+    ["other code", "src/ui/model/x.ts", 80, 12],
+    ["the engine", "src/engine/x.ts", 60, 10],
+  ])(
+    "fail a function over the limit in %s",
+    async (_, file, max, complexity) => {
+      expect(await sizeErrors(lines(max), file)).toEqual([]);
+      expect(await sizeErrors(lines(max + 1), file)).toEqual([
+        ["max-lines-per-function", 2],
+      ]);
+      expect(await sizeErrors(branches(complexity), file)).toEqual([]);
+      expect(await sizeErrors(branches(complexity + 1), file)).toEqual([
+        ["complexity", 2],
+      ]);
+    },
+  );
+});

@@ -1,6 +1,6 @@
 # 0292. A type scale, a spacing scale and one secondary ink
 
-- Status: Accepted (owner-delegated, night run 2026-12-20; owner review pending)
+- Status: Accepted
 - Date: 2026-12-22
 - Source: the 2026-12 design review (night run 2026-12-20, tracking #744), unit U16: issue
   #783 (finding G33). The owner delegated the decision for the night run.

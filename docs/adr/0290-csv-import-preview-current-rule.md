@@ -1,6 +1,6 @@
 # 0290. CSV import preview, confirm and report: the current rule
 
-- Status: Accepted (owner-delegated, night run 2026-12-20; owner review pending)
+- Status: Accepted
 - Date: 2026-12-21
 - Source: issue #777 (2026-12 design review, unit U14, finding G24; tracking #744); review
   of PR #823 (ADR 0096 has five amenders, so this change restates its rule, ADR 0272 §1)

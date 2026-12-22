@@ -5,7 +5,8 @@
 // Superseded in part by link. From ADR 0272 on, every record also names its Trigger and
 // Likelihood (ADR 0272); older records are not checked for them. An optional Topic line
 // (`Area: subject`) places the record under its area in the index.
-// `pnpm adr:index` writes the index; `pnpm adr:check` (CI) fails on errors or drift.
+// `pnpm adr:index` writes the index; `pnpm adr:check` (CI) fails on errors, on drift and on
+// a refused ADR cite in the source or the living docs (adr-cites.mjs).
 import {
   existsSync,
   readdirSync,
@@ -15,6 +16,7 @@ import {
 } from "node:fs";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { format, resolveConfig } from "prettier";
+import { checkCites } from "./adr-cites.mjs";
 
 const DIR = fileURLToPath(new URL("../docs/adr/", import.meta.url));
 const STATUS =
@@ -473,7 +475,7 @@ export async function generateDocs(dir = DIR) {
     { path: legacy, current: readIfAny(legacy), raw: renderLegacyIds(adrs) },
   ];
   for (const f of files) f.expected = await formatted(f.path, f.raw);
-  return { errors: [...stray, ...checkAdrs(adrs)], files };
+  return { errors: [...stray, ...checkAdrs(adrs)], files, adrs };
 }
 /** `pnpm adr:index` (writes) or `pnpm adr:check` (`check`: compares); the exit code and
  *  the messages to print. */
@@ -505,9 +507,12 @@ export async function run(dir, check) {
 }
 
 async function main() {
-  const { code, messages } = await run(DIR, process.argv.includes("--check"));
+  const check = process.argv.includes("--check");
+  const { code, messages } = await run(DIR, check);
   for (const m of messages) (code === 0 ? console.log : console.error)(m);
-  process.exit(code);
+  const cites = check ? checkCites((await generateDocs()).adrs).problems : [];
+  for (const p of cites) console.error(`${p.path}:${p.line}: ${p.message}`);
+  process.exit(cites.length > 0 ? 1 : code);
 }
 
 // realpath: a symlinked checkout must still run the CLI, not silently do nothing.

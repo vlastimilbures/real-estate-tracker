@@ -4,6 +4,7 @@
 - Superseded in part by: ADR 0151 (items (1) and (2) and D-69 G-1, G-2: `main` is
   protected; the macOS bundle runs on `v*` tags and manual dispatch)
 - Amended by: ADR 0081
+- Amended by: [0299](0299-mutation-run-reports.md) (item (3): no break threshold)
 - Date: 2026-10-02
 - Source IDs: D-68
 

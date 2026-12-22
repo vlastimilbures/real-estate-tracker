@@ -192,7 +192,7 @@ describe("nightly.yml coverage floors jobs", () => {
     );
   });
 
-  it("gives issues: write to the issue job alone, which checks nothing out", () => {
+  it("gives issues: write to the jobs that write an issue alone, and this one checks nothing out", () => {
     expect(issue.permissions).toEqual({ issues: "write" });
     expect(issue.needs).toBe("coverage");
     expect(issue.steps.some((s) => String(s.uses).includes("checkout"))).toBe(
@@ -201,7 +201,11 @@ describe("nightly.yml coverage floors jobs", () => {
     const writers = Object.entries(nightly.jobs)
       .filter(([, j]) => j.permissions && j.permissions.issues === "write")
       .map(([id]) => id);
-    expect(writers.sort()).toEqual(["coverage-floors", "report"]);
+    expect(writers.sort()).toEqual([
+      "coverage-floors",
+      "mutation-issue",
+      "report",
+    ]);
     for (const job of Object.values(nightly.jobs))
       for (const [scope, level] of Object.entries(job.permissions ?? {}))
         if (scope !== "issues") expect(level).toBe("read");

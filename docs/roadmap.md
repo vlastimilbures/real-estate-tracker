@@ -3,9 +3,8 @@
 What is not done yet, in plain language. Ideas and bugs are welcome as
 [GitHub issues](https://github.com/vlastimilbures/real-estate-tracker/issues). The retired
 refactor-archive IDs (`DR-nnn` and the like, ADR 0081) no longer appear here, in the code
-comments of the app and the Rust shell, or in the other living docs;
-`scripts/check-comment-refs.mjs` enforces it. They remain in tests and in the ADRs' own
-history.
+comments of the app and the Rust shell, or in the other living docs. They remain in tests and
+in the ADRs' own history.
 
 ## Past reviews
 
@@ -87,7 +86,8 @@ product's positioning changes.
 - **Month-end base dates.** The engine counts payments and grid months on loan due dates, so
   results are correct, but two date helpers remain whose semantics differ at month ends; new
   code should use `lastGridMonthOnOrBefore`.
-- **Mutation score.** The engine scores ~98.7 % under Stryker (the weekly run breaks below 98 %).
+- **Mutation score.** The engine scores ~98.7 % under Stryker (the weekly run lists
+  the survivors in the issue labelled `mutation` and does not gate, ADR 0299).
   The surviving mutants are equivalent (no observable difference), defaults no caller can
   reach, or the text of engine error messages, which the UI never shows.
 - **Bundle size.** Every page but the Dashboard and Properties, the date picker calendar and

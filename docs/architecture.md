@@ -10,7 +10,7 @@ the code; the code and the ADRs it cites are the authority. For the rules themse
 The layer diagram is in [README.md#architecture](../README.md#architecture). Data flows one
 way: **SQLite → data (mappers) → state → engine → state → ui/model → ui**, and edits flow
 back as store actions. `.dependency-cruiser.cjs` enforces the layer map (ADR 0072, amended by
-ADR 0171 and ADR 0244; `pnpm depcruise`); the rule names below are its own.
+ADR 0171, ADR 0244 and ADR 0294; `pnpm depcruise`); the rule names below are its own.
 
 - **`src/engine/`**: pure finance. Typed, branded inputs (`Portfolio`, `Assumptions`,
   `Scenario` in `src/engine/types.ts`) in, outputs out; no IO, no clock. It imports only
@@ -238,7 +238,7 @@ records it replaces are history.
 | Sections (page layout)         | [ADR 0274](adr/0274-sections-current-rule.md)                                                            |
 | Data check                     | [ADR 0275](adr/0275-data-check-current-rule.md)                                                          |
 | App commands and error codes   | [ADR 0270](adr/0270-error-codes-from-rust.md)                                                            |
-| Layer map                      | [ADR 0072](adr/0072-layer-map-platform-and-type-edges.md), amended by 0171 and 0244                      |
+| Layer map                      | [ADR 0072](adr/0072-layer-map-platform-and-type-edges.md), amended by 0171, 0244 and 0294                |
 | Atomic writes                  | [ADR 0014](adr/0014-rust-transaction-command.md)                                                         |
 | Read-back failure              | [ADR 0228](adr/0228-read-back-failure-stops.md)                                                          |
 | Startup failures               | [ADR 0153](adr/0153-honest-startup-failures.md)                                                          |

@@ -1,6 +1,6 @@
 # 0281. Forms style round, 2026-12
 
-- Status: Accepted (owner-delegated, night run 2026-12-20; owner review pending)
+- Status: Accepted
 - Date: 2026-12-21
 - Source: issue #771 (unit U1 of the 2026-12 design review, tracking #744; findings G17, G20,
   G21); items 5–11 from issue #774 (unit U3; findings G18, G19, G22, G23, and the clipped

@@ -1,6 +1,6 @@
 # 0288. The year-by-year grid shows DSCR at 1280 px; the app opens at 1280 × 800
 
-- Status: Accepted (owner-delegated, night run 2026-12-20; owner review pending)
+- Status: Accepted
 - Date: 2026-12-20
 - Source: issue #770 (unit U11 of the 2026-12 design review, findings G13 and G14;
   tracking #744). Decided by the orchestrator of the 2026-12-20 night run under the

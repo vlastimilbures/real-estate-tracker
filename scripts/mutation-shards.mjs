@@ -1,8 +1,9 @@
 // Sharded weekly Stryker (ADR 0239, ADR 0249): the shard table, the merge of the shards'
-// mutation.json reports and the combined score, which is gated on thresholds.break.
+// mutation.json reports and the combined score, which is reported and not gated (ADR 0299).
 // `stryker.shard.config.mjs` reads `mutateFor`; CI's mutation-score job runs
-// `node scripts/mutation-shards.mjs merge <dir>` (exits 1 below break or on a bad merge);
-// a shard leg runs `node scripts/mutation-shards.mjs score <file>` (no gate).
+// `node scripts/mutation-shards.mjs merge <dir> --issue <file>`, which exits 1 and writes no
+// issue text when a shard's report is missing or incomplete; a shard leg runs
+// `node scripts/mutation-shards.mjs score <file>`.
 import {
   existsSync,
   mkdirSync,
@@ -163,8 +164,29 @@ export function score(report) {
   return { ...counts, detected, valid, score: (100 * detected) / valid };
 }
 
-/** True when `s` (unrounded) meets the break threshold, as Stryker compares it. */
-export const passes = (s, brk) => brk === null || s >= brk;
+/** Every status of a mutant Stryker has finished with; `Pending` is the one it has not. */
+const FINISHED = new Set([
+  "Killed",
+  "Timeout",
+  "Survived",
+  "NoCoverage",
+  "CompileError",
+  "RuntimeError",
+  "Ignored",
+]);
+
+/** What makes one shard's report unusable: nothing tested, or a mutant without a result. */
+function incomplete(shard, report) {
+  const mutants = Object.values(report.files).flatMap((f) => f.mutants);
+  const open = mutants.filter((m) => !FINISHED.has(m.status)).length;
+  if (open > 0) return [`shard "${shard}": ${open} mutants without a result`];
+  try {
+    score(report);
+    return [];
+  } catch (e) {
+    return [`shard "${shard}": ${e.message}`];
+  }
+}
 
 const mutantKey = (file, m) => {
   const { start, end } = m.location;
@@ -179,8 +201,8 @@ const testKey = (file, t) => {
 
 /**
  * Merges the shards' reports (`{ shard: report | undefined }`) into one. `errors` lists a
- * missing shard, a mutant found by two shards (overlapping ranges) and a split file with a
- * part missing; the merge still returns what it could combine.
+ * missing or incomplete shard, a mutant found by two shards (overlapping ranges) and a split
+ * file with a part missing; the merge still returns what it could combine.
  */
 export function mergeReports(reports, shards = SHARDS) {
   const errors = [];
@@ -196,6 +218,7 @@ export function mergeReports(reports, shards = SHARDS) {
       continue;
     }
     base ??= r;
+    errors.push(...incomplete(shard, r));
     // Stryker numbers mutants and tests per run, so a raw id means something only within its
     // shard. A mutant id takes the shard as prefix; a test maps to one id per test file,
     // name and location, so a test that every shard ran appears once.
@@ -262,9 +285,9 @@ const HEAD = [
 
 const MAX_SURVIVORS = 50;
 
-/** The undetected mutants, one line each, capped at `MAX_SURVIVORS`. */
-function survivors(report) {
-  const all = Object.entries(report.files).flatMap(([file, f]) =>
+/** The undetected mutants, one line each. */
+function survivorLines(report) {
+  return Object.entries(report.files).flatMap(([file, f]) =>
     f.mutants
       .filter((m) => UNDETECTED.has(m.status))
       .map(
@@ -272,6 +295,11 @@ function survivors(report) {
           `- \`${file}:${m.location.start.line}:${m.location.start.column}\` ${m.status} ${m.mutatorName}${m.replacement === undefined ? "" : ` → \`${String(m.replacement).replaceAll("`", "'").replaceAll("\n", " ").slice(0, 60)}\``}`,
       ),
   );
+}
+
+/** The undetected mutants for a step summary, capped at `MAX_SURVIVORS`. */
+function survivors(report) {
+  const all = survivorLines(report);
   const shown = all.slice(0, MAX_SURVIVORS);
   if (all.length > MAX_SURVIVORS)
     shown.push(`- … and ${all.length - MAX_SURVIVORS} more`);
@@ -299,7 +327,7 @@ export function shardSummary(name, report) {
   return [
     `### Mutation score (${name})`,
     "",
-    `${pct(s.score)}: ${s.detected} of ${s.valid} valid mutants detected; ${s.static} of ${s.mutants} mutants static. The break applies to the combined score (mutation-score job).`,
+    `${pct(s.score)}: ${s.detected} of ${s.valid} valid mutants detected; ${s.static} of ${s.mutants} mutants static.`,
     "",
     `| File ${HEAD[0]}`,
     `| --- ${HEAD[1]}`,
@@ -311,8 +339,14 @@ export function shardSummary(name, report) {
   ].join("\n");
 }
 
-/** Markdown for the merged run: combined vs break, per shard, per file, survivors, errors. */
-export function mergeSummary(reports, merged, brk, errors, shards = SHARDS) {
+const combinedLine = (s) =>
+  `**${pct(s.score)}** (${s.detected} of ${s.valid} valid mutants detected). ${s.static} of ${s.mutants} mutants static.`;
+
+/**
+ * Markdown for the merged run: combined score, per shard, per file, survivors, errors. With an
+ * error it says INCOMPLETE and gives no combined score: a part never reads as the whole.
+ */
+export function mergeSummary(reports, merged, errors, shards = SHARDS) {
   const lines = ["### Mutation score (combined)", ""];
   let combined;
   try {
@@ -320,13 +354,15 @@ export function mergeSummary(reports, merged, brk, errors, shards = SHARDS) {
   } catch (e) {
     errors = [...errors, `combined: ${e.message}`];
   }
-  if (combined)
+  const ok = errors.length === 0;
+  if (ok) lines.push(combinedLine(combined), "");
+  else
     lines.push(
-      `**${pct(combined.score)}** (${combined.detected} of ${combined.valid} valid mutants detected; break ${brk} %): ${passes(combined.score, brk) && errors.length === 0 ? "pass" : "FAIL"}. ${combined.static} of ${combined.mutants} mutants static.`,
+      "**INCOMPLETE**: no combined score.",
+      "",
+      ...errors.map((e) => `- ${e}`),
       "",
     );
-  if (errors.length > 0)
-    lines.push("Errors:", "", ...errors.map((e) => `- ${e}`), "");
   lines.push(`| Shard ${HEAD[0]}`, `| --- ${HEAD[1]}`);
   for (const shard of Object.keys(shards)) {
     const r = reports[shard];
@@ -349,40 +385,93 @@ export function mergeSummary(reports, merged, brk, errors, shards = SHARDS) {
   );
   if (combined && combined.survived + combined.noCoverage > 0)
     lines.push("Undetected:", "", ...survivors(merged), "");
-  return {
-    markdown: lines.join("\n"),
-    ok:
-      errors.length === 0 &&
-      combined !== undefined &&
-      passes(combined.score, brk),
-  };
+  return { markdown: lines.join("\n"), ok };
+}
+
+/** Under GitHub's 65,536 characters for an issue body, with room for the run line. */
+export const MAX_ISSUE_CHARS = 60_000;
+
+/**
+ * The body of the `mutation` issue for a complete merged report: the combined score, the
+ * score per file and every undetected mutant, cut (and counted) at `max` characters.
+ */
+export function issueBody(merged, max = MAX_ISSUE_CHARS) {
+  const s = score(merged);
+  const all = survivorLines(merged);
+  const head = [
+    `Mutation score of \`src/engine\`: ${combinedLine(s)}`,
+    "",
+    "A surviving mutant is a prompt to look, not a defect: add a test for it only when it",
+    "shows a behaviour no test asserts (ADR 0299).",
+    "",
+    `| File ${HEAD[0]}`,
+    `| --- ${HEAD[1]}`,
+    ...fileRows(merged),
+    "",
+    all.length === 0
+      ? "No mutant survived."
+      : `Undetected mutants (${all.length}):`,
+    "",
+  ].join("\n");
+  const more = (n) =>
+    `- … and ${n} more (the run's \`mutation-report\` artifact)\n`;
+  let body = head;
+  for (const [i, line] of all.entries()) {
+    const next = `${body}${i === 0 ? "\n" : ""}${line}\n`;
+    if (next.length + more(all.length).length > max)
+      return `${body}${i === 0 ? "\n" : ""}${more(all.length - i)}`;
+    body = next;
+  }
+  return body;
 }
 
 const readJson = (path) => JSON.parse(readFileSync(path, "utf8"));
 
+/**
+ * The shards' reports under `dir`, as CI downloads them. A missing file is left out, for
+ * `mergeReports` to name; one that is no mutation report is left out with an error.
+ */
+export function readReports(dir, shards = SHARDS) {
+  const reports = {};
+  const errors = [];
+  for (const shard of Object.keys(shards)) {
+    const path = join(dir, `mutation-report-${shard}`, "mutation.json");
+    if (!existsSync(path)) continue;
+    try {
+      const r = readJson(path);
+      if (!Object.values(r.files).every((f) => Array.isArray(f.mutants)))
+        throw new Error("a file without mutants");
+      reports[shard] = r;
+    } catch (e) {
+      errors.push(`shard "${shard}": unreadable report (${e.message})`);
+    }
+  }
+  return { reports, errors };
+}
+
 function main() {
-  const [cmd, arg] = process.argv.slice(2);
+  const [cmd, arg, flag, issueFile] = process.argv.slice(2);
   if (cmd === "score" && arg) {
     console.log(shardSummary(process.env.STRYKER_SHARD ?? arg, readJson(arg)));
     return;
   }
-  if (cmd === "merge" && arg) {
-    const brk = readJson(join(ROOT, "stryker.config.json")).thresholds.break;
-    const reports = {};
-    for (const shard of Object.keys(SHARDS)) {
-      const path = join(arg, `mutation-report-${shard}`, "mutation.json");
-      if (existsSync(path)) reports[shard] = readJson(path);
-    }
+  if (cmd === "merge" && arg && flag === "--issue" && issueFile) {
+    const { reports, errors: unreadable } = readReports(arg);
     const { report, errors } = mergeReports(reports);
-    const { markdown, ok } = mergeSummary(reports, report, brk, errors);
+    const { markdown, ok } = mergeSummary(reports, report, [
+      ...unreadable,
+      ...errors,
+    ]);
     const out = join(ROOT, "reports/mutation/mutation.json");
     mkdirSync(dirname(out), { recursive: true });
     writeFileSync(out, JSON.stringify(report));
+    if (ok) writeFileSync(issueFile, issueBody(report));
     console.log(markdown);
-    process.exit(ok ? 0 : 1);
+    process.exitCode = ok ? 0 : 1;
+    return;
   }
   console.error(
-    "usage: node scripts/mutation-shards.mjs merge <dir> | score <mutation.json>",
+    "usage: node scripts/mutation-shards.mjs merge <dir> --issue <file> | score <mutation.json>",
   );
   process.exit(2);
 }

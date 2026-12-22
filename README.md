@@ -314,7 +314,7 @@ each one owns.
 | [docs/csv-import.md](docs/csv-import.md)               | CSV import: columns, examples, matching and all-or-nothing rules    |
 | [CONTRIBUTING.md](CONTRIBUTING.md)                     | Setup, checks, commit style, decision summary                       |
 | [docs/dev/testing.md](docs/dev/testing.md)             | How the test suites work                                            |
-| [docs/dev/tooling.md](docs/dev/tooling.md)             | Lint, changelog and baseline tooling behind the checks              |
+| [docs/dev/tooling.md](docs/dev/tooling.md)             | Lint and changelog tooling behind the checks                        |
 
 ## License
 

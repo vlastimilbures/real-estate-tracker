@@ -40,22 +40,20 @@ test on a macOS runner, because the Linux run skips it.
 
 <!-- gates:start -->
 
-| `pnpm check` runs                                                                | What it checks                                                                                        |
-| -------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| `pnpm exec prettier --check .`                                                   | Prettier formatting                                                                                   |
-| `pnpm typecheck`                                                                 | TypeScript strict: the app, the strict config, ux-capture and the Node config                         |
-| `pnpm lint`                                                                      | ESLint with zero warnings (engine purity, function sizes); comment references; stylesheets (lint:css) |
-| `pnpm depcruise`                                                                 | layer rules, no runtime cycles                                                                        |
-| `pnpm depcruise:baseline-check`                                                  | the layer-violation baseline never grows against origin/main                                          |
-| `pnpm lint:size:baseline-check`                                                  | the function-size baseline never grows against origin/main                                            |
-| `pnpm knip`                                                                      | no unused files, exports or dependencies                                                              |
-| `pnpm knip:prod`                                                                 | the shipped app only: an export only tests use is dead                                                |
-| `pnpm adr:check`                                                                 | the ADR index is current, Amends / Supersedes links paired                                            |
-| `pnpm test:coverage`                                                             | full suite + per-folder coverage floors (includes test:parity)                                        |
-| `pnpm coverage:ratchet`                                                          | no folder's measured coverage below its floor                                                         |
-| `cargo fmt --check --manifest-path src-tauri/Cargo.toml`                         | Rust formatting                                                                                       |
-| `cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings` | Rust lints, warnings are errors                                                                       |
-| `cargo test --manifest-path src-tauri/Cargo.toml`                                | Rust integration tests                                                                                |
+| `pnpm check` runs                                                                | What it checks                                                                    |
+| -------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| `pnpm exec prettier --check .`                                                   | Prettier formatting                                                               |
+| `pnpm typecheck`                                                                 | TypeScript strict: the app, the strict config, ux-capture and the Node config     |
+| `pnpm lint`                                                                      | ESLint with zero warnings (engine purity, function sizes); stylesheets (lint:css) |
+| `pnpm depcruise`                                                                 | layer rules, no runtime cycles; every violation fails (ADR 0294)                  |
+| `pnpm knip`                                                                      | no unused files, exports or dependencies                                          |
+| `pnpm knip:prod`                                                                 | the shipped app only: an export only tests use is dead                            |
+| `pnpm adr:check`                                                                 | the ADR index is current, Amends / Supersedes links paired, cited ADRs exist      |
+| `pnpm test:coverage`                                                             | full suite + per-folder coverage floors (includes test:parity)                    |
+| `pnpm coverage:ratchet`                                                          | no folder's measured coverage below its floor                                     |
+| `cargo fmt --check --manifest-path src-tauri/Cargo.toml`                         | Rust formatting                                                                   |
+| `cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings` | Rust lints, warnings are errors                                                   |
+| `cargo test --manifest-path src-tauri/Cargo.toml`                                | Rust integration tests                                                            |
 
 `pnpm check:release` adds the dependency audits, which CI runs too:
 
@@ -82,7 +80,7 @@ Scheduled runs (`nightly.yml`, `e2e.yml`):
 
 | Command                                                             | What it checks                                                             | When    |
 | ------------------------------------------------------------------- | -------------------------------------------------------------------------- | ------- |
-| `pnpm mutation`                                                     | Stryker mutation score on the engine                                       | Weekly  |
+| `pnpm mutation`                                                     | Stryker mutation score on the engine, reported in one issue (no gate)      | Weekly  |
 | `pnpm bench --outputJson bench.json && pnpm bench:check bench.json` | engine performance budgets (`pnpm bench:check`)                            | Nightly |
 | `FC_RUNS=2000 pnpm exec vitest run`                                 | every fast-check property test with a new seed                             | Nightly |
 | `pnpm coverage:ratchet --raise`                                     | lists, in one issue, each coverage floor more than 3 points below measured | Nightly |
@@ -103,8 +101,8 @@ or script that runs git needs the [git-in-tests](docs/dev/testing.md#git-in-test
 
 How the test suites work (coverage floors, test refactors, the test clock, property,
 mutation, performance, accessibility, E2E and Rust tests) is in [testing](docs/dev/testing.md);
-the lint and baseline tooling (stylesheets, comment references, layer map, function-size
-baseline) is in [tooling](docs/dev/tooling.md).
+the lint tooling (stylesheets, ADR cites, layer map) is in
+[tooling](docs/dev/tooling.md).
 
 ### Function size and complexity
 
@@ -118,12 +116,9 @@ blank lines and comments not counted) and `complexity`. The limits live in
 | Other code (`src/**/*.ts`)    | 80    | 12         |
 | Engine (`src/engine/**/*.ts`) | 60    | 10         |
 
-Functions over a limit when the rules arrived are baselined in `function-size-baseline.json`
-(and `eslint-suppressions.json`). `pnpm lint` fails when a function is new over a limit, a
-listed one grew, or one shrank or is gone; for the last two, run `pnpm lint:size --update`,
-which only lowers or removes entries. Never add to either file to get a change through: split the function. How
-the baseline works (bags, moves and renames, the base-branch check):
-[the function-size baseline](docs/dev/tooling.md#the-function-size-baseline).
+No function is over its limit, and there is no baseline. If a function has a real reason to
+be longer, split it anyway; an `eslint-disable-next-line` for these two rules needs the
+maintainer's approval in the pull request.
 
 ## Engine and parity
 
