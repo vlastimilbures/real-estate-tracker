@@ -3,9 +3,8 @@
 What is not done yet, in plain language. Ideas and bugs are welcome as
 [GitHub issues](https://github.com/vlastimilbures/real-estate-tracker/issues). The retired
 refactor-archive IDs (`DR-nnn` and the like, ADR 0081) no longer appear here, in the code
-comments of the app and the Rust shell, or in the other living docs;
-`scripts/check-comment-refs.mjs` enforces it. They remain in tests and in the ADRs' own
-history.
+comments of the app and the Rust shell, or in the other living docs. They remain in tests and
+in the ADRs' own history.
 
 ## Past reviews
 

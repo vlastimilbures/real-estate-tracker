@@ -30,8 +30,8 @@ const SELF = "scripts/__tests__/git-env-isolation.test.mjs";
 // Every test that starts git, or a script that runs git (checked below). Such a suite runs
 // its git, and the scripts it starts, with support/cleanGitEnv.mjs.
 const GIT_SUITES = [
+  "scripts/__tests__/adr-cites.test.mjs",
   "scripts/__tests__/changelog-check.test.mjs",
-  "scripts/__tests__/comment-refs.test.mjs",
   "scripts/__tests__/menu-paths.test.mjs",
 ];
 

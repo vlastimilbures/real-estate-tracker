@@ -40,20 +40,20 @@ test on a macOS runner, because the Linux run skips it.
 
 <!-- gates:start -->
 
-| `pnpm check` runs                                                                | What it checks                                                                                        |
-| -------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| `pnpm exec prettier --check .`                                                   | Prettier formatting                                                                                   |
-| `pnpm typecheck`                                                                 | TypeScript strict: the app, the strict config, ux-capture and the Node config                         |
-| `pnpm lint`                                                                      | ESLint with zero warnings (engine purity, function sizes); comment references; stylesheets (lint:css) |
-| `pnpm depcruise`                                                                 | layer rules, no runtime cycles; every violation fails (ADR 0294)                                      |
-| `pnpm knip`                                                                      | no unused files, exports or dependencies                                                              |
-| `pnpm knip:prod`                                                                 | the shipped app only: an export only tests use is dead                                                |
-| `pnpm adr:check`                                                                 | the ADR index is current, Amends / Supersedes links paired                                            |
-| `pnpm test:coverage`                                                             | full suite + per-folder coverage floors (includes test:parity)                                        |
-| `pnpm coverage:ratchet`                                                          | no folder's measured coverage below its floor                                                         |
-| `cargo fmt --check --manifest-path src-tauri/Cargo.toml`                         | Rust formatting                                                                                       |
-| `cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings` | Rust lints, warnings are errors                                                                       |
-| `cargo test --manifest-path src-tauri/Cargo.toml`                                | Rust integration tests                                                                                |
+| `pnpm check` runs                                                                | What it checks                                                                    |
+| -------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| `pnpm exec prettier --check .`                                                   | Prettier formatting                                                               |
+| `pnpm typecheck`                                                                 | TypeScript strict: the app, the strict config, ux-capture and the Node config     |
+| `pnpm lint`                                                                      | ESLint with zero warnings (engine purity, function sizes); stylesheets (lint:css) |
+| `pnpm depcruise`                                                                 | layer rules, no runtime cycles; every violation fails (ADR 0294)                  |
+| `pnpm knip`                                                                      | no unused files, exports or dependencies                                          |
+| `pnpm knip:prod`                                                                 | the shipped app only: an export only tests use is dead                            |
+| `pnpm adr:check`                                                                 | the ADR index is current, Amends / Supersedes links paired, cited ADRs exist      |
+| `pnpm test:coverage`                                                             | full suite + per-folder coverage floors (includes test:parity)                    |
+| `pnpm coverage:ratchet`                                                          | no folder's measured coverage below its floor                                     |
+| `cargo fmt --check --manifest-path src-tauri/Cargo.toml`                         | Rust formatting                                                                   |
+| `cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings` | Rust lints, warnings are errors                                                   |
+| `cargo test --manifest-path src-tauri/Cargo.toml`                                | Rust integration tests                                                            |
 
 `pnpm check:release` adds the dependency audits, which CI runs too:
 
@@ -101,7 +101,7 @@ or script that runs git needs the [git-in-tests](docs/dev/testing.md#git-in-test
 
 How the test suites work (coverage floors, test refactors, the test clock, property,
 mutation, performance, accessibility, E2E and Rust tests) is in [testing](docs/dev/testing.md);
-the lint tooling (stylesheets, comment references, layer map) is in
+the lint tooling (stylesheets, ADR cites, layer map) is in
 [tooling](docs/dev/tooling.md).
 
 ### Function size and complexity

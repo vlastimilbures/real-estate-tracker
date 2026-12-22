@@ -148,9 +148,7 @@ baseline (ADR 0081, 0174).
   synthetic fixtures only.
 - **Evidence:** every finding cites `file:line` or a command output.
 - Backlog: `docs/roadmap.md` and GitHub issues. Comments cite decisions as `ADR nnnn` only;
-  `pnpm lint` (`scripts/check-comment-refs.mjs`) rejects retired archive ids (`DR-`, `UX-`,
-  `J-`, `Q-`, `D-nn`, phase ids), an `ADR nnnn` with no file, and an issue number (`#nnn`)
-  not in `CITED_OPEN_ISSUES` (backtick code spans are skipped).
+  `pnpm adr:check` rejects an `ADR nnnn` with no file.
 
 ## 9. Model routing
 

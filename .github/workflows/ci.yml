@@ -59,7 +59,7 @@ jobs:
       - name: Dead code (production)
         run: pnpm knip:prod
 
-      # Generated index and paired Amends / Supersedes links (ADR 0152).
+      # Generated index, paired Amends / Supersedes links (ADR 0152) and ADR cites.
       - name: ADR index and links
         run: pnpm adr:check
 

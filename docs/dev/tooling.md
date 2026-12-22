@@ -21,28 +21,21 @@ reads them. A needed `!important` gets a `stylelint-disable-next-line … -- rea
 A comment states today's rule and why it holds. It does not say what the code replaced or
 which change moved it: that history is in git and in the ADR.
 
-## Comment references
+## ADR cites
 
-`pnpm lint` runs `scripts/check-comment-refs.mjs`. A comment in the app's source
-(`src/**/*.ts`, `.tsx`, `.css`, and `src-tauri/src/**/*.rs` with `src-tauri/build.rs`; tests
-are out of scope) cites a decision as `ADR nnnn`, which must have a file in `docs/adr`. Ids
-from the retired refactor archive (`DR-nnn`, `UX-nnn`, `J-nn`, `Q-nn`, `D-nn`, the `C-nn` /
-`F-nn` / `H-nn` finding ids, phase ids such as `P` plus a number) are refused: say the
-reason in words or cite the ADR. So is an issue number (`#nnn`) unless the issue is open and
-on `CITED_OPEN_ISSUES` in the script; the pull request that closes one of those removes it
-there. In code only comments are read, so a string or JSX text is never flagged. The same id
-and ADR rules (not the issue rule) cover the reference models in
-`src/engine/__tests__/reference`, the `ux-capture` harness, and the living docs, read whole:
-`README.md`, `CONTRIBUTING.md`, `SPEC.md`, `SECURITY.md`, `AGENTS.md`, `docs/**/*.md`,
-`ux-capture/README.md`, `.claude/rules/*.md` and `.claude/skills/**/SKILL.md`. A living doc
-also may not cite an ADR whose status is "Superseded by NNNN", even split across a line
-break: the check names the file, the line and the superseding record, which the doc cites
-instead (an ADR superseded only in part stays citable; code comments are not checked for
-this). A `Decisions:` paragraph (up to the next blank line) lists ADRs as bare numbers
-(`ADR 0003, 0058 and 0081`), so every four-digit number in it is checked as an ADR cite,
-except one in a path, file name or date. The append-only history keeps its ids: the ADRs
-(`docs/adr`), `docs/decisions/` (the wording log), the review records in `docs/reviews` and
-`CHANGELOG.md`.
+Comments cite decisions as `ADR nnnn` only; `pnpm adr:check` rejects an `ADR nnnn` with no
+file in `docs/adr`. It is a plain text search (`scripts/adr-cites.mjs`) over `src`,
+`src-tauri/src`, `ux-capture` and the living docs: the top-level Markdown files but the
+changelog, `docs/**/*.md`, `ux-capture/README.md`, `.claude/rules/*.md` and
+`.claude/skills/**/SKILL.md`. Whether a comment cites a closed issue or a retired id is for
+the review.
+
+Two more rules hold in the living docs. They do not cite an ADR whose status is "Superseded
+by NNNN", even split across a line break: cite the superseding record (an ADR superseded only
+in part stays citable). And a `Decisions:` paragraph (up to the next blank line) lists ADRs as
+bare numbers (`ADR 0003, 0058 and 0081`), so every four-digit number in it is a cite, except
+one in a path, file name or date. The append-only history is not read: the ADRs,
+`docs/decisions/`, `docs/reviews/` and `CHANGELOG.md`.
 
 ## The changelog check
 

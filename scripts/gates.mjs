@@ -58,7 +58,7 @@ export const GATES = [
   {
     id: "lint",
     run: "pnpm lint",
-    what: "ESLint with zero warnings (engine purity, function sizes); comment references; stylesheets (lint:css)",
+    what: "ESLint with zero warnings (engine purity, function sizes); stylesheets (lint:css)",
     where: "check",
   },
   {
@@ -82,7 +82,7 @@ export const GATES = [
   {
     id: "adr",
     run: "pnpm adr:check",
-    what: "the ADR index is current, Amends / Supersedes links paired",
+    what: "the ADR index is current, Amends / Supersedes links paired, cited ADRs exist",
     where: "check",
   },
   {
