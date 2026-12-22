@@ -1,130 +1,39 @@
 // @vitest-environment jsdom
 //
-// DR-009: the UI switches language only once that language's dictionary has loaded, so
-// a switch never shows a blank or half-translated frame; startup loads the saved one.
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { Language } from "../../i18n/types";
-import { loadStartupDictionary, useUiStore } from "../uiStore";
+// ADR 0300: a language switch applies at once and is saved; startup shows the saved language.
+// Each test imports the store fresh, as at startup.
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const i18n = vi.hoisted(() => {
-  const loaded = new Set<string>();
-  const pending = new Map<
-    string,
-    { resolve: () => void; reject: (e: Error) => void }
-  >();
-  return {
-    loaded,
-    pending,
-    isDictionaryLoaded: (lang: string) => loaded.has(lang),
-    loadDictionary: vi.fn(
-      (lang: string) =>
-        new Promise<void>((resolve, reject) => {
-          pending.set(lang, {
-            resolve: () => {
-              loaded.add(lang);
-              resolve();
-            },
-            reject,
-          });
-        }),
-    ),
-  };
-});
-
-vi.mock("../../i18n", () => ({
-  isDictionaryLoaded: i18n.isDictionaryLoaded,
-  loadDictionary: i18n.loadDictionary,
-}));
-
-/** Let the store's `.then` callbacks run. */
-const settle = () => new Promise((r) => setTimeout(r, 0));
-
-function finish(lang: Language) {
-  i18n.pending.get(lang)?.resolve();
-  return settle();
+async function freshStore() {
+  vi.resetModules();
+  return (await import("../uiStore")).useUiStore;
 }
 
-function fail(lang: Language) {
-  i18n.pending.get(lang)?.reject(new Error("chunk missing"));
-  return settle();
-}
+beforeEach(() => localStorage.clear());
 
-beforeEach(() => {
-  i18n.loaded.clear();
-  i18n.loaded.add("en");
-  i18n.pending.clear();
-  i18n.loadDictionary.mockClear();
-  localStorage.clear();
-});
+describe("the UI language (ADR 0300)", () => {
+  it.each(["cs", "ru"] as const)(
+    "switches to %s in the same call and saves it",
+    async (to) => {
+      const store = await freshStore();
+      expect(store.getState().language).toBe("en");
+      store.getState().setLanguage(to);
+      expect(store.getState().language).toBe(to);
+      expect(localStorage.getItem("ui.language")).toBe(to);
+    },
+  );
 
-afterEach(() => vi.restoreAllMocks());
-
-describe("setLanguage (DR-009)", () => {
-  it("switches at once to a language that is already loaded", () => {
-    i18n.loaded.add("cs");
-    useUiStore.getState().setLanguage("cs");
-    expect(useUiStore.getState().language).toBe("cs");
+  it("ends on the last of two quick choices", async () => {
+    const store = await freshStore();
+    store.getState().setLanguage("ru");
+    store.getState().setLanguage("cs");
+    expect(store.getState().language).toBe("cs");
     expect(localStorage.getItem("ui.language")).toBe("cs");
-    expect(i18n.loadDictionary).not.toHaveBeenCalled();
   });
 
-  it("keeps the current language until the new dictionary has loaded", async () => {
-    useUiStore.getState().setLanguage("ru");
-    expect(i18n.loadDictionary).toHaveBeenCalledWith("ru");
-    expect(useUiStore.getState().language).toBe("en");
-    expect(localStorage.getItem("ui.language")).toBeNull();
-
-    await finish("ru");
-    expect(useUiStore.getState().language).toBe("ru");
-    expect(localStorage.getItem("ui.language")).toBe("ru");
-  });
-
-  it("ends on the last language chosen when loads finish out of order", async () => {
-    useUiStore.getState().setLanguage("cs");
-    useUiStore.getState().setLanguage("ru");
-    await finish("ru");
-    await finish("cs");
-    expect(useUiStore.getState().language).toBe("ru");
-    expect(localStorage.getItem("ui.language")).toBe("ru");
-  });
-
-  it("ends on a loaded language chosen while another one is loading", async () => {
-    useUiStore.getState().setLanguage("cs");
-    useUiStore.getState().setLanguage("en");
-    await finish("cs");
-    expect(useUiStore.getState().language).toBe("en");
-  });
-
-  it("stays on the current language when the load fails", async () => {
-    const error = vi.spyOn(console, "error").mockImplementation(() => {});
-    useUiStore.getState().setLanguage("cs");
-    await fail("cs");
-    expect(useUiStore.getState().language).toBe("en");
-    expect(localStorage.getItem("ui.language")).toBeNull();
-    expect(error).toHaveBeenCalled();
-  });
-});
-
-describe("loadStartupDictionary (DR-009)", () => {
-  it("loads the saved language before the first render", async () => {
-    useUiStore.setState({ language: "cs" });
-    const done = loadStartupDictionary();
-    expect(i18n.loadDictionary).toHaveBeenCalledWith("cs");
-    await finish("cs");
-    await done;
-    expect(useUiStore.getState().language).toBe("cs");
-  });
-
-  it("falls back to English for the session when the saved one fails", async () => {
-    vi.spyOn(console, "error").mockImplementation(() => {});
-    i18n.loaded.clear();
+  it("starts in the saved language", async () => {
     localStorage.setItem("ui.language", "ru");
-    useUiStore.setState({ language: "ru" });
-    const done = loadStartupDictionary();
-    await fail("ru");
-    await finish("en");
-    await done;
-    expect(useUiStore.getState().language).toBe("en");
-    expect(localStorage.getItem("ui.language")).toBe("ru");
+    const store = await freshStore();
+    expect(store.getState().language).toBe("ru");
   });
 });

@@ -97,7 +97,7 @@ part of it and the ADRs that amend it.
 
 <!-- prettier-ignore-start -->
 
-Areas: [Architecture](#architecture) (3) · [CI](#ci) (6) · [Charts](#charts) (2) · [Data check](#data-check) (10) · [Engine](#engine) (1) · [Health marker](#health-marker) (2) · [Layout](#layout) (15) · [Loans](#loans) (6) · [Logging](#logging) (2) · [Process](#process) (4) · [Projections](#projections) (2) · [Records](#records) (1) · [Shell](#shell) (2) · [UI](#ui) (5) · [Other](#other) (197) · [Superseded records](#superseded-records) (17)
+Areas: [Architecture](#architecture) (3) · [CI](#ci) (6) · [Charts](#charts) (2) · [Data check](#data-check) (10) · [Engine](#engine) (1) · [Health marker](#health-marker) (2) · [Layout](#layout) (15) · [Loans](#loans) (6) · [Logging](#logging) (2) · [Process](#process) (4) · [Projections](#projections) (2) · [Records](#records) (1) · [Shell](#shell) (2) · [UI](#ui) (7) · [Other](#other) (196) · [Superseded records](#superseded-records) (17)
 
 ### Architecture
 
@@ -218,17 +218,19 @@ Areas: [Architecture](#architecture) (3) · [CI](#ci) (6) · [Charts](#charts) (
 | ADR | Title | Topic | Status |
 | --- | --- | --- | --- |
 | [0285](0285-real-lens-names-price-base-year.md) | The Real lens names its price base year | Nominal / Real lens | Accepted |
-| [0291](0291-segmented-radio-groups-and-menu-additions.md) | Segmented controls are radio groups; File, View and Help menu items | keyboard and native menu | Accepted |
+| [0291](0291-segmented-radio-groups-and-menu-additions.md) | Segmented controls are radio groups; File, View and Help menu items | keyboard and native menu | Accepted · amended by 0300 |
 
 ### UI
 
 | ADR | Title | Topic | Status |
 | --- | --- | --- | --- |
+| [0066](0066-performance-budgets.md) | Performance budgets and measurement |  | Accepted · amended by 0233, 0300 |
 | [0281](0281-forms-style-round-2026-12.md) | Forms style round, 2026-12 | forms | Accepted |
 | [0283](0283-states-round-2026-12.md) | States round, 2026-12 | startup and empty states | Accepted · amended by 0290 |
 | [0284](0284-calendar-monday-and-compact.md) | The calendar starts on Monday in every language and is compact | date picker | Accepted |
 | [0290](0290-csv-import-preview-current-rule.md) | CSV import preview, confirm and report: the current rule |  | Accepted |
-| [0293](0293-document-language.md) | `<html lang>` follows the UI language | document language | Accepted |
+| [0293](0293-document-language.md) | `<html lang>` follows the UI language | document language | Accepted · amended by 0300 |
+| [0300](0300-dictionaries-load-with-the-app.md) | The three dictionaries load with the app | dictionaries | Accepted |
 
 ### Other
 
@@ -275,7 +277,6 @@ Areas: [Architecture](#architecture) (3) · [CI](#ci) (6) · [Charts](#charts) (
 | [0058](0058-remove-currency-tab.md) | Remove the Currency tab; CZK is locked |  | Accepted |
 | [0063](0063-hardened-runtime-apple-silicon.md) | Hardened runtime, Apple Silicon only, macOS 13+ |  | Accepted |
 | [0064](0064-file-io-in-rust.md) | File IO in Rust commands |  | Accepted · amended by 0270 |
-| [0066](0066-performance-budgets.md) | Performance budgets and measurement |  | Accepted · amended by 0233 |
 | [0070](0070-decision-records.md) | Decisions are recorded as ADRs |  | Accepted · amended by 0081, 0152 |
 | [0071](0071-property-form-fixes.md) | Property form: visible garage checkbox, extras saved on add, active flag kept on edit |  | Accepted |
 | [0073](0073-scenario-compare-budget.md) | Scenario-compare budget and nightly bench assertion |  | Accepted · amended by 0172 |
