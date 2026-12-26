@@ -287,7 +287,7 @@ jobs:
         run: rustup toolchain install && rustup show active-toolchain
 
       - name: Install cargo-audit
-        uses: taiki-e/install-action@9f78f439ff4ba5688fff80825994fe9316579347 # v2.90.17
+        uses: taiki-e/install-action@4fead11d320dd82fe0017341561c0da863a5896b # v2.91.7
         with:
           tool: cargo-audit
 
